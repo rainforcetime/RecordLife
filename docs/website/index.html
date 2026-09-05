@@ -108,7 +108,7 @@
     <h1>记录生活，<br>珍惜此刻。</h1>
     <p>Record Life（活着）让你随手记下当下的文字、图片与心情；同时实时计算你存活的时间与生命进度——把每一天留下来，也提醒自己，此刻即全部。</p>
     <div class="cta">
-      <a class="btn btn-primary" href="https://github.com/rainforcetime/RecordLife/releases" target="_blank" rel="noopener">下载 Record Life · v3.0.99</a>
+      <a class="btn btn-primary dl-latest" href="https://github.com/rainforcetime/RecordLife/releases" target="_blank" rel="noopener">下载 Record Life</a>
       <a class="btn btn-ghost" href="https://github.com/rainforcetime/RecordLife" target="_blank" rel="noopener">查看开源代码</a>
     </div>
     <div class="meta-hero">支持设备：华为手机 / 平板（HarmonyOS NEXT，API 22） · 开源协议：MIT</div>
@@ -157,13 +157,13 @@
     </div>
     <div class="dl">
       <div class="card">
-        <h3>📦 Record Life v3.0.99</h3>
-        <p style="margin-top:8px">当前开发版本：设备类型仅手机；默认主题跟随系统；时间卡色彩对比度已全面达标。</p>
+        <h3>📦 Record Life <span class="ver-tag" id="verHero" style="font-weight:600;color:var(--brand)">（加载最新版本…）</span></h3>
+        <p style="margin-top:8px">自动指向 GitHub 最新 Release：点下方按钮直接下载当前最新版 HAP。</p>
         <p style="margin-top:6px">
-          <span class="tag">HarmonyOS</span><span class="tag">API 22</span><span class="tag">v3.0.99</span>
+          <span class="tag">HarmonyOS</span><span class="tag">API 22</span><span class="tag" id="verTag">latest</span>
         </p>
         <div class="ver">
-          <a class="btn btn-primary" style="width:100%;justify-content:center" href="https://github.com/rainforcetime/RecordLife/releases" target="_blank" rel="noopener">前往 GitHub Releases 下载</a>
+          <a class="btn btn-primary dl-latest" style="width:100%;justify-content:center" href="https://github.com/rainforcetime/RecordLife/releases" target="_blank" rel="noopener">直接下载最新版（.hap）</a>
         </div>
       </div>
       <div class="card">
@@ -207,6 +207,28 @@
 
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  // 下载按钮动态指向 GitHub 最新 Release 的 HAP 直链
+  (async () => {
+    const API = 'https://api.github.com/repos/rainforcetime/RecordLife/releases/latest';
+    const verHero = document.getElementById('verHero');
+    const verTag = document.getElementById('verTag');
+    try {
+      const res = await fetch(API, { headers: { Accept: 'application/vnd.github+json' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rel = await res.json();
+      const tag = String(rel.tag_name || '').replace(/^v/, '');
+      const asset = (rel.assets || []).find(a => a.name && a.name.toLowerCase().endsWith('.hap'));
+      if (!asset) throw new Error('no hap asset');
+      document.querySelectorAll('.dl-latest').forEach(a => { a.href = asset.browser_download_url; a.target = '_blank'; });
+      if (verHero) verHero.textContent = 'v' + tag;
+      if (verTag) verTag.textContent = 'v' + tag;
+    } catch (e) {
+      // 降级：保持 href 指向 Releases 列表页，用户仍可到达
+      if (verHero) verHero.textContent = '（以 GitHub Releases 为准）';
+      if (verTag) verTag.textContent = 'latest';
+    }
+  })();
 </script>
 </body>
 </html>
