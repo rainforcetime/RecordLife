@@ -121,7 +121,7 @@ export async function createDefaultConfig(): Promise<UserConfig> {
   };
 
   const settings: AppSettings = {
-    theme: 'light',
+    theme: 'auto',            // 默认主题跟随系统（auto = 跟随系统深浅色）
     language: 'zh-CN',
     showTimeDetails: true,
     enableNotifications: false,
@@ -181,7 +181,7 @@ export function createDefaultConfigSync(): UserConfig {
   };
 
   const settings: AppSettings = {
-    theme: 'light',
+    theme: 'auto',            // 默认主题跟随系统（auto = 跟随系统深浅色）
     language: 'zh-CN',
     showTimeDetails: true,
     enableNotifications: false,

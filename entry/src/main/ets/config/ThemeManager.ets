@@ -7,6 +7,7 @@
 
 import { ConfigurationConstant, common } from '@kit.AbilityKit'
 import { window } from '@kit.ArkUI'
+import { resourceManager } from '@kit.LocalizationKit'
 import { ThemeColors, ThemeMode, ThemeConfig, LightTheme, DarkTheme, DEFAULT_THEME_COLOR } from './ThemeConfig'
 import { ConfigManager } from './ConfigManager'
 import { Logger } from '../common/utils/Logger'
@@ -36,26 +37,33 @@ export class ThemeManager {
       const savedTheme = this.configManager.getTheme() as ThemeMode
       Logger.info('ThemeManager.init: 从ConfigManager读取主题: ' + savedTheme)
       
-      // 初始化AppStorage
-      this.initAppStorage(savedTheme)
+      // 初始化AppStorage（auto 模式需按系统当前深浅色初始化）
+      // resourceManager.ColorMode: DARK=0 / LIGHT=1 → 映射为 ConfigurationConstant
+      const sysDark = context?.resourceManager?.getConfigurationSync()?.colorMode === resourceManager.ColorMode.DARK
+      const systemColorMode = sysDark
+        ? ConfigurationConstant.ColorMode.COLOR_MODE_DARK
+        : ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT
+      this.initAppStorage(savedTheme, systemColorMode)
     } catch (error) {
       Logger.error('ThemeManager.init 失败: ' + JSON.stringify(error))
       // 使用默认主题
-      this.initAppStorage('light')
+      this.initAppStorage('auto')
     }
   }
   
-  // 初始化AppStorage中的主题状态（携带主题主色）
-  private initAppStorage(theme: ThemeMode): void {
+  // 初始化AppStorage中的主题状态（携带主题主色；auto 模式按系统色初始化）
+  private initAppStorage(theme: ThemeMode, systemColorMode?: ConfigurationConstant.ColorMode): void {
     AppStorage.setOrCreate('appTheme', theme)
-    AppStorage.setOrCreate('isDarkMode', theme === 'dark')
+    // light/dark 直接决定；auto 跟随系统当前 ColorMode（避免冷启动先按浅色渲染）
+    const isDark = ThemeConfig.isDarkMode(theme, systemColorMode)
+    AppStorage.setOrCreate('isDarkMode', isDark)
     
     // 初始化主题颜色（含自定义主色）
     const themeColor = this.configManager ? this.configManager.getThemeColor() : DEFAULT_THEME_COLOR
-    const colors = ThemeConfig.getColors(theme === 'dark', themeColor)
+    const colors = ThemeConfig.getColors(isDark, themeColor)
     AppStorage.setOrCreate('themeColors', colors)
     
-    Logger.info('ThemeManager: 主题系统初始化完成, theme=' + theme + ', color=' + themeColor)
+    Logger.info('ThemeManager: 主题系统初始化完成, theme=' + theme + ', isDark=' + isDark + ', color=' + themeColor)
   }
   
   // 更新主题（先保存到ConfigManager，再更新AppStorage）
