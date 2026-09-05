@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Record Life · 活着 — 记录生活，珍惜此刻</title>
+<meta name="description" content="Record Life（活着）是一款 HarmonyOS NEXT 生活记录应用：随时记录此刻的点滴，实时呈现生存时间与生命进度，隐私模式守护内容，支持云存储与本地备份。">
+<meta name="keywords" content="Record Life,活着,记录生活,HarmonyOS,生存时间,时间记录,生命进度,隐私记录">
+<meta property="og:title" content="Record Life · 活着">
+<meta property="og:description" content="一款记录生活、珍惜此刻的 HarmonyOS 应用">
+<style>
+  :root{
+    --bg:#f7f9fc; --card:#ffffff; --text:#1a2433; --sub:#5a6b82; --brand:#0a6cff;
+    --brand-soft:#e8f1ff; --line:#e3e9f2; --ok:#0f9d58;
+    --hero-grad:linear-gradient(135deg,#0a6cff 0%,#4f8dff 55%,#7fd0ff 100%);
+    --shadow:0 10px 30px rgba(10,60,150,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1522; --card:#161e2e; --text:#e8eef8; --sub:#93a4bd;
+      --brand:#5b9dff; --brand-soft:#1c2c49; --line:#263250;
+      --hero-grad:linear-gradient(135deg,#0a4fd0 0%,#2f6fe0 55%,#3fa0e8 100%);
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  /* Header */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .logo{font-weight:800;font-size:18px;letter-spacing:.3px;display:flex;align-items:center;gap:10px}
+  .logo .dot{width:22px;height:22px;border-radius:7px;background:var(--hero-grad);display:inline-block;box-shadow:0 3px 8px rgba(10,108,255,.35)}
+  .menu{display:flex;gap:24px;font-size:14.5px;color:var(--sub)}
+  .menu a{color:var(--sub)}
+  .menu a:hover{color:var(--brand);text-decoration:none}
+  @media(max-width:640px){.menu{display:none}}
+  /* Hero */
+  .hero{padding:76px 0 66px;text-align:center;background:radial-gradient(900px 420px at 50% -80px,color-mix(in srgb,var(--brand) 16%,transparent),transparent)}
+  .hero .badge{display:inline-block;padding:5px 14px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:13px;font-weight:600;margin-bottom:20px}
+  .hero h1{font-size:clamp(34px,6vw,56px);font-weight:900;letter-spacing:.5px;line-height:1.2}
+  .hero p{max-width:640px;margin:20px auto 32px;color:var(--sub);font-size:clamp(15px,2vw,18px)}
+  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:12px;font-weight:700;font-size:15.5px;transition:transform .15s,box-shadow .15s}
+  .btn:hover{text-decoration:none;transform:translateY(-2px)}
+  .btn-primary{background:var(--hero-grad);color:#fff;box-shadow:0 8px 22px rgba(10,108,255,.35)}
+  .btn-ghost{border:1.5px solid var(--line);color:var(--text)}
+  .btn-ghost:hover{box-shadow:var(--shadow)}
+  .meta-hero{margin-top:26px;font-size:13px;color:var(--sub)}
+  /* Sections */
+  section{padding:60px 0}
+  .sec-head{text-align:center;max-width:680px;margin:0 auto 44px}
+  .sec-head h2{font-size:clamp(26px,3.6vw,34px);font-weight:800;margin-bottom:10px}
+  .sec-head p{color:var(--sub);font-size:15.5px}
+  /* Features */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow);transition:transform .2s}
+  .card:hover{transform:translateY(-4px)}
+  .card .ico{width:46px;height:46px;border-radius:13px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px}
+  .card h3{font-size:18px;margin-bottom:8px}
+  .card p{color:var(--sub);font-size:14.5px}
+  /* Time feature */
+  .lived{background:var(--hero-grad);border-radius:22px;color:#fff;padding:44px 30px;text-align:center;position:relative;overflow:hidden}
+  .lived h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;margin-bottom:8px}
+  .lived p{opacity:.92;max-width:600px;margin:0 auto 24px;font-size:15px}
+  .digits{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+  .digit{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(4px);border-radius:14px;padding:12px 14px;min-width:74px}
+  .digit b{display:block;font-size:26px;font-weight:800}
+  .digit span{font-size:12.5px;opacity:.85}
+  /* Download */
+  .dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+  .dl .card{display:flex;flex-direction:column}
+  .dl .ver{margin-top:auto;padding-top:16px;color:var(--sub);font-size:13.5px;border-top:1px dashed var(--line)}
+  .tag{display:inline-block;margin-right:8px;margin-bottom:4px;padding:3px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:600}
+  /* About */
+  .about p{color:var(--sub);font-size:15.5px;margin-bottom:14px}
+  .pill-list{list-style:none;margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .pill-list li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14.5px}
+  .pill-list li b{color:var(--ok)}
+  /* Footer */
+  footer{border-top:1px solid var(--line);padding:34px 0 44px;text-align:center;color:var(--sub);font-size:13.5px}
+  footer .links{margin-bottom:10px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+  footer a{color:var(--sub)}
+  footer a:hover{color:var(--brand)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo"><span class="dot"></span>Record Life · 活着</div>
+    <nav class="menu">
+      <a href="#features">功能特性</a>
+      <a href="#lived">时间与生命</a>
+      <a href="#download">下载</a>
+      <a href="#about">关于与隐私</a>
+      <a href="https://github.com/rainforcetime/RecordLife" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="badge">HarmonyOS NEXT · 记录此刻，珍惜一生</span>
+    <h1>记录生活，<br>珍惜此刻。</h1>
+    <p>Record Life（活着）让你随手记下当下的文字、图片与心情；同时实时计算你存活的时间与生命进度——把每一天留下来，也提醒自己，此刻即全部。</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/rainforcetime/RecordLife/releases" target="_blank" rel="noopener">下载 Record Life · v3.0.99</a>
+      <a class="btn btn-ghost" href="https://github.com/rainforcetime/RecordLife" target="_blank" rel="noopener">查看开源代码</a>
+    </div>
+    <div class="meta-hero">支持设备：华为手机 / 平板（HarmonyOS NEXT，API 22） · 开源协议：MIT</div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>功能特性</h2>
+      <p>从「此刻」的记录，到「一生」的坐标——克制而完整的个人时间工具。</p>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="ico">📝</div><h3>此刻记录</h3><p>文字 + 图片 + 心情 + 标签；时间线 / 日历双视图，搜索与筛选随手可得。</p></div>
+      <div class="card"><div class="ico">⏳</div><h3>首页 · 活着</h3><p>生存时间秒级实时更新：年、月、日、时、分、秒；生命进度环形与 11 个生命里程碑。</p></div>
+      <div class="card"><div class="ico">💬</div><h3>最后修改与追加想法</h3><p>每条记录可追溯「编辑于 X」，还能持续追加想法与备注，让记忆越积越厚。</p></div>
+      <div class="card"><div class="ico">🔒</div><h3>隐私模式</h3><p>一键隐藏首页敏感信息；记录页亚克力模糊，旁人无法读取内容。</p></div>
+      <div class="card"><div class="ico">☁️</div><h3>云存储与备份</h3><p>腾讯云 COS 云端保存原图；本地备份 / 恢复 / 导入导出全程支持，数据模型向后兼容。</p></div>
+      <div class="card"><div class="ico">🎨</div><h3>桌面卡片与个性化</h3><p>桌面「快速记录」卡片一键新建；8 色主题、自定义标签 / 心情 / 模板、简体中文 / English。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="lived">
+  <div class="wrap">
+    <div class="lived">
+      <h2>从出生那天起，时间一直在流动</h2>
+      <p>打开 App 的首页，你随时知道：自己已经认真地活过了多久。</p>
+      <div class="digits">
+        <div class="digit"><b>25</b><span>年</span></div>
+        <div class="digit"><b>7</b><span>月</span></div>
+        <div class="digit"><b>12</b><span>日</span></div>
+        <div class="digit"><b>9</b><span>时</span></div>
+        <div class="digit"><b>26</b><span>分</span></div>
+        <div class="digit"><b>41</b><span>秒</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>下载</h2>
+      <p>从 GitHub Releases 获取最新版本安装包（含各版本更新说明）。</p>
+    </div>
+    <div class="dl">
+      <div class="card">
+        <h3>📦 Record Life v3.0.99</h3>
+        <p style="margin-top:8px">当前开发版本：设备类型仅手机；默认主题跟随系统；时间卡色彩对比度已全面达标。</p>
+        <p style="margin-top:6px">
+          <span class="tag">HarmonyOS</span><span class="tag">API 22</span><span class="tag">v3.0.99</span>
+        </p>
+        <div class="ver">
+          <a class="btn btn-primary" style="width:100%;justify-content:center" href="https://github.com/rainforcetime/RecordLife/releases" target="_blank" rel="noopener">前往 GitHub Releases 下载</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🛠 构建 / 贡献</h3>
+        <p style="margin-top:8px">本项目开源，遵循 MIT 协议。欢迎查看源码、提 Issue、参与共建。</p>
+        <p style="margin-top:6px"><span class="tag">ArkTS</span><span class="tag">ArkUI</span><span class="tag">Stage 模型</span></p>
+        <div class="ver">
+          <a class="btn btn-ghost" style="width:100%;justify-content:center" href="https://github.com/rainforcetime/RecordLife" target="_blank" rel="noopener">访问 GitHub 仓库</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head"><h2>关于与隐私</h2></div>
+    <div class="about" style="max-width:760px;margin:0 auto">
+      <p><b>Record Life（活着）</b>是一款 HarmonyOS NEXT 生活记录应用。它以「此刻」为原点——随手记下当下的文字、图片与心情；以「一生」为坐标——实时计算你存活的时间与生命进度，提醒自己珍惜每一刻。</p>
+      <p>隐私优先：记录默认留在本机，可一键进入隐私模式；数据自主：支持云存储、本地备份与导入导出，不拿你的数据做交易。</p>
+      <ul class="pill-list">
+        <li><b>本地存储优先</b> —— 记录默认保存在设备本地</li>
+        <li><b>数据可导出</b> —— 备份 / 恢复 / 导入导出全程支持</li>
+        <li><b>隐私模式</b> —— 一键隐藏敏感信息与内容模糊</li>
+        <li><b>开源共建</b> —— MIT 协议，代码完全公开</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://github.com/rainforcetime/RecordLife" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/rainforcetime/RecordLife/releases" target="_blank" rel="noopener">更新记录 / Releases</a>
+      <a href="https://github.com/rainforcetime/RecordLife/issues" target="_blank" rel="noopener">意见反馈</a>
+    </div>
+    <div>© <span id="year"></span> Record Life · 活着 &nbsp;·&nbsp; MIT License · RecordLife 开源项目</div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
