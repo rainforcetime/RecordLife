@@ -90,12 +90,12 @@ export struct HomePage {
     if (this.isRemainingMode) {
       return {
         cardColor: this.getCardBgColor('#E8F5E9'),
-        valueColor: this.getRemainingColor()
+        valueColor: this.isDarkMode() ? '#26C6DA' : '#00796B'
       }
     } else {
       return {
         cardColor: this.getCardBgColor('#FFE8E8'),
-        valueColor: this.getPassedColor()
+        valueColor: this.isDarkMode() ? '#FF6B6B' : '#C62828'
       }
     }
   }
@@ -104,7 +104,7 @@ export struct HomePage {
   private getMonthCardColors(): CardColors {
     return {
       cardColor: this.getCardBgColor('#FFF3E0'),
-      valueColor: this.isDarkMode() ? '#FFB74D' : '#FFA726'
+      valueColor: this.isDarkMode() ? '#FFB74D' : '#BF360C'
     }
   }
   
@@ -112,7 +112,7 @@ export struct HomePage {
   private getDayCardColors(): CardColors {
     return {
       cardColor: this.getCardBgColor('#E8F5E9'),
-      valueColor: this.isDarkMode() ? '#4DD0E1' : '#66BB6A'
+      valueColor: this.isDarkMode() ? '#4DD0E1' : '#2E7D32'
     }
   }
   
@@ -120,7 +120,7 @@ export struct HomePage {
   private getHourCardColors(): CardColors {
     return {
       cardColor: this.getCardBgColor('#E3F2FD'),
-      valueColor: this.isDarkMode() ? '#64B5F6' : '#42A5F5'
+      valueColor: this.isDarkMode() ? '#64B5F6' : '#1565C0'
     }
   }
   
@@ -128,7 +128,7 @@ export struct HomePage {
   private getMinuteCardColors(): CardColors {
     return {
       cardColor: this.getCardBgColor('#F3E5F5'),
-      valueColor: this.isDarkMode() ? '#BA68C8' : '#AB47BC'
+      valueColor: this.isDarkMode() ? '#CE93D8' : '#7B1FA2'
     }
   }
   
@@ -136,7 +136,7 @@ export struct HomePage {
   private getSecondCardColors(): CardColors {
     return {
       cardColor: this.getCardBgColor('#FFFDE7'),
-      valueColor: this.isDarkMode() ? '#FFD54F' : '#FFEE58'
+      valueColor: this.isDarkMode() ? '#FFD54F' : '#6D4C41'
     }
   }
 
