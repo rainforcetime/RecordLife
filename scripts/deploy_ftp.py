@@ -27,8 +27,10 @@ import pathlib
 from ftplib import FTP, error_perm
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LOCAL_FILE = ROOT / 'docs' / 'website' / 'index.html'
+LOCAL_DIR = ROOT / 'docs' / 'website'      # 官网目录：上传其中全部 html/png 等
 LOCAL_CFG = ROOT / 'deploy-ftp.local.json'
+# 上传的文件扩展名
+UPLOAD_EXTS = {'.html', '.png', '.ico', '.svg', '.css', '.js'}
 
 
 def load_cfg(custom: str | None):
@@ -59,8 +61,12 @@ def main():
         print(f'缺少凭据: {", ".join(missing)}')
         print('请在 deploy-ftp.local.json 填写（gitignore 本地文件）或设置环境变量 FTP_HOST/FTP_USER/FTP_PASS。')
         sys.exit(1)
-    if not LOCAL_FILE.exists():
-        print(f'找不到待上传文件: {LOCAL_FILE}')
+    if not LOCAL_DIR.exists():
+        print(f'找不到官网目录: {LOCAL_DIR}')
+        sys.exit(1)
+    files = sorted(f for f in LOCAL_DIR.iterdir() if f.is_file() and f.suffix.lower() in UPLOAD_EXTS)
+    if not files:
+        print(f'官网目录无待上传文件: {LOCAL_DIR}')
         sys.exit(1)
 
     remote_dir = (cfg.get('remote_dir') or '/').rstrip('/')
@@ -90,15 +96,17 @@ def main():
         ftp.cwd(remote_dir)
     print(f'当前远程目录: {ftp.pwd()}')
 
-    with open(LOCAL_FILE, 'rb') as f:
-        ftp.storbinary(f'STOR {target.split("/")[-1]}', f)
+    for f in files:
+        with open(f, 'rb') as fh:
+            ftp.storbinary(f'STOR {f.name}', fh)
+        print('  已上传:', f.name)
 
     # 校验：列目录确认
     print('上传完成，远程目录内容:')
     for line in ftp.nlst():
         print('  -', line)
     ftp.quit()
-    print('[OK] 部署成功 ->', target)
+    print(f'[OK] 部署成功，共 {len(files)} 个文件')
 
 
 if __name__ == '__main__':

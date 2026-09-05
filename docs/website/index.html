@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Record Life · 活着 — 记录生活，珍惜此刻</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0a6cff">
 <meta name="description" content="Record Life（活着）是一款 HarmonyOS NEXT 生活记录应用：随时记录此刻的点滴，实时呈现生存时间与生命进度，隐私模式守护内容，支持云存储与本地备份。">
 <meta name="keywords" content="Record Life,活着,记录生活,HarmonyOS,生存时间,时间记录,生命进度,隐私记录">
 <meta property="og:title" content="Record Life · 活着">
@@ -33,6 +36,7 @@
   header{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
   .nav{display:flex;align-items:center;justify-content:space-between;height:62px}
   .logo{font-weight:800;font-size:18px;letter-spacing:.3px;display:flex;align-items:center;gap:10px}
+  .logo img{width:26px;height:26px;border-radius:7px;display:block}
   .logo .dot{width:22px;height:22px;border-radius:7px;background:var(--hero-grad);display:inline-block;box-shadow:0 3px 8px rgba(10,108,255,.35)}
   .menu{display:flex;gap:24px;font-size:14.5px;color:var(--sub)}
   .menu a{color:var(--sub)}
@@ -91,7 +95,7 @@
 
 <header>
   <div class="wrap nav">
-    <div class="logo"><span class="dot"></span>Record Life · 活着</div>
+    <div class="logo"><img src="logo.png" alt="Record Life 图标">Record Life · 活着</div>
     <nav class="menu">
       <a href="#features">功能特性</a>
       <a href="#lived">时间与生命</a>
