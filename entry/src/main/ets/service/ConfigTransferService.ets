@@ -76,22 +76,7 @@ export class ConfigTransferService {
       appVersion: appVersion,
       profile: profileWithBase64Avatar  // 放在最后
     };
-    // 备份导出不包含云密钥：凭据存于安全存储，不应随备份文件外泄
-    const cos = config.settings.cosConfig;
-    const secretIdBackup = cos ? cos.secretId : '';
-    const secretKeyBackup = cos ? cos.secretKey : '';
-    if (cos) {
-      cos.secretId = '';
-      cos.secretKey = '';
-    }
-    try {
-      return JSON.stringify(exportData, null, 2);
-    } finally {
-      if (cos) {
-        cos.secretId = secretIdBackup;
-        cos.secretKey = secretKeyBackup;
-      }
-    }
+    return JSON.stringify(exportData, null, 2);
   }
 
   // 导入配置 (用于恢复)

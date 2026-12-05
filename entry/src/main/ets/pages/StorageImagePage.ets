@@ -19,7 +19,6 @@ interface ImageInfo {
   size: string           // 文件大小（格式化后）
   sizeBytes: number      // 文件大小（字节）
   path: string           // 文件路径
-  cloudKey: string       // 云端原图 key（图片存储优化 M3；无则空串）
 }
 
 @ComponentV2
@@ -50,7 +49,6 @@ export struct StorageImagePage {
   // 图片预览状态（点击查看大图）
   @Local private showImageViewer: boolean = false
   @Local private viewerUris: string[] = []
-  @Local private viewerCloudKeys: string[] = []
   @Local private viewerIndex: number = 0
   
   // 页面初始化
@@ -111,25 +109,6 @@ export struct StorageImagePage {
       const recordsPath = `${this.context.filesDir}/records`
       Logger.info('[StorageImagePage] 记录图片目录路径: ' + recordsPath)
 
-      // 图片存储优化 M3：构建 文件名 → 云端原图 key 映射（供查看原图）
-      const cloudKeyMap = new Map<string, string>()
-      try {
-        const records = await RecordRepository.getRecords(this.context)
-        for (const record of records) {
-          if (!record.imagePaths || !record.imageCloudKeys) {
-            continue
-          }
-          for (let i = 0; i < record.imagePaths.length && i < record.imageCloudKeys.length; i++) {
-            const name = record.imagePaths[i].split('/').pop()
-            if (name && name.length > 0 && record.imageCloudKeys[i]) {
-              cloudKeyMap.set(name, record.imageCloudKeys[i])
-            }
-          }
-        }
-      } catch (error) {
-        Logger.error('[StorageImagePage] 构建云端key映射失败: ' + JSON.stringify(error))
-      }
-      
       // 检查目录是否存在
       if (!(await fs.access(recordsPath))) {
         Logger.info('[StorageImagePage] 记录图片目录不存在')
@@ -176,8 +155,7 @@ export struct StorageImagePage {
             uri: uri,
             size: sizeStr,
             sizeBytes: stat.size,
-            path: fullPath,
-            cloudKey: cloudKeyMap.get(filename) ? cloudKeyMap.get(filename)! : ''
+            path: fullPath
           })
           
           // 累加图片总大小
@@ -457,8 +435,6 @@ export struct StorageImagePage {
   // 打开图片全屏预览
   private openViewer(index: number) {
     this.viewerUris = this.imageList.map((item: ImageInfo) => item.uri)
-    // 图片存储优化 M3：云端原图 key 对齐图片列表
-    this.viewerCloudKeys = this.imageList.map((item: ImageInfo) => item.cloudKey ? item.cloudKey : '')
     this.viewerIndex = index
     this.showImageViewer = true
   }
@@ -468,7 +444,6 @@ export struct StorageImagePage {
   ImageViewerBuilder() {
     ImageViewer({
       imageUris: this.viewerUris,
-      imageCloudKeys: this.viewerCloudKeys,
       currentIndex: this.viewerIndex,
       themeColors: this.themeColors,
       onClose: () => {

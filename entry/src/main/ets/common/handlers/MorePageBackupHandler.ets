@@ -378,7 +378,6 @@ export class MorePageBackupHandler {
             timestamp: record.timestamp,
             content: record.content,
             imagePaths: undefined,
-            imageCloudKeys: record.imageCloudKeys,  // 透传云端原图 key
             tags: record.tags,
             isPinned: record.isPinned,
             mood: record.mood,           // 透传心情

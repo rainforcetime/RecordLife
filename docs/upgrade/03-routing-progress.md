@@ -27,7 +27,6 @@
 | AboutPage | ✅ | ✅ | ✅ | `pathStack.pop()` | ✅ |
 | DashboardPage | ✅ | ✅ | ✅ | `pathStack.pop()` | ✅ |
 | TagManagementPage | ✅ | ✅ | ✅ | `pathStack.pop()` | ✅ |
-| CloudStoragePage | ✅ | ✅ | ✅ | `pathStack.pop()` | ✅ |
 | StorageImagePage | ✅ | ✅ | ✅ | `pathStack.pop()` | ✅ |
 | MorePage | ✅ | ✅ | ✅ | `pathStack.pop()` | ✅ |
 | GuidePage | 保留独立入口 | — | — | `replaceUrl('pages/Index')` | ✅ 不变 |
@@ -40,7 +39,6 @@
 | 位置 | 旧 | 新 | 状态 |
 |---|---|---|---|
 | AccountPage ×5 | `getRouter().pushUrl({url})` | `appPathStack.pushPathByName(name, null)` | ✅ |
-| MorePage → CloudStorage | `pushUrl` | `pathStack.pushPathByName('CloudStoragePage', null)` | ✅ |
 | 各子页返回 | `getRouter().back()` | `pathStack.pop()` | ✅ |
 
 ---

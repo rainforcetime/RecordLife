@@ -16,11 +16,6 @@
       "buildFunction": "TagManagementPageBuilder"
     },
     {
-      "name": "CloudStoragePage",
-      "pageSourceFile": "src/main/ets/pages/CloudStoragePage.ets",
-      "buildFunction": "CloudStoragePageBuilder"
-    },
-    {
       "name": "StorageImagePage",
       "pageSourceFile": "src/main/ets/pages/StorageImagePage.ets",
       "buildFunction": "StorageImagePageBuilder"

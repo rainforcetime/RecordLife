@@ -24,8 +24,7 @@ const SQL_CREATE_RECORDS: string =
   'mood TEXT, ' +
   'is_pinned INTEGER NOT NULL DEFAULT 0, ' +
   'tags_json TEXT NOT NULL DEFAULT \'[]\', ' +
-  'image_paths_json TEXT NOT NULL DEFAULT \'[]\', ' +
-  'image_cloud_keys_json TEXT NOT NULL DEFAULT \'[]\')';
+  'image_paths_json TEXT NOT NULL DEFAULT \'[]\')';
 
 const SQL_CREATE_COMMENTS: string =
   'CREATE TABLE IF NOT EXISTS comments (' +
@@ -290,8 +289,7 @@ export class RecordRepository {
       mood: rs.isColumnNull(moodIdx) ? undefined : rs.getString(moodIdx),
       isPinned: rs.getLong(rs.getColumnIndex('is_pinned')) === 1,
       tags: RecordRepository.parseArray(rs.getString(rs.getColumnIndex('tags_json'))),
-      imagePaths: RecordRepository.parseArray(rs.getString(rs.getColumnIndex('image_paths_json'))),
-      imageCloudKeys: RecordRepository.parseArray(rs.getString(rs.getColumnIndex('image_cloud_keys_json')))
+      imagePaths: RecordRepository.parseArray(rs.getString(rs.getColumnIndex('image_paths_json')))
     };
     return record;
   }
@@ -314,8 +312,7 @@ export class RecordRepository {
       'mood': record.mood === undefined ? null : record.mood,
       'is_pinned': record.isPinned === true ? 1 : 0,
       'tags_json': JSON.stringify(record.tags ? record.tags : []),
-      'image_paths_json': JSON.stringify(record.imagePaths ? record.imagePaths : []),
-      'image_cloud_keys_json': JSON.stringify(record.imageCloudKeys ? record.imageCloudKeys : [])
+      'image_paths_json': JSON.stringify(record.imagePaths ? record.imagePaths : [])
     };
     return bucket;
   }

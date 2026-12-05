@@ -87,7 +87,7 @@ export class StorageService {
 
   /**
    * 清理缓存：分享临时图片（cacheDir/share_*.jpg 全删）+ 孤儿记录图片（filesDir/records 下未被任何记录引用的 jpg/png）
-   * + 原图缓存（cacheDir/original_*）与待上传原图（cacheDir/pending/，图片存储优化 M3）
+   * + 原图缓存（cacheDir/original_*）与旧版本待上传缓存（cacheDir/pending/）
    * @returns 删除的文件数
    */
   static async cleanupCache(context: common.Context, records: LifeRecord[]): Promise<number> {
@@ -119,7 +119,7 @@ export class StorageService {
     }
   }
 
-  // 清理原图缓存（cacheDir/original_*.jpg）与待上传原图（cacheDir/pending/，图片存储优化 M3）
+  // 清理原图缓存（cacheDir/original_*.jpg）与旧版本待上传缓存（cacheDir/pending/）
   static async clearOriginalCache(context: common.Context): Promise<number> {
     try {
       let count = 0

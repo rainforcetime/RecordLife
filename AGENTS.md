@@ -132,7 +132,7 @@ git commit -m "<中文概述>"  # 提交存档
 - 01 数据存储：进行中（RelationalStore + 自动迁移/回退；1000/5000 条压测完成，查询优化/增量写按数据暂缓）
 - 02 状态 V2：完成（全工程组件/页面/弹窗/卡片均 V2；`@CustomDialog` 已改 `openCustomDialog`；全局状态见 `config/GlobalStateV2.ets`）
 - 03 路由：完成（router → Navigation + 系统路由表；全局 context 已改为显式注入，UI 回归通过）
-- 04 安全：进行中（COS 密钥 Asset Store + 设备验证通过；签名/CI 暂缓）
+- 04 安全：云存储功能已从 develop 移除（旧实现归档 `archive/cos`）；签名/CI 暂缓
 - 05 IO：进行中（全工程同步 fileIo 已改异步；TaskPool/分批限流未做）
 - 06 工程卫生：进行中（BuildInfo 生成化、typeCheck、API26 告警清理完成；锁文件/Lint/测试栈/系统栏暂缓）
 

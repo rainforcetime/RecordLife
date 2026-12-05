@@ -1,6 +1,6 @@
 # 04 · 安全与供应链 — 进度
 
-> 方案见 [`04-security-ci.md`](./04-security-ci.md) · 状态：**进行中（云密钥核心完成且设备验证通过；签名/CI 暂缓）**
+> 方案见 [`04-security-ci.md`](./04-security-ci.md) · 状态：**develop 已移除云存储功能（COS 实现归档于 `archive/cos`）；签名/CI 暂缓**
 > 最近更新：2026-12-05
 
 ---
@@ -99,10 +99,23 @@
 
 ---
 
-## 7. 变更记录
+## 7. develop 分支移除云存储（2026-12-05）
+
+产品决定不再提供腾讯云 COS，避免密钥配置与云端上传增加上架审核风险。完整旧实现保存在 git 分支 **`archive/cos`**，develop 上已：
+
+- 删除 `CosService`、`CosCredentialStore`、`CloudStoragePage`、`HmacSha1` 及其 ohosTest。
+- 移除 `CosConfig`/`cosConfig`、ConfigManager 密钥迁移与回填、导出脱敏逻辑。
+- 移除 MorePage 云存储入口、路由注册、图片上传队列、`imageCloudKeys`、查看云端原图。
+- 移除 `cos_*`/`cloud_*`/`view_original` 资源与 `ohos.permission.INTERNET`。
+- 保留本地图片压缩；旧数据库中的 `image_cloud_keys_json` 列不再读写，无需迁移。
+
+---
+
+## 8. 变更记录
 
 | 日期 | 变更 | 作者 |
 |---|---|---|
 | 2026-12-05 | 建立方案与进度台账 | DevEco Code |
 | 2026-12-05 | 完成 COS 密钥 Asset Store 存储、明文迁移、导出脱敏、UI 不回显 | DevEco Code |
 | 2026-12-05 | 补设备 ohosTest：HmacSha1 黄金向量 + Asset Store save/load/clear 验证通过 | DevEco Code |
+| 2026-12-05 | develop 移除云存储功能，旧实现归档到 `archive/cos` | DevEco Code |

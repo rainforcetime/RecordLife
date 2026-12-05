@@ -305,7 +305,7 @@ RecordLife_all_<ts>.zip（zlib 压缩，compressFile(tempDir, zipPath)）
 ### 7.1 路由与 Tab 关系（Navigation + 系统路由表）
 
 - `main_pages.json` 只注册 2 个独立入口：`pages/Index`、`pages/GuidePage`。
-- `router_map.json`（`resources/base/profile/router_map.json`，`module.json5` 的 `routerMap` 引用）注册 6 个 `NavDestination` 子页：AboutPage / DashboardPage / TagManagementPage / CloudStoragePage / StorageImagePage / MorePage，各自导出 `@Builder XxxBuilder()`。
+- `router_map.json`（`resources/base/profile/router_map.json`，`module.json5` 的 `routerMap` 引用）注册 5 个 `NavDestination` 子页：AboutPage / DashboardPage / TagManagementPage / StorageImagePage / MorePage，各自导出 `@Builder XxxBuilder()`。
 - `Index`（@Entry，struct `MainPage`）是唯一主入口：`Navigation(this.pathStack)` 包裹 3 个 TabContent：
   - Tab0 `HomePage()`（`sys.symbol.house`）
   - Tab1 `NowPage()`（`sys.symbol.clock`）
@@ -321,7 +321,7 @@ RecordLife_all_<ts>.zip（zlib 压缩，compressFile(tempDir, zipPath)）
 | --- | --- | --- |
 | Index.ets / GuidePage.ets | `@Entry` | ✅ 独立入口（main_pages.json） |
 | NowPage / HomePage / AccountPage | 无 `@Entry` | ✅ Tab 内容页 |
-| AboutPage / DashboardPage / TagManagementPage / CloudStoragePage / StorageImagePage / MorePage | 无 `@Entry`，`export struct` | ✅ NavDestination 子页（router_map.json） |
+| AboutPage / DashboardPage / TagManagementPage / StorageImagePage / MorePage | 无 `@Entry`，`export struct` | ✅ NavDestination 子页（router_map.json） |
 
 ### 7.3 各页面职责速查
 
@@ -540,7 +540,7 @@ RecordLife_all_<ts>.zip（zlib 压缩，compressFile(tempDir, zipPath)）
 | build-profile.json5 | signingConfigs `default`（HarmonyOS，debug 签名，material 指向本机 `.ohos\config\...`，`signAlg=SHA256withECDSA`）；`strictMode.caseSensitiveCheck=true`、`useNormalizedOHMUrl=true`；release 混淆默认关闭 |
 | hvigor/hvigor-config.json5 | `modelVersion 6.0.2`；已开启 `execution.typeCheck: true`（hvigorfile.ts 以 `// @ts-nocheck` 豁免 Node 类型检查） |
 | entry/src/main/ets/config/BuildInfo.ets | 由 `entry/hvigorfile.ts` 的 `WriteBuildInfo` 插件在 `default@PreBuild` 后自动生成，**已 gitignore、不入库** |
-| COS 凭据 | SecretId/SecretKey 存于 **Asset Store Kit**（`service/CosCredentialStore.ets`）；Preferences 配置中持久化为空，加载时回填；旧明文自动迁移；备份导出脱敏 |
+| 云存储 | **已移除**（腾讯云 COS 页面/服务/密钥/上传/原图查看全部删除，INTERNET 权限同步移除）；旧实现归档于 git 分支 `archive/cos` |
 | 状态管理 | 全工程 `@ComponentV2`；全局状态见 `config/GlobalStateV2.ets`（`ThemeStateV2`/`UiStateV2`，ThemeManager 等同步写入）。V2 组件用 `@Local/@Param/@Event/@Monitor` 与 store getter 读主题。`@CustomDialog` 已替换为 `openCustomDialog({ builder })` + V2 内容组件 |
 | code-linter.json5 | 扫描 `**/*.ets`，忽略 ohosTest/test/mock/node_modules/oh_modules/build/.preview；规则 `plugin:@performance/recommended` + `plugin:@typescript-eslint/recommended` + 安全类 `@security/no-unsafe-*`（密码学禁用，全 error 除 no-unsafe-mac 为 warn） |
 | .gitignore | `/node_modules`、`/oh_modules`、`/local.properties`、`/.idea`、`**/build`、`/.hvigor`、`/.cache`、`.cxx`、`/.appanalyzer`、`/.preview`、`entry/src/main/ets/config/BuildInfo.ets` 等 |

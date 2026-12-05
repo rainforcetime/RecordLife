@@ -11,7 +11,7 @@
 
 - 页面注册：`resources/base/profile/main_pages.json` 共 8 个页面。
 - 跳转：`this.getUIContext().getRouter().pushUrl/back/replaceUrl`，出现在
-  `AccountPage.ets:392,404,416,428,440`、`MorePage.ets:448,471`、`GuidePage.ets:138`、`AboutPage.ets:104`、`CloudStoragePage.ets:165`、`DashboardPage.ets:72`、`StorageImagePage.ets:262`、`TagManagementPage.ets:38`。
+  `AccountPage.ets:392,404,416,428,440`、`MorePage.ets:448,471`、`GuidePage.ets:138`、`AboutPage.ets:104`、`DashboardPage.ets:72`、`StorageImagePage.ets:262`、`TagManagementPage.ets:38`。
 - `@ohos.router` 的**全局 API 自 API 18 已 deprecated**（项目已改用 `UIContext.getRouter()` 止血，属正确方向，但整体仍是旧页面路由范式）。
 - 参数通过 URL 字符串 + 全局 `AppStorage` 传递（如卡片快速记录标记 `cardQuickRecord`），类型不安全、返回栈管理较弱。
 
@@ -45,8 +45,7 @@
     { "name": "MorePage",           "buildFunction": "MorePageBuilder",           "pageSourceFile": "src/main/ets/pages/MorePage.ets" },
     { "name": "DashboardPage",      "buildFunction": "DashboardPageBuilder",      "pageSourceFile": "src/main/ets/pages/DashboardPage.ets" },
     { "name": "TagManagementPage",  "buildFunction": "TagManagementPageBuilder",  "pageSourceFile": "src/main/ets/pages/TagManagementPage.ets" },
-    { "name": "CloudStoragePage",   "buildFunction": "CloudStoragePageBuilder",   "pageSourceFile": "src/main/ets/pages/CloudStoragePage.ets" },
-    { "name": "StorageImagePage",   "buildFunction": "StorageImagePageBuilder",   "pageSourceFile": "src/main/ets/pages/StorageImagePage.ets" },
+      { "name": "StorageImagePage",   "buildFunction": "StorageImagePageBuilder",   "pageSourceFile": "src/main/ets/pages/StorageImagePage.ets" },
     { "name": "AboutPage",          "buildFunction": "AboutPageBuilder",          "pageSourceFile": "src/main/ets/pages/AboutPage.ets" }
   ]
 }

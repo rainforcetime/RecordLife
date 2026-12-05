@@ -56,7 +56,6 @@ export struct RecordCard {
   // 图片预览状态
   @Local private showImageViewer: boolean = false
   @Local private viewerImageUris: string[] = []
-  @Local private viewerImageCloudKeys: string[] = []
   @Local private viewerCurrentIndex: number = 0
   
   // 分享弹窗 ID（openCustomDialog）
@@ -297,23 +296,15 @@ export struct RecordCard {
     Logger.info('[RecordCard] 不为空')
     
     const imageUris: string[] = []
-    const cloudKeys: string[] = []
     for (let i = 0; i < this.record.imagePaths.length; i++) {
       if (!this.viewModel || !this.record.imagePaths[i]) {
         Logger.info('[RecordCard] 没有viewModel 或 imagePaths[i]')
         continue
       }
       imageUris.push(this.viewModel.getImageUri(this.record.imagePaths[i]))
-      // 图片存储优化 M3：云端原图 key 对齐 imagePaths
-      if (this.record.imageCloudKeys && this.record.imageCloudKeys[i]) {
-        cloudKeys.push(this.record.imageCloudKeys[i])
-      } else {
-        cloudKeys.push('')
-      }
     }
     
     this.viewerImageUris = imageUris
-    this.viewerImageCloudKeys = cloudKeys
     this.viewerCurrentIndex = index
     this.showImageViewer = true
   }
@@ -331,7 +322,6 @@ export struct RecordCard {
   ImageViewerBuilder() {
     ImageViewer({
       imageUris: this.viewerImageUris,
-      imageCloudKeys: this.viewerImageCloudKeys,
       currentIndex: this.viewerCurrentIndex,
       themeColors: this.themeColors,
       onClose: () => {

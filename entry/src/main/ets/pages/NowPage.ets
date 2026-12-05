@@ -717,7 +717,6 @@ struct NowPage {
           content: fresh.content,
           updatedAt: fresh.updatedAt,
           imagePaths: fresh.imagePaths,
-          imageCloudKeys: fresh.imageCloudKeys,
           tags: fresh.tags,
           isPinned: fresh.isPinned,
           mood: fresh.mood,

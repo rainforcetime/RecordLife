@@ -31,7 +31,7 @@ export class ImageFileService {
       // 打开源图片
       sourceFile = await fileIo.open(sourceUri, fileIo.OpenMode.READ_ONLY)
 
-      // 生成文件名（timestamp 由调用方传入，与 saveOriginalPending 保持一致，供「上传全部图片」按名匹配）
+      // 生成文件名（timestamp 由调用方传入，保证同一时刻生成的文件名可对应）
       const ts = timestamp ? timestamp : Date.now()
       const fileName = `record_${ts}.jpg`
       const sandboxPath = `${context.filesDir}/records/${fileName}`
@@ -151,39 +151,6 @@ export class ImageFileService {
           imageSource.release()
         } catch (e) {
           Logger.error('[ImageFileService] 释放 imageSource 失败: ' + JSON.stringify(e))
-        }
-      }
-    }
-  }
-
-  /**
-   * 复制原图到待上传缓存目录（图片存储优化 M3：本地压缩 + 云端原图）
-   * @param context 应用上下文
-   * @param sourceUri 源图片 URI
-   * @returns pending 文件路径；失败返回 null
-   */
-  static async saveOriginalPending(context: common.UIAbilityContext, sourceUri: string, timestamp?: number): Promise<string | null> {
-    let sourceFile: fileIo.File | null = null
-    try {
-      sourceFile = await fileIo.open(sourceUri, fileIo.OpenMode.READ_ONLY)
-      // timestamp 由调用方传入，与压缩图 saveRecordImage 保持同一值（文件名对应，供「上传全部图片」匹配）
-      const ts = timestamp ? timestamp : Date.now()
-      const pendingDir = `${context.cacheDir}/pending`
-      if (!(await fileIo.access(pendingDir))) {
-        await fileIo.mkdir(pendingDir)
-      }
-      const pendingPath = `${pendingDir}/record_${ts}_orig.jpg`
-      await fileIo.copyFile(sourceFile.fd, pendingPath)
-      return pendingPath
-    } catch (error) {
-      Logger.error('[ImageFileService] 保存原图待上传失败: ' + JSON.stringify(error))
-      return null
-    } finally {
-      if (sourceFile) {
-        try {
-          await fileIo.close(sourceFile)
-        } catch (error) {
-          Logger.error('[ImageFileService] 关闭文件失败: ' + JSON.stringify(error))
         }
       }
     }

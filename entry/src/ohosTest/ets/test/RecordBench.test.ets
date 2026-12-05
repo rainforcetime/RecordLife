@@ -15,8 +15,7 @@ const SQL_CREATE_RECORDS: string =
   'mood TEXT, ' +
   'is_pinned INTEGER NOT NULL DEFAULT 0, ' +
   'tags_json TEXT NOT NULL DEFAULT \'[]\', ' +
-  'image_paths_json TEXT NOT NULL DEFAULT \'[]\', ' +
-  'image_cloud_keys_json TEXT NOT NULL DEFAULT \'[]\')';
+  'image_paths_json TEXT NOT NULL DEFAULT \'[]\')';
 
 function buildRecords(count: number): LifeRecord[] {
   const records: LifeRecord[] = [];
@@ -48,8 +47,7 @@ function toBucket(record: LifeRecord): relationalStore.ValuesBucket {
     'mood': record.mood === undefined ? null : record.mood,
     'is_pinned': record.isPinned === true ? 1 : 0,
     'tags_json': JSON.stringify(record.tags ? record.tags : []),
-    'image_paths_json': JSON.stringify(record.imagePaths ? record.imagePaths : []),
-    'image_cloud_keys_json': JSON.stringify(record.imageCloudKeys ? record.imageCloudKeys : [])
+    'image_paths_json': JSON.stringify(record.imagePaths ? record.imagePaths : [])
   };
   return bucket;
 }

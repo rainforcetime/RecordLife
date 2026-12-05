@@ -1705,130 +1705,6 @@
       "value": "Three quarters of target"
     },
     {
-      "name": "cloud_storage",
-      "value": "Cloud storage"
-    },
-    {
-      "name": "cloud_storage_summary",
-      "value": "Originals in cloud, compressed locally"
-    },
-    {
-      "name": "cos_region",
-      "value": "Region"
-    },
-    {
-      "name": "cos_bucket",
-      "value": "Bucket"
-    },
-    {
-      "name": "cos_secret_id",
-      "value": "SecretId"
-    },
-    {
-      "name": "cos_secret_key",
-      "value": "SecretKey"
-    },
-    {
-      "name": "cloud_test",
-      "value": "Test connection"
-    },
-    {
-      "name": "cloud_test_success",
-      "value": "Connected"
-    },
-    {
-      "name": "cloud_test_failed",
-      "value": "Connection failed, check config"
-    },
-    {
-      "name": "cloud_saved",
-      "value": "Cloud storage saved"
-    },
-    {
-      "name": "cloud_secret_warning",
-      "value": "Keys are stored locally only, keep them safe"
-    },
-    {
-      "name": "cloud_secret_saved_hint",
-      "value": "Key is stored securely; leave blank to keep it"
-    },
-    {
-      "name": "view_original",
-      "value": "View original"
-    },
-    {
-      "name": "cos_custom_domain",
-      "value": "Custom domain (optional)"
-    },
-    {
-      "name": "cos_domain_hint",
-      "value": "Leave empty for default; for mainland China buckets configure a custom domain in the COS console first"
-    },
-    {
-      "name": "cloud_upload_all",
-      "value": "Upload all images"
-    },
-    {
-      "name": "cloud_upload_all_done",
-      "value": "Uploaded %d images"
-    },
-    {
-      "name": "cloud_upload_all_none",
-      "value": "No images to upload"
-    },
-    {
-      "name": "cloud_upload_all_failed",
-      "value": "Upload failed, check config"
-    },
-    {
-      "name": "cloud_upload_all_partial",
-      "value": "Uploaded %d, failed %d"
-    },
-    {
-      "name": "cloud_dedupe_upload",
-      "value": "Dedupe before upload"
-    },
-    {
-      "name": "cloud_dedupe_summary",
-      "value": "Skip if already on cloud to save traffic"
-    },
-    {
-      "name": "cloud_upload_all_skipped",
-      "value": "Skipped %d (already on cloud)"
-    },
-    {
-      "name": "cloud_uploading",
-      "value": "Uploading"
-    },
-    {
-      "name": "cloud_delete_original",
-      "value": "Delete original after upload"
-    },
-    {
-      "name": "cloud_delete_original_summary",
-      "value": "Remove local copies after upload to save space; off keeps them"
-    },
-    {
-      "name": "cloud_compress_quality",
-      "value": "Compression quality"
-    },
-    {
-      "name": "cloud_compress_quality_summary",
-      "value": "Local image compression (cloud keeps originals)"
-    },
-    {
-      "name": "cloud_compress_high",
-      "value": "High"
-    },
-    {
-      "name": "cloud_compress_balanced",
-      "value": "Balanced"
-    },
-    {
-      "name": "cloud_compress_compact",
-      "value": "Compact"
-    },
-    {
       "name": "confirm_delete",
       "value": "Confirm delete"
     },
@@ -1918,7 +1794,7 @@
     },
     {
       "name": "privacy_body",
-      "value": "Records are stored locally by default. When cloud storage is enabled, original images are uploaded to your private Tencent Cloud COS bucket as configured. Export/import of records and backups happens only on your explicit action. You may clear cache, reset, or backup data anytime from the Account page."
+      "value": "Records are stored only on this device. Export/import of records and backups happens only on your explicit action. You may clear cache, reset, or backup data anytime from the Account page."
     },
     {
       "name": "license_title",

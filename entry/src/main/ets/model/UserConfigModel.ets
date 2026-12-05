@@ -14,24 +14,10 @@ export interface RecordTemplate {
   content: string;          // 模板内容
 }
 
-// 云存储配置（图片存储优化 M2：腾讯云 COS；App 不内置任何密钥，用户设置页自填防泄露）
-export interface CosConfig {
-  region: string;       // 地域，如 'ap-guangzhou'
-  bucket: string;       // Bucket 名称，如 'xxx-1250000000'（必须含 APPID 后缀）
-  secretId: string;     // SecretId（用户自填）
-  secretKey: string;    // SecretKey（用户自填；本地存储 + 首次配置风险提示）
-  customDomain?: string; // 自定义访问域名（可选，如 'images.example.com'；中国大陆 bucket 建议配置，签名 host 与之对齐；缺省用 {bucket}.cos.{region}.myqcloud.com）
-  dedupeUpload?: boolean; // 上传前去重（可选，默认 true：云端已有对象则不重复上传，省流量）
-  deleteOriginalAfterUpload?: boolean; // 上传后删除本地原图副本（可选，默认 true：云端已存原图后清理 pending，省空间；关闭则本地保留双保险）
-  compressMode?: string;   // 压缩档位（可选，'high'|'balanced'|'compact'，默认 'balanced'：均衡）
-  enabled?: boolean;      // 云存储总开关（可选，默认 true：关闭时暂停全部上传/下载，配置保留）
-  useHttps?: boolean;   // 是否 HTTPS，默认 true
-}
-
 // 云备份配置
 export interface CloudBackupConfig {
   enabled: boolean;
-  provider: string; // 'huawei' | 'custom' | 'cos' | 'obs'
+  provider: string; // 'huawei' | 'custom' | 'obs'
   syncInterval: number;
 }
 
@@ -62,7 +48,6 @@ export interface AppSettings {
   customMoods?: Mood[]; // 用户自定义的心情列表（可选，更新计划二期）
   privacyMode?: boolean; // 隐私模式（可选，默认 false，更新计划三期：隐藏首页出生日期等敏感信息）
   recordTemplates?: RecordTemplate[]; // 记录模板列表（可选，更新计划三期）
-  cosConfig?: CosConfig; // 云存储配置（可选，图片存储优化 M2：本地压缩 + 云端原图）
 }
 
 // 备份配置

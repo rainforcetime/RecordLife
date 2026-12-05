@@ -11,7 +11,6 @@ import { promptAction, PromptAction } from '@kit.ArkUI'
 import { BackupManager } from '../service/BackupManager'
 import { MorePageBackupHandler } from '../common/handlers/MorePageBackupHandler'
 import { MorePageConfigHandler } from '../common/handlers/MorePageConfigHandler'
-import { CosConfig } from '../model/UserConfigModel'
 import { Logger } from '../common/utils/Logger'
 import { ResourceUtils } from '../common/utils/ResourceUtils'
 
@@ -245,12 +244,6 @@ export struct MorePage {
   // 导入弹窗 ID（openCustomDialog）
   @Local importDialogId: number = -1
 
-  // 当前云存储配置（初始化时读取；声明在弹窗控制器之前，避免字段初始化顺序问题）
-  @Local cosConfig: CosConfig | null = null
-
-  // 云存储总开关状态（读取自 cosConfig.enabled，默认关闭展示）
-  @Local cloudEnabled: boolean = false
-
   // 导出进度弹窗 ID（openCustomDialog）
   @Local exportProgressDialogId: number = -1
 
@@ -369,12 +362,6 @@ export struct MorePage {
       // 初始化备份管理器
       this.backupManager = await BackupManager.getInstance(this.context)
       Logger.info('MorePage: backupManager 已初始化 - ' + (this.backupManager ? '成功' : '失败'))
-
-      // 读取云存储配置（图片存储优化 M2）
-      this.cosConfig = this.configManager.getCosConfig()
-      this.cloudEnabled = this.cosConfig ? this.cosConfig.enabled !== false : false
-      Logger.info('MorePage: cosConfig - ' + (this.cosConfig ? '已配置' : '未配置') +
-        ' enabled=' + this.cloudEnabled)
     } catch (error) {
       Logger.error('MorePage 初始化失败: ' + JSON.stringify(error))
     }
@@ -470,25 +457,6 @@ export struct MorePage {
           }
         })
 
-        Divider()
-          .color(this.themeColors.divider)
-          .height(0.5)
-
-        // 云存储（图片存储优化 M2：本地压缩 + 云端原图；行右侧总开关，点击行打开配置）
-        SettingItemWithSwitch({
-          label: $r('app.string.cloud_storage'),
-          summary: $r('app.string.cloud_storage_summary'),
-          icon: '☁️',
-          iconBg: '#E1F5FE',
-          themeColors: this.themeColors,
-          isOn: this.cloudEnabled,
-          onChange: (isOn: boolean) => {
-            this.onCloudSwitchChange(isOn)
-          }
-        })
-        .onClick(() => {
-          this.showCloudDialog()
-        })
       }
 
       // 分组：危险操作
@@ -530,28 +498,6 @@ export struct MorePage {
   // 显示导入选择对话框
   private showImportDialog() {
     this.openImportDialog()
-  }
-
-  // 打开云存储设置页面（图片存储优化：弹窗改为独立可滚动页面）
-  private showCloudDialog() {
-    try {
-      this.pathStack.pushPathByName('CloudStoragePage', null)
-    } catch (error) {
-      Logger.error('页面跳转失败: ' + JSON.stringify(error))
-    }
-  }
-
-  // 云存储总开关切换（配置保留，仅启停）
-  private async onCloudSwitchChange(isOn: boolean) {
-    this.cloudEnabled = isOn
-    if (!this.configManager) {
-      return
-    }
-    const cur: CosConfig = this.cosConfig ? this.cosConfig :
-      { region: '', bucket: '', secretId: '', secretKey: '' }
-    cur.enabled = isOn
-    this.cosConfig = cur
-    await this.configManager.setCosConfig(cur)
   }
 
   // 返回处理
