@@ -9,10 +9,11 @@
 
 | 项 | 值 |
 |---|---|
-| 总体进度 | 10% |
+| 总体进度 | 25% |
 | 试点组件 | ✅ `SettingIcon` / `SettingItem` |
-| 主题传递模式 | ✅ 通过 `@Param themeColors` 由父级传入（已验证可编译） |
-| 后续批次 | 🟡 待推进 |
+| B1 设置类组件 | ✅ 全部迁移（5 个组件） |
+| 主题传递模式 | ✅ `@Param themeColors` + `@Event` 回调 |
+| 后续批次 | 🟡 B2 待推进 |
 | 真机 UI 回归 | 🟡 待人工验证 |
 
 ---
@@ -22,7 +23,7 @@
 | 批次 | 范围 | 状态 | 备注 |
 |---|---|---|---|
 | 试点 | `SettingIcon`、`SettingItem` | ✅ 编译通过 | 见 §3 |
-| B1 | `components/setting/*` 其余 | 🟡 未开始 | 需按试点模式传 themeColors |
+| B1 | `components/setting/*` 其余 | ✅ 编译通过 | `SettingItemWithAction/Info/Selector/Switch`、`SettingsGroupCard` |
 | B2 | `components/common/*`、`components/calendar/*` | 未开始 | |
 | B3 | `components/record/*`、`components/home/*` | 未开始 | |
 | B4 | `pages/HomePage.ets` | 未开始 | |
@@ -38,8 +39,10 @@
 |---|---|
 | `components/setting/SettingIcon.ets` | `@Component`→`@ComponentV2`；`icon/iconBg` 改 `@Param`；移除未使用的 `@StorageLink themeColors` |
 | `components/setting/SettingItem.ets` | `@Component`→`@ComponentV2`；字段改 `@Param`；新增 `@Param themeColors` |
-| `pages/AccountPage.ets` | 3 处 `SettingItem(...)` 增加 `themeColors: this.themeColors` |
-| `pages/MorePage.ets` | 6 处 `SettingItem(...)` 增加 `themeColors: this.themeColors` |
+| `pages/AccountPage.ets` | 3 处 `SettingItem(...)` + 其余设置组件调用处增加 `themeColors` |
+| `pages/MorePage.ets` | 6 处 `SettingItem(...)` + 其余设置组件调用处增加 `themeColors` |
+| `SettingItemWithAction/Info/Selector/Switch` | `@Component→@ComponentV2`；字段 `@Param`；回调 `@Event`；`@StorageLink→@Param themeColors` |
+| `SettingsGroupCard` | `@ComponentV2` + `@BuilderParam content` + `@Param themeColors` |
 
 **关键约定（后续批次沿用）**
 
@@ -55,7 +58,7 @@
 | 场景 | 方法 | 结果 | 日期 |
 |---|---|---|---|
 | 构建 | `devecocli build` | BUILD SUCCESSFUL | 2026-12-05 |
-| 静态检查 | `arkts_check`（4 文件） | 无错误 | 2026-12-05 |
+| 静态检查 | `arkts_check`（试点 4 文件 + B1 7 文件） | 无错误 | 2026-12-05 |
 | 设置项图标/文字显示 | 真机人工 | 待执行 | |
 | 主题切换后设置项更新 | 真机人工 | 待执行 | |
 
@@ -66,7 +69,7 @@
 | 项 | 说明 |
 |---|---|
 | 主题双轨 | 迁移期 V1 `AppStorage` 仍为唯一主题源；V2 仅经 `@Param` 消费 |
-| `@BuilderParam` | `SettingsGroupCard` 等含 `@BuilderParam` 的组件迁移需单独评估 V2 语法 |
+| `@BuilderParam` | ✅ 已验证 V2 支持 `@BuilderParam`（`SettingsGroupCard`） |
 | `$$` 双向绑定 | 含 `bindSheet($$...)` 的组件迁移需确认 V2 写法 |
 
 ---

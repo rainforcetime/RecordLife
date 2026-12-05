@@ -2,16 +2,15 @@
 import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
 import { SettingIcon } from './SettingIcon'
 
-@Component
+@ComponentV2
 export struct SettingItemWithAction {
-  label: ResourceStr = ''
-  summary: ResourceStr = ''
-  isDestructive: boolean = false
-  icon: string = ''  // emoji 图标（可选）
-  iconBg: string = ''  // 图标容器底色
-  // 直接从 AppStorage 监听主题变化
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  onAction: () => void = () => {}
+  @Param label: ResourceStr = ''
+  @Param summary: ResourceStr = ''
+  @Param isDestructive: boolean = false
+  @Param icon: string = ''  // emoji 图标（可选）
+  @Param iconBg: string = ''  // 图标容器底色
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Event onAction: () => void = () => {}
 
   build() {
     Row() {

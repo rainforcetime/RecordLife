@@ -495,7 +495,7 @@ export struct AccountPage {
 
       // ===== 通用组（我的页 UI 重构：外观 → 通用，含隐私） =====
       this.GroupTitle($r('app.string.settings_group_general'))
-      SettingsGroupCard() {
+      SettingsGroupCard({ themeColors: this.themeColors }) {
         // 深色模式（选择器；🌙 月亮图标更贴切）
         SettingItemWithSelector({
           label: $r('app.string.dark_mode'),
@@ -503,6 +503,7 @@ export struct AccountPage {
           options: this.getThemeOptions(),
           icon: '🌙',
           iconBg: '#E3E8F7',
+          themeColors: this.themeColors,
           onSelect: (value: string) => {
             this.onThemeChange(value)
           }
@@ -520,6 +521,7 @@ export struct AccountPage {
           options: this.getFontSizeOptions(),
           icon: '🔠',
           iconBg: '#E3F2FD',
+          themeColors: this.themeColors,
           onSelect: (value: string) => {
             this.onFontSizeChange(value)
           }
@@ -528,7 +530,7 @@ export struct AccountPage {
 
       // ===== 数据组 =====
       this.GroupTitle($r('app.string.settings_group_data'))
-      SettingsGroupCard() {
+      SettingsGroupCard({ themeColors: this.themeColors }) {
         // 数据看板（更新计划五期）
         SettingItem({
           label: $r('app.string.dashboard_title'),
@@ -551,7 +553,8 @@ export struct AccountPage {
           label: $r('app.string.storage_space'),
           info: this.statisticsInfo.storageSize,
           icon: '💾',
-          iconBg: '#E8F5E9'
+          iconBg: '#E8F5E9',
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.onStorageClick()
@@ -565,7 +568,7 @@ export struct AccountPage {
 
       // ===== 个性化组 =====
       this.GroupTitle($r('app.string.settings_group_personal'))
-      SettingsGroupCard() {
+      SettingsGroupCard({ themeColors: this.themeColors }) {
         // 主题配色（内联实现：SettingItem 的 summary 为普通参数不随 @State 刷新，改由本页状态直接驱动）
         Row() {
           SettingIcon({ icon: '🎨', iconBg: '#F3E5F5' })
@@ -651,7 +654,7 @@ export struct AccountPage {
 
       // ===== 关于组（更多 → 关于） =====
       this.GroupTitle($r('app.string.settings_group_about'))
-      SettingsGroupCard() {
+      SettingsGroupCard({ themeColors: this.themeColors }) {
         // 更多设置
         SettingItem({
           label: $r('app.string.more'),
@@ -675,6 +678,7 @@ export struct AccountPage {
           summary: $r('app.string.privacy_mode_summary'),
           icon: '🔒',
           iconBg: '#FFF3E0',
+          themeColors: this.themeColors,
           isOn: this.privacyMode,
           onChange: (isOn: boolean) => {
             this.onPrivacyModeChange(isOn)
@@ -691,7 +695,8 @@ export struct AccountPage {
           label: $r('app.string.about_app'),
           info: $r('app.string.version_value', this.appInfo.appVersion),
           icon: 'ℹ️',
-          iconBg: '#E0F7FA'
+          iconBg: '#E0F7FA',
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.onAboutApp()

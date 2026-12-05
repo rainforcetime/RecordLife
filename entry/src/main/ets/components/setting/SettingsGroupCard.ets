@@ -1,10 +1,10 @@
 // 设置分组卡片容器（统一悬浮卡片样式，消除 AccountPage 重复代码，我的页 UI 重构轮次1）
 import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
 
-@Component
+@ComponentV2
 export struct SettingsGroupCard {
   @BuilderParam content: () => void
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
 
   build() {
     Column() {

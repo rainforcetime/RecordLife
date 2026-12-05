@@ -125,6 +125,6 @@ git commit -m "<中文概述>"  # 提交存档
 - 01 数据存储：进行中（记录已迁 RelationalStore，含自动迁移与回退；查询优化/压测待补）
 - 03 路由：进行中（router → Navigation + 系统路由表已完成，待人工 UI 回归；全局 context 清理未做）
 - 05 IO：进行中（全工程同步 fileIo 已改异步；TaskPool/分批限流未做）
-- 02 状态 V2：进行中（试点 SettingIcon/SettingItem 已迁 @ComponentV2，待人工回归；其余批次未开始）
+- 02 状态 V2：进行中（B1 设置类组件全部迁 @ComponentV2，待人工回归；B2+ 未开始）
 
 修改某项升级前，先读对应主题的方案与进度文档，完成后同步更新进度。

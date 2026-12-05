@@ -367,13 +367,14 @@ export struct MorePage {
     Column() {
       // 分组：数据管理
       this.GroupTitle($r('app.string.settings_group_data'))
-      SettingsGroupCard() {
+      SettingsGroupCard({ themeColors: this.themeColors }) {
         // 导出
         SettingItemWithAction({
           label: $r('app.string.export'),
           summary: $r('app.string.export_summary'),
           icon: '📤',
           iconBg: '#E3F2FD',
+          themeColors: this.themeColors,
           onAction: () => {
             this.showExportDialog()
           }
@@ -389,6 +390,7 @@ export struct MorePage {
           summary: $r('app.string.import_summary'),
           icon: '📥',
           iconBg: '#E8F5E9',
+          themeColors: this.themeColors,
           onAction: () => {
             this.showImportDialog()
           }
@@ -404,6 +406,7 @@ export struct MorePage {
           summary: $r('app.string.cloud_storage_summary'),
           icon: '☁️',
           iconBg: '#E1F5FE',
+          themeColors: this.themeColors,
           isOn: this.cloudEnabled,
           onChange: (isOn: boolean) => {
             this.onCloudSwitchChange(isOn)
@@ -416,7 +419,7 @@ export struct MorePage {
 
       // 分组：危险操作
       this.GroupTitle($r('app.string.settings_group_danger'))
-      SettingsGroupCard() {
+      SettingsGroupCard({ themeColors: this.themeColors }) {
         // 重置应用
         SettingItemWithAction({
           label: $r('app.string.reset_app'),
@@ -424,6 +427,7 @@ export struct MorePage {
           isDestructive: true,
           icon: '🗑️',
           iconBg: '#FFEBEE',
+          themeColors: this.themeColors,
           onAction: () => {
             this.onResetApp()
           }
