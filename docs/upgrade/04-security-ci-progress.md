@@ -79,6 +79,7 @@
 
 | 场景 | 结果 | 日期 |
 |---|---|---|
+| CI（新镜像 + digest） | PR #6 Build HAP 全步骤通过（含 `hvigorw assembleHap`） | 2026-12-05 |
 | `arkts_check`（4 个改动文件） | 无错误 | 2026-12-05 |
 | `devecocli build` | BUILD SUCCESSFUL | 2026-12-05 |
 | HmacSha1/SHA1 向量 | 设备 ohosTest（`HmacSha1.test.ets`） | 通过：`sha1(abc)`、SHA1 长文本、RFC2202 Case2 | 2026-12-05 |
