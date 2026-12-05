@@ -527,18 +527,21 @@ RecordLife_all_<ts>.zip（zlib 压缩，compressFile(tempDir, zipPath)）
 
 | 文件 | 要点 |
 | --- | --- |
-| AppScope/app.json5 | bundleName `com.rainforcetime.recordlife`、vendor `rainforcetime`、versionCode 20000 / versionName 2.0.0 |
-| entry/src/main/module.json5 | module `entry`、deviceTypes [phone, tablet]；abilities：`EntryAbility`（exported，home 意图）；extensionAbilities：`EntryBackupAbility`（type=backup，metadata `ohos.extension.backup` → `resources/base/profile/backup_config.json` = `{"allowToBackupRestore": true}`） |
-| build-profile.json5 | signingConfigs `default`（HarmonyOS，debug 签名，material 指向 `C:\Users\19526\.ohos\config\...`，`signAlg=SHA256withECDSA`）；`strictMode.caseSensitiveCheck=true` |
+| AppScope/app.json5 | bundleName `com.mumudlin.recordlife`、vendor `rainforcetime`、versionCode 30099 / versionName 3.0.99 |
+| entry/src/main/module.json5 | module `entry`、deviceTypes **[phone]**（3.0.97 起主动移除 tablet）；abilities：`EntryAbility`（exported，home 意图）；extensionAbilities：`EntryBackupAbility`（type=backup）、`EntryFormAbility`（type=form，桌面卡片） |
+| build-profile.json5 | signingConfigs `default`（HarmonyOS，debug 签名，material 指向本机 `.ohos\config\...`，`signAlg=SHA256withECDSA`）；`strictMode.caseSensitiveCheck=true`、`useNormalizedOHMUrl=true`；release 混淆默认关闭 |
+| hvigor/hvigor-config.json5 | `modelVersion 6.0.2`；已开启 `execution.typeCheck: true`（hvigorfile.ts 以 `// @ts-nocheck` 豁免 Node 类型检查） |
+| entry/src/main/ets/config/BuildInfo.ets | 由 `entry/hvigorfile.ts` 的 `WriteBuildInfo` 插件在 `default@PreBuild` 后自动生成，**已 gitignore、不入库** |
 | code-linter.json5 | 扫描 `**/*.ets`，忽略 ohosTest/test/mock/node_modules/oh_modules/build/.preview；规则 `plugin:@performance/recommended` + `plugin:@typescript-eslint/recommended` + 安全类 `@security/no-unsafe-*`（密码学禁用，全 error 除 no-unsafe-mac 为 warn） |
-| .gitignore | `/node_modules`、`/oh_modules`、`/local.properties`、`/.idea`、`**/build`、`/.hvigor`、`.cxx`、`/.appanalyzer`、`/.preview` 等（已覆盖重构 C4） |
+| .gitignore | `/node_modules`、`/oh_modules`、`/local.properties`、`/.idea`、`**/build`、`/.hvigor`、`/.cache`、`.cxx`、`/.appanalyzer`、`/.preview`、`entry/src/main/ets/config/BuildInfo.ets` 等 |
 | entrybackupability/EntryBackupAbility.ets | 继承 `BackupExtensionAbility`，`onBackup`/`onRestore` 均为**空实现占位**（仅 hilog），实际备份走系统默认机制 |
 
 ### 测试现状
 - `entry/src/ohosTest/ets/test/Ability.test.ets`、`List.test.ets`（仪器测试）与 `entry/src/test/LocalUnit.test.ets`、`List.test.ets`（本地单测）。
 - **业务单测已接入**（P6 轮次 11）：`entry/src/test/` 下 `RecordModel.test.ets`（buildTimelineData 4 用例）、`StorageService.test.ets`（formatStorageSize/calcUsageDays 7 用例）、`ConfigModel.test.ets`（validateConfig/TimeUtils 8 用例），由 `List.test.ets` 注册，共 15 个用例。
 - 被测对象均为纯函数；依赖系统 API 的 `StorageService.getAppStorageSize` 未测（可用 hamock 后续补）。
-- 依赖已配：`@ohos/hypium@1.0.25`、`@ohos/hamock@1.0.0`。
+- ⚠️ 本地单测（host 运行时）中 `util.TextEncoder` 返回空字节，依赖它的 `HmacSha1` 无法在 host 环境用黄金向量验证，需走设备 `ohosTest`；`ThemeConfig.test` 存在 2 个既存失败（大小写断言），待单独修复。
+- 依赖已配：`@ohos/hypium@1.0.25`、`@ohos/hamock@1.0.0`（当前 API 22 可正常使用，升级留待依赖升级专项）。
 
 ---
 

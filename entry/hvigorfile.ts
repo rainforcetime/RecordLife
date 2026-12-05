@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { hapTasks } from '@ohos/hvigor-ohos-plugin';
 
 // 自定义插件：每次 hvigor 构建时把真实构建日期写入 BuildInfo.ets，

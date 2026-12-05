@@ -12,6 +12,8 @@
 /.appanalyzer
 /.preview
 /.reasonix
+# hvigor/ArkTS 增量类型检查缓存
+/.cache
 # PR 本地草稿（永远不提交：起草 PR 描述用，避免仓库因 PR 内容产生 git diff）
 /docs/PR-draft.md
 # 本地 release 签名配置（含证书路径与密码，绝不提交）
@@ -20,3 +22,5 @@
 /release/
 # 官网 FTP 部署凭据（含服务器地址/账号/密码，绝不提交）
 /deploy-ftp.local.json
+# 构建时由 entry/hvigorfile.ts 的 WriteBuildInfo 插件自动生成的构建日期文件
+/entry/src/main/ets/config/BuildInfo.ets
