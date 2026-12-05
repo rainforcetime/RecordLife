@@ -1,5 +1,6 @@
 // 个性化管理 - 标签管理组件（页面化拆分，个性化管理 UI 优化）
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 import { Tag } from '../../common/types'
 import { TagService } from '../../service/TagService'
 import { common } from '@kit.AbilityKit'
@@ -21,22 +22,23 @@ const PRESET_ICONS: string[] = [
   '📷', '🐱', '🌸', '☕', '🎂', '🚗', '💻', '📱'
 ]
 
-@Component
+@ComponentV2
 export struct TagListSection {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
 
   // 自定义标签列表
-  @State private customTags: Tag[] = []
+  @Local private customTags: Tag[] = []
 
   // 编辑/新增状态
-  @State private isEditing: boolean = false
-  @State private editingTag: Tag = { id: '', name: '', color: '#4A90D9', icon: '' }
-  @State private editTagName: string = ''
-  @State private isNewTag: boolean = true
+  @Local private isEditing: boolean = false
+  @Local private editingTag: Tag = { id: '', name: '', color: '#4A90D9', icon: '' }
+  @Local private editTagName: string = ''
+  @Local private isNewTag: boolean = true
 
   // 颜色/图标选择器展开
-  @State private showColorPicker: boolean = false
-  @State private showIconPicker: boolean = false
+  @Local private showColorPicker: boolean = false
+  @Local private showIconPicker: boolean = false
 
   private tagService: TagService | null = null
 

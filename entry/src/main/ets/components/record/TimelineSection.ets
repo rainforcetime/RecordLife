@@ -2,7 +2,8 @@
 import { TimelineData, TimelineYear, TimelineMonth, TimelineDay, LifeRecord, Tag } from '../../common/types'
 import { ResourceUtils } from '../../common/utils/ResourceUtils'
 import { getDisplayTagName } from '../../common/utils/TagDisplayUtils'
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 import { RecordCard } from './RecordCard'
 import { ColorUtils } from '../../common/ColorUtils'
 import { TagService } from '../../service/TagService'
@@ -18,45 +19,42 @@ interface DateGroup {
   records: LifeRecord[]
 }
 
-@Component
+@ComponentV2
 export struct TimelineSection {
-  @Prop timelineData: TimelineData = { years: [] }
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param timelineData: TimelineData = { years: [] }
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   
   // 搜索关键词（用于过滤和高亮）
-  @Prop searchKeyword: string = ''
+  @Param searchKeyword: string = ''
   // 搜索关键词版本号（用于强制刷新）
-  @Watch('onSearchKeywordChange')
-  @Prop searchKeywordVersion: number = 0
+  @Param searchKeywordVersion: number = 0
   
   // 标签筛选
-  @Prop filterTagIds: string[] = []
-  @Watch('onFilterTagIdsChange')
-  @Prop filterTagIdsVersion: number = 0
+  @Param filterTagIds: string[] = []
+  @Param filterTagIdsVersion: number = 0
   
   // 心情筛选（更新计划二期；'' = 全部）
-  @Prop filterMood: string = ''
-  @Watch('onFilterMoodChange')
-  @Prop filterMoodVersion: number = 0
+  @Param filterMood: string = ''
+  @Param filterMoodVersion: number = 0
 
   // 回调函数
-  onEditRecord?: (record: LifeRecord) => void
-  onDeleteRecord?: (record: LifeRecord) => void
-  onTogglePin?: (record: LifeRecord) => void
-  onComment?: (record: LifeRecord) => void
+  @Event onEditRecord: (record: LifeRecord) => void = () => {}
+  @Event onDeleteRecord: (record: LifeRecord) => void = () => {}
+  @Event onTogglePin: (record: LifeRecord) => void = () => {}
+  @Event onComment: (record: LifeRecord) => void = () => {}
 
   // 监听 timelineData 变化
-  @Watch('onTimelineDataChange')
-  @Prop timelineDataVersion: number = 0
+  @Param timelineDataVersion: number = 0
   
   // 扁平化的日期分组数据
-  @State private dateGroups: DateGroup[] = []
+  @Local private dateGroups: DateGroup[] = []
 
   // 收藏的记录
-  @State private pinnedRecords: LifeRecord[] = []
+  @Local private pinnedRecords: LifeRecord[] = []
 
   // 自定义标签（用于标签名称查找）
-  @State private customTags: Tag[] = []
+  @Local private customTags: Tag[] = []
 
   // TagService
   private tagService: TagService | null = null
@@ -72,24 +70,28 @@ export struct TimelineSection {
   }
   
   // 当 timelineData 改变时重新构建数据
+  @Monitor('timelineDataVersion')
   private onTimelineDataChange() {
     Logger.info('[TimelineSection] timelineDataVersion 改变: ' + this.timelineDataVersion)
     this.buildDateGroups()
   }
   
   // 当搜索关键词改变时重新构建数据
+  @Monitor('searchKeywordVersion')
   private onSearchKeywordChange() {
     Logger.info('[TimelineSection] searchKeyword 改变: ' + this.searchKeyword)
     this.buildDateGroups()
   }
 
   // 当标签筛选改变时重新构建数据
+  @Monitor('filterTagIdsVersion')
   private onFilterTagIdsChange() {
     Logger.info('[TimelineSection] filterTagIds 改变: ' + JSON.stringify(this.filterTagIds))
     this.buildDateGroups()
   }
 
   // 当心情筛选改变时重新构建数据（更新计划二期）
+  @Monitor('filterMoodVersion')
   private onFilterMoodChange() {
     Logger.info('[TimelineSection] filterMood 改变: ' + this.filterMood)
     this.buildDateGroups()

@@ -3,13 +3,14 @@ import { ConfigManager } from '../../config/ConfigManager';
 import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig';
 import { common } from '@kit.AbilityKit';
 
-@Component
+@ComponentV2
 export struct TargetAgeRow {
-  @Link targetAge: number;
-  @State showAgePicker: boolean = false;
+  @Param targetAge: number = 80;
+  @Local showAgePicker: boolean = false;
   
   // 主题颜色配置
-  @Prop themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Event onTargetAgeChange: (age: number) => void = () => {}
 
   private configManager: ConfigManager | null = null;
 
@@ -58,7 +59,7 @@ export struct TargetAgeRow {
       offsetX: 0,
       offsetY: 2
     })
-    .bindSheet($$this.showAgePicker, this.AgePickerSheet(), {
+    .bindSheet(this.showAgePicker, this.AgePickerSheet(), {
       height: 350,
       backgroundColor: this.themeColors.cardBackground,
       dragBar: true
@@ -84,7 +85,7 @@ export struct TargetAgeRow {
           .fontColor(this.themeColors.textPrimary)
           .onClick(() => {
             if (this.targetAge > 1) {
-              this.targetAge--;
+              this.onTargetAgeChange(this.targetAge - 1);
             }
           })
 
@@ -102,7 +103,7 @@ export struct TargetAgeRow {
           .fontColor(this.themeColors.textPrimary)
           .onClick(() => {
             if (this.targetAge < 150) {
-              this.targetAge++;
+              this.onTargetAgeChange(this.targetAge + 1);
             }
           })
       }

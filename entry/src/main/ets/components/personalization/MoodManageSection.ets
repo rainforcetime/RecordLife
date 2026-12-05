@@ -1,5 +1,6 @@
 // 个性化管理 - 心情管理组件（页面化拆分，个性化管理 UI 优化）
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 import { MoodService } from '../../service/MoodService'
 import { MoodUtils } from '../../common/utils/MoodUtils'
 import { Mood } from '../../model/RecordModel'
@@ -7,13 +8,14 @@ import { common } from '@kit.AbilityKit'
 import { RefreshManager } from '../../common/managers/RefreshManager'
 import { Logger } from '../../common/utils/Logger'
 
-@Component
+@ComponentV2
 export struct MoodManageSection {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
 
   // 自定义心情
-  @State private customMoods: Mood[] = []
-  @State private showMoodPicker: boolean = false
+  @Local private customMoods: Mood[] = []
+  @Local private showMoodPicker: boolean = false
   private moodService: MoodService | null = null
 
   aboutToAppear() {

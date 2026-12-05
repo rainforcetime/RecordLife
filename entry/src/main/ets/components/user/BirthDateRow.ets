@@ -5,13 +5,14 @@ import { TimeUtils } from '../../common/utils/TimeUtils';
 import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig';
 import { common } from '@kit.AbilityKit';
 
-@Component
+@ComponentV2
 export struct BirthDateRow {
-  @Link birthDate: Date;
-  @State showDatePicker: boolean = false;
+  @Param birthDate: Date = new Date();
+  @Local showDatePicker: boolean = false;
   
   // 主题颜色配置
-  @Prop themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Event onBirthDateChange: (date: Date) => void = () => {}
   
   private configManager: ConfigManager | null = null;
 
@@ -68,7 +69,7 @@ export struct BirthDateRow {
       offsetX: 0,
       offsetY: 2
     })
-    .bindSheet($$this.showDatePicker, this.DatePickerSheet(), {
+    .bindSheet(this.showDatePicker, this.DatePickerSheet(), {
       height: 400,
       backgroundColor: this.themeColors.cardBackground,
       dragBar: true
@@ -90,7 +91,7 @@ export struct BirthDateRow {
       })
         .lunar(false)
         .onDateChange((value: Date) => {
-          this.birthDate = value;
+          this.onBirthDateChange(value);
           
           // 保存到配置（使用UTC+8时区）
           if (this.configManager) {

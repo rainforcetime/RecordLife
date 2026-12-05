@@ -1,21 +1,24 @@
 // 心情选择器组件（更新计划二期：心情标记 + 自定义心情）
 // 一排 emoji 圆钮单选，再点已选项取消（selectedMood = ''）；含预置 + 自定义心情
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 import { MoodUtils } from '../../common/utils/MoodUtils'
 import { MoodService } from '../../service/MoodService'
 import { Mood } from '../../model/RecordModel'
 import { common } from '@kit.AbilityKit'
 import { Logger } from '../../common/utils/Logger'
 
-@Component
+@ComponentV2
 export struct MoodSelector {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
 
-  // 选中心情（'' = 未选择）；双向绑定
-  @Link selectedMood: string
+  // 选中心情（'' = 未选择）；由父级持有
+  @Param selectedMood: string = ''
+  @Event onSelectedMoodChange: (value: string) => void = () => {}
 
   // 全部心情（预置 + 自定义）
-  @State private moods: Mood[] = MoodUtils.getAllMoods()
+  @Local private moods: Mood[] = MoodUtils.getAllMoods()
 
   // MoodService
   private moodService: MoodService | null = null
@@ -58,7 +61,7 @@ export struct MoodSelector {
             })
             .onClick(() => {
               // 再点已选项 → 取消
-              this.selectedMood = this.selectedMood === mood.id ? '' : mood.id
+              this.onSelectedMoodChange(this.selectedMood === mood.id ? '' : mood.id)
             })
           }, (mood: Mood) => mood.id)
         }

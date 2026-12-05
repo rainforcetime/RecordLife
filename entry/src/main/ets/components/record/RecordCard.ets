@@ -1,6 +1,7 @@
 // 记录卡片组件：components/RecordCard.ets
 import { LifeRecord } from '../../common/types'
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2, UiStateV2 } from '../../config/GlobalStateV2'
 import { NowViewModel } from '../../viewmodel/NowViewModel'
 import { ImageViewer } from '../common/ImageViewer'
 import { TagDisplay } from '../common/TagSelector'
@@ -24,37 +25,38 @@ interface TextSegment {
   isHighlight: boolean
 }
 
-@Component
+@ComponentV2
 export struct RecordCard {
-  @Prop record: LifeRecord = { id: '', timestamp: 0, content: '' }
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param record: LifeRecord = { id: '', timestamp: 0, content: '' }
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   
   // 是否显示日期（默认显示）
-  @Prop showDate: boolean = true
+  @Param showDate: boolean = true
   
   // 搜索关键词（用于高亮）
-  @Prop searchKeyword: string = ''
+  @Param searchKeyword: string = ''
 
-  // 全局字体缩放系数（更新计划一期；AppStorage fontScale 由字体大小设置写入）
-  @StorageProp('fontScale') fontScale: number = 1.0
+  // 全局字体缩放系数（AppStorage fontScale 由字体大小设置写入，V2 从全局状态读取）
+  private get fontScale(): number { return UiStateV2.getInstance().fontScale }
 
   // 自定义心情（更新计划二期：展示自定义心情 emoji）
-  @State private customMoods: Mood[] = []
+  @Local private customMoods: Mood[] = []
   
   // 回调函数
-  onEdit?: (record: LifeRecord) => void
-  onDelete?: (record: LifeRecord) => void
-  onTogglePin?: (record: LifeRecord) => void
-  onComment?: (record: LifeRecord) => void
+  @Event onEdit: (record: LifeRecord) => void = () => {}
+  @Event onDelete: (record: LifeRecord) => void = () => {}
+  @Event onTogglePin: (record: LifeRecord) => void = () => {}
+  @Event onComment: (record: LifeRecord) => void = () => {}
   
   // ViewModel
   private viewModel: NowViewModel | null = null
   
   // 图片预览状态
-  @State private showImageViewer: boolean = false
-  @State private viewerImageUris: string[] = []
-  @State private viewerImageCloudKeys: string[] = []
-  @State private viewerCurrentIndex: number = 0
+  @Local private showImageViewer: boolean = false
+  @Local private viewerImageUris: string[] = []
+  @Local private viewerImageCloudKeys: string[] = []
+  @Local private viewerCurrentIndex: number = 0
   
   // 分享弹窗控制器（更新计划五期：统一 CustomDialog，居中缩放淡入动画）
   shareDialogController: CustomDialogController = new CustomDialogController({

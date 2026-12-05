@@ -192,9 +192,15 @@ struct NowPage {
 
             // 筛选按钮（此刻右侧，点击向下弹出筛选气泡，更新计划五期）
             FilterBar({
-              selectedTagIds: $filterTagIds,
-              filterMood: $filterMood,
-              tagVersion: this.tagVersion
+              selectedTagIds: this.filterTagIds,
+              filterMood: this.filterMood,
+              tagVersion: this.tagVersion,
+              onSelectedTagIdsChange: (ids: string[]) => {
+                this.filterTagIds = ids
+              },
+              onFilterMoodChange: (mood: string) => {
+                this.filterMood = mood
+              }
             })
             .margin({ left: 12 })
             
@@ -732,10 +738,19 @@ struct NowPage {
   EditDialogBuilder() {
     EditRecordDialog({
       record: this.editingRecord,
-      editContent: $editContent,
+      editContent: this.editContent,
       editImagePaths: this.editImagePaths,  // ✅ 传递当前值
-      editTags: $editTags,  // ✅ 双向绑定标签
-      editMood: $editMood,  // ✅ 双向绑定心情（更新计划二期）
+      editTags: this.editTags,
+      editMood: this.editMood,
+      onEditContentChange: (value: string) => {
+        this.editContent = value
+      },
+      onEditTagsChange: (ids: string[]) => {
+        this.editTags = ids
+      },
+      onEditMoodChange: (mood: string) => {
+        this.editMood = mood
+      },
       onImagePathsChange: (paths: string[]) => {
         // ✅ 通过回调更新图片数组
         Logger.info('[NowPage] 收到图片更新回调，旧数量: ' + this.editImagePaths.length + ', 新数量: ' + paths.length)

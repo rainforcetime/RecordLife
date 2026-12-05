@@ -2,7 +2,8 @@
 import { common } from '@kit.AbilityKit'
 import { ResourceUtils } from '../../common/utils/ResourceUtils'
 import { BusinessError } from '@kit.BasicServicesKit'
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 import { NowViewModel } from '../../viewmodel/NowViewModel'
 import { LifeRecord, ImageInfo } from '../../common/types'
 import { RefreshManager } from '../../common/managers/RefreshManager'
@@ -14,28 +15,29 @@ import { TemplateService } from '../../service/TemplateService'
 import { RecordTemplate } from '../../model/UserConfigModel'
 import { Logger } from '../../common/utils/Logger'
 
-@Component
+@ComponentV2
 export struct AddRecordSection {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   
   // 文字内容
-  @State private textContent: string = ''
+  @Local private textContent: string = ''
   
   // 图片列表（最多9张）
-  @State private images: ImageInfo[] = []
+  @Local private images: ImageInfo[] = []
   
   // 选中的标签
-  @State private selectedTags: string[] = []
+  @Local private selectedTags: string[] = []
   
   // 选中的心情（更新计划二期；'' = 未选择）
-  @State private selectedMood: string = ''
+  @Local private selectedMood: string = ''
   
   // 记录模板（更新计划三期：一键填充）
-  @State private templates: RecordTemplate[] = []
-  @State private showTemplatePicker: boolean = false
+  @Local private templates: RecordTemplate[] = []
+  @Local private showTemplatePicker: boolean = false
   
   // 是否正在保存
-  @State private isSaving: boolean = false
+  @Local private isSaving: boolean = false
   
   // 最大图片数量
   private readonly MAX_IMAGE_COUNT: number = 9
@@ -47,7 +49,7 @@ export struct AddRecordSection {
   private promptAction: PromptAction | null = null
   
   // 保存成功回调
-  onSaveSuccess?: () => void
+  @Event onSaveSuccess: () => void = () => {}
   
   // 组件初始化时获取 ViewModel
   aboutToAppear() {
@@ -122,7 +124,12 @@ export struct AddRecordSection {
         
         // 心情选择区域（更新计划二期）
         Column() {
-          MoodSelector({ selectedMood: $selectedMood })
+          MoodSelector({
+            selectedMood: this.selectedMood,
+            onSelectedMoodChange: (value: string) => {
+              this.selectedMood = value
+            }
+          })
         }
         .width('100%')
         .margin({ top: 16 })

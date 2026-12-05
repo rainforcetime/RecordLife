@@ -476,7 +476,17 @@ export struct HomePage {
           .backgroundColor(this.themeColors.cardBackground)
           .borderRadius(16)
         } else {
-          BirthDateSelector({ birthDate: $birthDate, targetAge: $targetAge, themeColors: this.themeColors })
+          BirthDateSelector({
+            birthDate: this.birthDate,
+            targetAge: this.targetAge,
+            themeColors: this.themeColors,
+            onBirthDateChange: (date: Date) => {
+              this.birthDate = date
+            },
+            onTargetAgeChange: (age: number) => {
+              this.targetAge = age
+            }
+          })
         }
 
         // 时间卡片组（弹性布局，自动换行）
@@ -564,8 +574,11 @@ export struct HomePage {
 
           // 累计模式切换栏（P5 抽为独立组件）
           AccumulatedModeToggle({
-            isAccumulatedMode: $isAccumulatedMode,
+            isAccumulatedMode: this.isAccumulatedMode,
             isRemainingMode: this.isRemainingMode,
+            onIsAccumulatedModeChange: (value: boolean) => {
+              this.isAccumulatedMode = value
+            },
             onModeChange: () => {
               this.saveModeSettings()
               this.calculateTime()

@@ -13,13 +13,13 @@ export interface UserInfo {
   userSignature: string
 }
 
-@Component
+@ComponentV2
 export struct UserInfoSection {
   // 主题颜色配置
-  @Prop themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
   
   // 用户信息
-  @Prop userInfo: UserInfo = {
+  @Param userInfo: UserInfo = {
     userName: '',
     userBirthday: '1990-01-15',
     userGender: '',
@@ -29,13 +29,13 @@ export struct UserInfoSection {
   }
   
   // 使用天数统计（我的页 UI 重构：填充右侧信息区）
-  @Prop usageDays: number = 0
+  @Param usageDays: number = 0
   
   // 编辑资料回调
-  onEditProfile?: () => void
+  @Event onEditProfile: () => void = () => {}
   
   // 更换头像回调
-  onChangeAvatar?: () => void
+  @Event onChangeAvatar: () => void = () => {}
   
   // 获取性别展示符号（♂/♀；其他性别不显示符号，我的页 UI 重构）
   private getGenderSymbol(): string {

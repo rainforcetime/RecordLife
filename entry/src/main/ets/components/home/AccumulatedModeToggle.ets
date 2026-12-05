@@ -1,17 +1,20 @@
 // 累计模式切换组件：components/home/AccumulatedModeToggle.ets（P5 自 HomePage 拆分）
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 
-@Component
+@ComponentV2
 export struct AccumulatedModeToggle {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
 
-  // 累计模式开关（双向绑定）
-  @Link isAccumulatedMode: boolean
+  // 累计模式开关（由父级持有）
+  @Param isAccumulatedMode: boolean = true
+  @Event onIsAccumulatedModeChange: (value: boolean) => void = () => {}
   // 剩余模式标志（只读，决定颜色与文案）
-  @Prop isRemainingMode: boolean = false
+  @Param isRemainingMode: boolean = false
 
   // 模式变化回调（由页面执行持久化 + 重算）
-  onModeChange?: () => void
+  @Event onModeChange: () => void = () => {}
 
   build() {
     Row() {
@@ -31,8 +34,8 @@ export struct AccumulatedModeToggle {
           .borderRadius(12)
           .onClick(() => {
             if (!this.isAccumulatedMode) {
-              this.isAccumulatedMode = true
-              this.onModeChange?.()
+              this.onIsAccumulatedModeChange(true)
+              this.onModeChange()
             }
           })
 
@@ -45,8 +48,8 @@ export struct AccumulatedModeToggle {
           .borderRadius(12)
           .onClick(() => {
             if (this.isAccumulatedMode) {
-              this.isAccumulatedMode = false
-              this.onModeChange?.()
+              this.onIsAccumulatedModeChange(false)
+              this.onModeChange()
             }
           })
       }
