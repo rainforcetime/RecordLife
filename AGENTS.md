@@ -7,7 +7,7 @@
 ## 1. 项目概览
 
 - 应用：**Record Life（活着）** — HarmonyOS NEXT 生活记录应用
-- 包名：`com.mumudlin.recordlife` · 版本：3.0.99（versionCode 30099）
+- 包名：`com.mumudlin.recordlife` · 版本：3.1.0（versionCode 30100）
 - 技术栈：ArkTS / ArkUI · Stage 模型 · API 22（SDK 6.0.2）· 无运行时三方依赖
 - 架构：`pages → viewmodel → service/repository → model`，单例显式注入
 - 当前状态管理：**V1**（`@State`/`@StorageLink`），新代码迁移方向见 `docs/upgrade/02-state-v2.md`

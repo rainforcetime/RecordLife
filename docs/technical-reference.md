@@ -535,7 +535,7 @@ RecordLife_all_<ts>.zip（zlib 压缩，compressFile(tempDir, zipPath)）
 
 | 文件 | 要点 |
 | --- | --- |
-| AppScope/app.json5 | bundleName `com.mumudlin.recordlife`、vendor `rainforcetime`、versionCode 30099 / versionName 3.0.99 |
+| AppScope/app.json5 | bundleName `com.mumudlin.recordlife`、vendor `rainforcetime`、versionCode 30100 / versionName 3.1.0 |
 | entry/src/main/module.json5 | module `entry`、deviceTypes **[phone]**（3.0.97 起主动移除 tablet）；abilities：`EntryAbility`（exported，home 意图）；extensionAbilities：`EntryBackupAbility`（type=backup）、`EntryFormAbility`（type=form，桌面卡片） |
 | build-profile.json5 | signingConfigs `default`（HarmonyOS，debug 签名，material 指向本机 `.ohos\config\...`，`signAlg=SHA256withECDSA`）；`strictMode.caseSensitiveCheck=true`、`useNormalizedOHMUrl=true`；release 混淆默认关闭 |
 | hvigor/hvigor-config.json5 | `modelVersion 6.0.2`；已开启 `execution.typeCheck: true`（hvigorfile.ts 以 `// @ts-nocheck` 豁免 Node 类型检查） |
