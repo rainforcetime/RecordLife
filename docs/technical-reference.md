@@ -146,16 +146,20 @@ interface DateDifference { years; months; days }
 
 ## 4. 持久化与文件存储（数据存放位置速查）
 
-### 4.1 Preferences（两个 store，两个 key）
+### 4.1 持久化（配置走 Preferences，记录走 RelationalStore）
 
-> **P2 重构后**：所有 Preferences 访问已收敛至 `repository/` 层，业务层不再直接 `import preferences`。
+> 访问已收敛至 `repository/` 层，业务层不直接 `import preferences` / `relationalStore`。
 
-| Store 名 | Key | Repository 方法 | 调用方 | 内容 |
+| 存储 | 名称 / Key | Repository 方法 | 调用方 | 内容 |
 | --- | --- | --- | --- | --- |
-| `record_life_config` | `user_config` | `ConfigRepository.getConfigString()` / `saveConfigString()` | `ConfigManager.loadConfig()` / `saveConfig()` | 整个 `UserConfig` 的 JSON 字符串 |
-| `now_page_records` | `life_records` | `RecordRepository.getRecords()` / `saveRecords()` / `clearRecords()` | `NowViewModel.loadRecords()` / `saveRecords()`；备份恢复：`BackupManager.restoreRecordsToPreferences` / `MorePageBackupHandler.restoreRecordsToPreferences`；清空：`MorePageConfigHandler.deleteAllRecords` | `LifeRecord[]` 的 JSON 字符串 |
+| Preferences | `record_life_config / user_config` | `ConfigRepository.getConfigString()` / `saveConfigString()` | `ConfigManager.loadConfig()` / `saveConfig()` | 整个 `UserConfig` 的 JSON 字符串 |
+| RelationalStore | `recordlife.db`（表 `records` + `comments`） | `RecordRepository.getRecords()` / `saveRecords()` / `clearRecords()` | `NowViewModel`、备份恢复、清空 | `LifeRecord[]`（评论存子表） |
+| Preferences（兼容/回退） | `now_page_records / life_records` | `RecordRepository` 内部迁移与失败回退 | 仅 `RecordRepository` | 旧版 `LifeRecord[]` JSON；`rdb_migrated_v1` 迁移标记 |
 
-> 重构 Repository 时**必须保持上述 store/key 与 JSON 结构不变**（refactoring-plan §7 风险 1）。store/key 常量定义：`ConfigRepository.ets:12-13`、`RecordRepository.ets:13-14`。
+- 记录首次读取时自动把旧 `life_records` 迁入 `recordlife.db`，旧键保留但不再读取（迁移标记 `rdb_migrated_v1` 防止回流）。
+- RDB 打开/读写异常时运行期回退 Preferences 读取/写入（`forcePrefs`），保证不丢数据。
+- 示例数据标记仍存 Preferences（小数据，沿用 `sample_data_initialized`）。
+- store/key 常量定义：`ConfigRepository.ets`、`RecordRepository.ets` 顶部。
 
 ### 4.2 Repository 层（P2 新增）
 
@@ -164,10 +168,11 @@ interface DateDifference { years; months; days }
 | 文件 | 类 | 职责 | 方法 |
 | --- | --- | --- | --- |
 | `repository/ConfigRepository.ets` | `ConfigRepository`（全静态） | 封装 `record_life_config` store 读写 | `getConfigString(ctx): Promise<string>`、`saveConfigString(ctx, str): Promise<boolean>` |
-| `repository/RecordRepository.ets` | `RecordRepository`（全静态） | 封装 `now_page_records` store 读写 + 清空 + 示例标记（更新计划） | `getRecords(ctx): Promise<LifeRecord[]>`、`saveRecords(ctx, records): Promise<boolean>`、`clearRecords(ctx): Promise<boolean>`、`isSampleDataInitialized`/`markSampleDataInitialized`/`clearSampleDataFlag` |
+| `repository/RecordRepository.ets` | `RecordRepository`（全静态） | 封装 `recordlife.db` 记录读写 + 旧 Preferences 迁移/回退 + 清空 + 示例标记 | `getRecords(ctx): Promise<LifeRecord[]>`、`saveRecords(ctx, records): Promise<boolean>`、`clearRecords(ctx): Promise<boolean>`、`isSampleDataInitialized`/`markSampleDataInitialized`/`clearSampleDataFlag` |
 
-- **设计原则**：无状态静态方法，每次调用内部 `preferences.getPreferences()` 获取缓存实例；不持有 `Preferences` 引用。
-- **`RecordRepository.getRecords()`** 内部完成 `JSON.parse`，返回 `LifeRecord[]`（空数据或异常返回 `[]`）；排序等业务逻辑仍由 `NowViewModel` 处理。
+- **设计原则**：无状态静态方法；RDB store 以 `storePromise` 缓存单例，`openStore` 内建表并执行一次性迁移。
+- **`RecordRepository.getRecords()`** 读取 `records` + `comments` 并组装为 `LifeRecord[]`（异常回退 Preferences）；排序等业务逻辑仍由 `NowViewModel` 处理。
+- **`saveRecords()`** 在事务内全量替换（首版；后续可优化为增量 upsert），失败回退 Preferences。
 - **`ConfigRepository`** 仅做字符串读写，`JSON.parse` / `validateConfig` / `metadata.updatedAt` 更新等业务逻辑仍由 `ConfigManager` 处理。
 - **迁移前**：5 个文件直接 `import preferences`，store/key 常量散落 4 处（ConfigManager、NowViewModel、BackupManager、MorePageBackupHandler、MorePageConfigHandler）。
 - **迁移后**：仅 `repository/` 下 2 个文件 `import preferences`，store/key 常量集中定义。
