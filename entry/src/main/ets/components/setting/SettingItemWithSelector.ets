@@ -20,12 +20,17 @@ export struct SettingItemWithSelector {
         .fontSize(16)
         .fontWeight(FontWeight.Medium)
         .fontColor(this.themeColors.textPrimary)
+        .maxLines(2)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
         .layoutWeight(1)
 
       Row() {
         Text(this.currentValue)
           .fontSize(14)
           .fontColor(this.themeColors.textSecondary)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .constraintSize({ maxWidth: 150 })
         SymbolGlyph($r('sys.symbol.chevron_right'))
           .fontSize(20)
           .fontColor([this.themeColors.iconColor])

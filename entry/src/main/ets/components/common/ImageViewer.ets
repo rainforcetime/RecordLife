@@ -4,6 +4,7 @@ import { photoAccessHelper } from '@kit.MediaLibraryKit'
 import { fileIo as fs } from '@kit.CoreFileKit'
 import { common } from '@kit.AbilityKit'
 import { Logger } from '../../common/utils/Logger'
+import { SafeAreaUtils, SafeAreaInsets } from '../../common/utils/SafeAreaUtils'
 
 @ComponentV2
 export struct ImageViewer {
@@ -17,6 +18,10 @@ export struct ImageViewer {
 
   // 当前显示索引（Swiper 滑动同步）
   @Local private displayIndex: number = 0
+
+  // 安全区（状态栏/导航条）避让高度
+  @Local private topInset: number = 24
+  @Local private bottomInset: number = 16
 
   // 缩放状态（捏合/双击，1~5 倍）
   @Local private scaleValue: number = 1
@@ -35,6 +40,17 @@ export struct ImageViewer {
 
   aboutToAppear() {
     this.displayIndex = this.currentIndex
+    try {
+      const context = this.getUIContext().getHostContext() as common.UIAbilityContext
+      SafeAreaUtils.get(context, this.getUIContext()).then((insets: SafeAreaInsets) => {
+        this.topInset = insets.top
+        this.bottomInset = insets.bottom
+      }).catch(() => {
+        // 使用默认安全区
+      })
+    } catch (error) {
+      Logger.error('[ImageViewer] 获取安全区失败: ' + JSON.stringify(error))
+    }
   }
 
   // 设置缩放（1~5 倍，>1 视为已放大并锁定 Swiper 滑动）
@@ -241,7 +257,7 @@ export struct ImageViewer {
         .width('100%')
         .height(56)
         .padding({ left: 16, right: 16 })
-        .margin({ top: 48 })  // 添加顶部 margin 避让状态栏（典型状态栏高度约 48vp）
+        .margin({ top: this.topInset + 8 })
         
         Blank()
         
@@ -276,7 +292,7 @@ export struct ImageViewer {
           .width('100%')
         }
         .width('100%')
-        .padding({ top: 12, bottom: 24 })
+        .padding({ top: 12, bottom: this.bottomInset + 12 })
         .backgroundColor('rgba(0, 0, 0, 0.35)')
       }
       .width('100%')

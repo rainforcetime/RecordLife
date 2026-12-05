@@ -457,10 +457,14 @@ export struct HomePage {
                   .fontWeight(FontWeight.Bold)
                   .fontColor(this.themeColors.textPrimary)
                   .letterSpacing(2)
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
 
                 Text($r('app.string.app_desc'))
                   .fontSize(14)
                   .fontColor(this.themeColors.textSecondary)
+                  .maxLines(2)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
                   .margin({ top: 6 })
               }
               .alignItems(HorizontalAlign.Start)
@@ -546,8 +550,8 @@ export struct HomePage {
                 .fontSize(16)
                 .maxFontScale(1.5)
             }
-            .width(32)
-            .height(32)
+            .width(44)
+            .height(44)
             .backgroundColor(this.themeColors.background)
             .onClick(() => {
               Logger.info('[HomePage] 分享按钮被点击');
@@ -733,7 +737,7 @@ export struct HomePage {
         }
         .width('100%')
         .backgroundColor(this.themeColors.background)
-        .padding({ left: 16, right: 16, bottom: 16 })
+        .padding({ left: 16, right: 16, bottom: 24 })
       }
       .width('100%')
       .height('100%')

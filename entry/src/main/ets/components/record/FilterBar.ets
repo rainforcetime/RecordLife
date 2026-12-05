@@ -59,7 +59,8 @@ export struct FilterChip {
       .fontWeight(this.isSelected ? FontWeight.Bold : FontWeight.Normal)
       .maxLines(1)
       .textOverflow({ overflow: TextOverflow.Ellipsis })
-      .padding({ left: 10, right: 10, top: 5, bottom: 5 })
+      .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+      .constraintSize({ minHeight: 44 })
       .backgroundColor(this.isSelected ? this.color : this.getUnselectedBackground())
       .borderRadius(14)
       // 选中态：白色描边 + 阴影（emoji 无法通过 fontColor 变色，靠描边/背景明确选中）

@@ -115,7 +115,9 @@ struct GuidePage {
         Text($r('app.string.guide_skip'))
           .fontSize(15)
           .fontColor(this.themeColors.textSecondary)
-          .padding({ left: 24, right: 24, top: 10, bottom: 10 })
+          .textAlign(TextAlign.Center)
+          .constraintSize({ minHeight: 44 })
+          .padding({ left: 24, right: 24 })
           .margin({ bottom: 40 })
           .onClick(() => {
             this.startUsing()

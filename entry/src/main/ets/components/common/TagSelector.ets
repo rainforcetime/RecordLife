@@ -126,6 +126,7 @@ export struct TagSelector {
       bottom: this.isCompact ? 4 : 6
     })
     .backgroundColor(this.getTagBackground(tag.color, this.isTagSelected(tag.id)))
+    .constraintSize({ minHeight: this.isCompact ? 36 : 44 })
     .borderRadius(this.isCompact ? 12 : 16)
     .margin({ right: 8, bottom: 8 })
     .onClick(() => {

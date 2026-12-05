@@ -19,10 +19,14 @@ export struct SettingItem {
           .fontSize(16)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.themeColors.textPrimary)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
         if (this.summary) {
           Text(this.summary)
             .fontSize(12)
             .fontColor(this.themeColors.textSecondary)
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
             .margin({ top: 3 })
         }
       }

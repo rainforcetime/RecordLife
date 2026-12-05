@@ -1,7 +1,7 @@
 // 记录卡片组件：components/RecordCard.ets
 import { LifeRecord } from '../../common/types'
 import { ThemeColors } from '../../config/ThemeConfig'
-import { ThemeStateV2, UiStateV2 } from '../../config/GlobalStateV2'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 import { NowViewModel } from '../../viewmodel/NowViewModel'
 import { ImageViewer } from '../common/ImageViewer'
 import { TagDisplay } from '../common/TagSelector'
@@ -38,8 +38,6 @@ export struct RecordCard {
   // 搜索关键词（用于高亮）
   @Param searchKeyword: string = ''
 
-  // 全局字体缩放系数（AppStorage fontScale 由字体大小设置写入，V2 从全局状态读取）
-  private get fontScale(): number { return UiStateV2.getInstance().fontScale }
 
   // 自定义心情（更新计划二期：展示自定义心情 emoji）
   @Local private customMoods: Mood[] = []
@@ -228,22 +226,22 @@ export struct RecordCard {
     if (keyword.length === 0) {
       // 无关键词，直接显示原文
       Text(text)
-        .fontSize(15 * this.fontScale)
+        .fontSize(15)
         .fontColor(this.themeColors.textPrimary)
         .width('100%')
-        .lineHeight(22 * this.fontScale)
+        .lineHeight(22)
     } else {
       // 有关键词，分段高亮显示
       Text() {
         ForEach(this.splitTextByKeyword(text, keyword), (segment: TextSegment) => {
           Span(segment.text)
-            .fontSize(15 * this.fontScale)
+            .fontSize(15)
             .fontColor(segment.isHighlight ? this.themeColors.primary : this.themeColors.textPrimary)
             .fontWeight(segment.isHighlight ? FontWeight.Bold : FontWeight.Normal)
         }, (segment: TextSegment, index: number) => `segment-${index}`)
       }
       .width('100%')
-      .lineHeight(22 * this.fontScale)
+      .lineHeight(22)
     }
   }
   

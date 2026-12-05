@@ -51,8 +51,8 @@ export struct CalendarMonthNavigator {
         .fontSize(18)
         .fontColor([this.themeColors.textSecondary])
     }
-    .width(36)
-    .height(36)
+    .width(44)
+    .height(44)
     .justifyContent(FlexAlign.Center)
     .backgroundColor(this.themeColors.cardBackground)
     .borderRadius(18)
@@ -101,8 +101,8 @@ export struct CalendarMonthNavigator {
         .fontSize(18)
         .fontColor([this.themeColors.textSecondary])
     }
-    .width(36)
-    .height(36)
+    .width(44)
+    .height(44)
     .justifyContent(FlexAlign.Center)
     .backgroundColor(this.themeColors.cardBackground)
     .borderRadius(18)
@@ -140,10 +140,10 @@ export struct CalendarMonthNavigator {
         .fontColor(this.themeColors.primary)
         .fontWeight(FontWeight.Medium)
     }
-    .height(36)
-    .padding({ left: 12, right: 12 })
+    .height(44)
+    .padding({ left: 14, right: 14 })
     .backgroundColor(ColorUtils.primaryUltraLight(this.themeColors.primary))
-    .borderRadius(18)
+    .borderRadius(22)
     .margin({ left: 12 })
     .onClick(() => {
       const now = new Date()

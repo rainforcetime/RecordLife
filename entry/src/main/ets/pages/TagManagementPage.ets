@@ -127,7 +127,7 @@ export struct TagManagementPage {
       .fontColor(this.currentTab === tabIndex ? this.themeColors.primary : this.themeColors.textSecondary)
       .fontWeight(this.currentTab === tabIndex ? FontWeight.Medium : FontWeight.Normal)
       .textAlign(TextAlign.Center)
-      .height(32)
+      .height(44)
       .layoutWeight(1)
       .borderRadius(8)
       .backgroundColor(this.currentTab === tabIndex ? this.hexToRgba(this.themeColors.primary, 0.12) : 'transparent')

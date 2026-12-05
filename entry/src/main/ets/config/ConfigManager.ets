@@ -9,6 +9,7 @@ import { UserConfig, createDefaultConfig, createDefaultConfigSync, validateConfi
 import { DEFAULT_THEME_COLOR } from './ThemeConfig';
 import { ConfigRepository } from '../repository/ConfigRepository';
 import { UiStateV2 } from './GlobalStateV2';
+import { FontScaleUtils } from '../common/utils/FontScaleUtils';
 import { TimeUtils } from '../common/utils/TimeUtils';
 import { Logger } from '../common/utils/Logger'
 
@@ -288,8 +289,12 @@ export class ConfigManager {
     this.config.settings.fontSize = fontSize;
     const success = await this.saveConfig();
     if (success) {
-      AppStorage.setOrCreate('fontScale', this.getFontScale(fontSize));
-      UiStateV2.getInstance().fontScale = this.getFontScale(fontSize);
+      const scale = this.getFontScale(fontSize);
+      AppStorage.setOrCreate('fontScale', scale);
+      UiStateV2.getInstance().fontScale = scale;
+      if (this.context) {
+        FontScaleUtils.apply(this.context, scale);
+      }
     }
     return success;
   }

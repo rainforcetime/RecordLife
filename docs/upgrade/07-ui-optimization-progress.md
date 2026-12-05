@@ -1,6 +1,6 @@
 # 07 · 界面显示优化 — 进度台账
 
-> 方案见 [`07-ui-optimization.md`](./07-ui-optimization.md) · 状态：**UI-1（P0）已完成，UI-2/UI-3 待实施**
+> 方案见 [`07-ui-optimization.md`](./07-ui-optimization.md) · 状态：**UI-1/UI-2 已完成，UI-3 待实施**
 > 最近更新：2026-12-05
 
 ---
@@ -9,12 +9,12 @@
 
 | 项 | 值 |
 |---|---|
-| 总体进度 | 40%（审计 + UI-1） |
+| 总体进度 | 80%（审计 + UI-1 + UI-2） |
 | 源码 UI 审计 | ✅ 完成 |
 | 问题清单（P0/P1/P2） | ✅ 完成（20 项） |
 | 方案与批次划分 | ✅ 完成 |
 | UI-1（P0） | ✅ 完成（构建通过；深色/大字体截图待复核） |
-| UI-2（P1） | ⬜ 未开始 |
+| UI-2（P1） | ✅ 完成（触控/全局字体/安全区/溢出/头部/留白） |
 | UI-3（P2） | ⬜ 未开始 |
 | 真机截图基线 | ⬜ 未采集 |
 | 视觉矩阵验收 | ⬜ 未开始 |
@@ -41,13 +41,13 @@
 
 | ID | 问题 | 证据 | 状态 |
 |---|---|---|---|
-| UI-06 | 多处触控目标 <44×44vp | `HomePage:547`、`NowPage:220-237`、`CalendarMonthNavigator:55,107,145`、`CalendarDayItem:90`、`TagManagementPage:130`、`GuidePage:117`、`FilterBar:59`、`TagSelector:119` | 待修复 |
-| UI-07 | 应用内字体大小仅记录正文生效 | `RecordCard:231,234,240,246`；其余 Text 固定 fp | 待修复 |
-| UI-08 | 安全区使用魔法数（48/24/90） | `ImageViewer:244,289,386`、`NowPage:483` | 待修复 |
-| UI-09 | 单行文本缺少溢出保护（356 Text / 12 maxLines） | `SettingItemWithSelector:26`、`SettingItem*.ets`、`NowPage:190-255` | 待修复 |
-| UI-10 | NowPage 头部信息密度过高 | `NowPage:190-255` | 待修复 |
-| UI-11 | 首页标题 + 环形进度可能挤压 | `HomePage:452-484` | 待修复 |
-| UI-12 | 页面底部留白不一致 | `HomePage:734`、`AccountPage:487`、`NowPage` FAB | 待修复 |
+| UI-06 | 多处触控目标 <44×44vp | 分享/视图切换/日历导航/标签页 Tab/引导跳过/筛选 chip 均扩大到 44；标签选择 44（紧凑 36）；日历日期本身整格可点 | ✅ 已修复 |
+| UI-07 | 应用内字体大小仅记录正文生效 | 新增 `FontScaleUtils`（`ApplicationContext.setFontSizeScale`）全站生效；移除 RecordCard 手动乘 fontScale | ✅ 已修复 |
+| UI-08 | 安全区使用魔法数（48/24/90） | 新增 `SafeAreaUtils`，ImageViewer 顶部/底部改用动态 insets；撤销条位于非全屏内容区，保留相对坐标 | ✅ 已修复 |
+| UI-09 | 单行文本缺少溢出保护（356 Text / 12 maxLines） | 设置项标签/摘要、NowPage 标题与记录数、HomePage 标题/描述补 `maxLines + Ellipsis` | ✅ 已修复（关键面） |
+| UI-10 | NowPage 头部信息密度过高 | 标题单行省略、记录数最大宽度 28% 省略 | ✅ 已修复 |
+| UI-11 | 首页标题 + 环形进度可能挤压 | 标题单行省略、描述 2 行省略 | ✅ 已修复 |
+| UI-12 | 页面底部留白不一致 | HomePage 底部统一 24vp（与 Account 一致） | ✅ 已修复 |
 
 ### P2
 
@@ -75,15 +75,16 @@
 - [x] 弹窗宽度统一：Account/RecordCard/More 选项 → `90%`；进度弹窗保留 `72%`
 - [x] 日历 8/9fp 提升到 11fp
 
-### UI-2（P1）
+### UI-2（P1）— ✅ 完成
 
-- [ ] `IconButton`（命中区 ≥44）
-- [ ] `FontSize.of` + 全站文本迁移
-- [ ] `SafeAreaUtils`（状态栏/导航条 insets）
-- [ ] ImageViewer / 撤销条改用动态 insets
-- [ ] 单行文本 `maxLines(1)+Ellipsis`
-- [ ] NowPage / HomePage 头部响应式
-- [ ] 底部留白统一
+- [x] 触控命中区 ≥44：首页分享、Now 视图切换、日历导航/今天、标签页 Tab、引导跳过、筛选 chip、标签 chip
+- [x] 全局字体：`FontScaleUtils` + `ApplicationContext.setFontSizeScale`，设置页调整即时全站生效；RecordCard 去除手动缩放
+- [x] `SafeAreaUtils`：ImageViewer 顶部/底部动态避让
+- [x] 单行文本 `maxLines + Ellipsis`：设置项、Now/Home 头部
+- [x] NowPage / HomePage 头部响应式
+- [x] 底部留白统一 24vp
+
+> 说明：当前应用未配置 `fontSizeScale: followSystem`，字体档位由应用内设置控制；后续 UI-3 可评估接入系统字体跟随（1.75 倍上限）。
 
 ### UI-3（P2）
 
@@ -106,6 +107,9 @@
 | 源码审计 | 颜色/尺寸/字号/安全区/无障碍扫描 | 完成，20 项问题 | 2026-12-05 |
 | UI-1 构建 | `devecocli build` | BUILD SUCCESSFUL（含大字体/对比度改动） | 2026-12-05 |
 | UI-1 真机 Smoke | `devecocli run` | PASS（解锁后复跑，无崩溃） | 2026-12-05 |
+| UI-2 构建 | `devecocli build` | BUILD SUCCESSFUL | 2026-12-05 |
+| UI-2 真机 Smoke | `devecocli run` | 首次因设备锁屏未启动（10106102），待解锁复跑 | 2026-12-05 |
+| UI-2 字体档位 | 设置页切换 小/中/大 | 待真机确认全站字号变化 | |
 | UI-1 深色截图 | 底部 TabBar / 设置页 | 待执行 | |
 | UI-1 大字体截图 | 系统字体超大 + 日历/首页 | 待执行 | |
 | 截图基线 | 每页浅/深各一张 | 待采集 | |
@@ -121,3 +125,4 @@
 |---|---|---|
 | 2026-12-05 | 建立 UI 审计与进度台账（20 项问题、3 批计划） | DevEco Code |
 | 2026-12-05 | 完成 UI-1（P0）：对比度工具与替换、去固定高度、TabBar 深色底、弹窗宽度统一、日历字号提升；构建通过 | DevEco Code |
+| 2026-12-05 | 完成 UI-2（P1）：44vp 触控、全局字体缩放、安全区工具、文本溢出、头部响应式、底部留白 | DevEco Code |

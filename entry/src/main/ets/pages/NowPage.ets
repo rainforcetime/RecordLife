@@ -193,6 +193,8 @@ struct NowPage {
               .fontSize(28)
               .fontWeight(FontWeight.Bold)
               .fontColor(this.themeColors.textPrimary)
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
 
             // 筛选按钮（此刻右侧，点击向下弹出筛选气泡，更新计划五期）
             FilterBar({
@@ -218,8 +220,8 @@ struct NowPage {
                   .fontSize(18)
                   .fontColor([this.viewMode === 'timeline' ? this.themeColors.primary : this.themeColors.textSecondary])
               }
-              .width(36)
-              .height(36)
+              .width(44)
+              .height(44)
               .justifyContent(FlexAlign.Center)
               .alignItems(HorizontalAlign.Center)
               .backgroundColor(this.viewMode === 'timeline' ? ColorUtils.primaryExtraLight(this.themeColors.primary) : 'transparent')
@@ -234,8 +236,8 @@ struct NowPage {
                   .fontSize(18)
                   .fontColor([this.viewMode === 'calendar' ? this.themeColors.primary : this.themeColors.textSecondary])
               }
-              .width(36)
-              .height(36)
+              .width(44)
+              .height(44)
               .justifyContent(FlexAlign.Center)
               .alignItems(HorizontalAlign.Center)
               .backgroundColor(this.viewMode === 'calendar' ? ColorUtils.primaryExtraLight(this.themeColors.primary) : 'transparent')
@@ -252,6 +254,9 @@ struct NowPage {
               Text($r('app.string.record_count', this.getTotalRecordCount()))
                 .fontSize(14)
                 .fontColor(this.themeColors.textSecondary)
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .constraintSize({ maxWidth: '28%' })
             }
           }
           .width('100%')

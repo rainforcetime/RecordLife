@@ -6,6 +6,7 @@ import { ThemeManager } from '../config/ThemeManager';
 import { ThemeColors } from '../config/ThemeConfig';
 import { GuideRepository } from '../repository/GuideRepository';
 import { UiStateV2 } from '../config/GlobalStateV2';
+import { FontScaleUtils } from '../common/utils/FontScaleUtils';
 
 const DOMAIN = 0x0000;
 
@@ -113,6 +114,14 @@ export default class EntryAbility extends UIAbility {
       }
     } catch (err) {
       hilog.error(DOMAIN, 'testTag', 'Failed to check guide flag. Cause: %{public}s', JSON.stringify(err));
+    }
+
+    // 应用内字体缩放：在加载页面前设置，避免首屏字号跳变
+    try {
+      const configManager = await ConfigManager.getInstance(this.context);
+      FontScaleUtils.apply(this.context, configManager.getFontScale(configManager.getFontSize()));
+    } catch (err) {
+      hilog.error(DOMAIN, 'testTag', 'Failed to apply font scale. Cause: %{public}s', JSON.stringify(err));
     }
 
     windowStage.loadContent(page, (err) => {
