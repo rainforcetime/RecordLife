@@ -14,7 +14,7 @@
 - **路由**：router → Navigation + 系统路由表；全局 `AppStorage` context 改为显式注入。
 - **IO**：全工程同步 `fileIo *Sync` 改异步，主线程不再阻塞。
 - **工程卫生**：BuildInfo 生成化、`typeCheck` 开启、API 26 与可抛异常 API 告警清理（干净构建仅剩 1 条已知误报）、本地单测全绿。
-- **CI 供应链**：移除第三方 Docker 镜像，切换华为官方 Command Line Tools（通过 `HARMONY_CLT_URL` Secret 下载并校验）。
+- **CI 供应链**：移除旧的未锁定第三方镜像，切换可审计镜像 `ghcr.io/dalongzhuazi/harmonyos-ci` 并锁定 sha256 digest（官方 CLT 直链方案因下载需登录暂缓）。
 
 ### 🎨 界面显示优化
 - **对比度**：新增 WCAG 对比度工具，彩色主题/标签底不再使用低对比白字（绿/橙/青色约 2.3:1 → 达标）。

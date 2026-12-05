@@ -150,7 +150,7 @@ git log --oneline origin/develop..HEAD   # 复核待推送提交
   ```
 - 签名后确认：`hap-sign-tool verify-app` 通过，`verify-profile` 的 `type = release`。
 - 用 distribution/release 证书签的包 `hdc install` 会报 `not trusted app source`，属正常，非侧载用途。
-- CI 已切华为官方 Command Line Tools：需在仓库 Secrets 配置 `HARMONY_CLT_URL`（官方 CLT Linux x64 直链）与可选 `HARMONY_CLT_SHA256`；升级 CLT 时更新缓存 key。
+- CI 使用可审计第三方镜像 `ghcr.io/dalongzhuazi/harmonyos-ci` 并锁定 `@sha256` digest（MIT、源码公开、基于官方 CLT 打包）；升级镜像时同步更新 workflow 中的 digest。
 
 ---
 
@@ -161,7 +161,7 @@ git log --oneline origin/develop..HEAD   # 复核待推送提交
 - 01 数据存储：进行中（RelationalStore + 自动迁移/回退；1000/5000 条压测完成，查询优化/增量写按数据暂缓）
 - 02 状态 V2：完成（组件/页面/弹窗均 V2；桌面卡片 `QuickRecordCard` 因 form 限制保留 V1；`@CustomDialog` 已改 `openCustomDialog`；全局状态见 `config/GlobalStateV2.ets`）
 - 03 路由：完成（router → Navigation + 系统路由表；全局 context 已改为显式注入，UI 回归通过）
-- 04 安全：云存储功能已从 develop 移除（旧实现归档 `archive/cos`）；CI 已切官方 Command Line Tools；签名去敏暂缓
+- 04 安全：云存储功能已从 develop 移除（旧实现归档 `archive/cos`）；CI 已切可审计镜像并锁 digest；签名去敏暂缓
 - 05 IO：进行中（全工程同步 fileIo 已改异步；TaskPool/分批限流未做）
 - 06 工程卫生：进行中（BuildInfo 生成化、typeCheck、API26 告警清理完成；锁文件/Lint/测试栈/系统栏暂缓）
 - 07 界面显示优化：完成（UI-1 P0 + UI-2 P1 + UI-3 P2；仅响应式/大屏策略暂缓）

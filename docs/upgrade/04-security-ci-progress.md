@@ -1,6 +1,6 @@
 # 04 · 安全与供应链 — 进度
 
-> 方案见 [`04-security-ci.md`](./04-security-ci.md) · 状态：**云存储已移除（归档 `archive/cos`）；CI 已切官方 Command Line Tools；签名去敏暂缓**
+> 方案见 [`04-security-ci.md`](./04-security-ci.md) · 状态：**云存储已移除（归档 `archive/cos`）；CI 已切可审计第三方镜像并锁 digest；签名去敏暂缓**
 > 最近更新：2026-12-05
 
 ---
@@ -15,7 +15,7 @@
 | 备份/导出脱敏 | ✅ 完成（代码级；UI 回归待人工） |
 | 密钥 UI 不回显 | ✅ 完成 |
 | 签名去敏 | 🟡 评估/暂缓（见 §4） |
-| CI 供应链 | ✅ 已切官方 Command Line Tools（见 §4） |
+| CI 供应链 | ✅ 已切可审计第三方镜像并锁 digest（见 §4） |
 | HmacSha1 设备侧测试 | ✅ 通过（标准黄金向量） |
 
 ---
@@ -34,7 +34,7 @@
 | 8 | `HmacSha1` 黄金向量测试 | `ohosTest/HmacSha1.test.ets` | ✅ 完成 |
 | 8b | Asset Store 存取设备验证 | `ohosTest/CosCredentialStore.test.ets` | ✅ 完成 |
 | 9 | `build-profile.json5` 去敏为模板 | 配置 | 🟡 暂缓 |
-| 10 | CI 切官方 Command Line Tools | workflow + Secrets | ✅ 完成 |
+| 10 | CI 切可审计镜像并锁 digest | workflow | ✅ 完成 |
 | 11 | 证书口令轮换评估 | 结论 | 🟡 待定 |
 | 12 | 更新 technical-reference | 文档 | ✅ 完成 |
 
@@ -62,12 +62,10 @@
 - 本轮不冒险改根配置；建议后续把 `build-profile.json5` 模板化并配合 skip-worktree 规范单独处理。
 
 ### 4.2 CI 供应链（已完成）
-- 已移除第三方 Docker 镜像，workflow 改为下载华为官方 Command Line Tools。
-- 仓库 Secrets：
-  - `HARMONY_CLT_URL`：官方 CLT Linux x64 `.tar.gz` 直链；
-  - `HARMONY_CLT_SHA256`：压缩包 SHA256（可选但建议）。
-- workflow 自动校验、解压并设置 `DEVECO_SDK_HOME` / `PATH`；`actions/cache` 缓存 `~/harmony-clt`。
-- 升级 CLT 时更新缓存 key（`harmony-clt-linux-x64-vN`）。
+- 旧镜像 `zbwhandsome1937/harmonyos-command-line-tools`（未锁 digest）已移除。
+- 改用 `ghcr.io/dalongzhuazi/harmonyos-ci`（MIT、源码公开、基于官方 CLT 打包），并用 `@sha256` digest 固定。
+- 升级镜像时更新 workflow 中的 digest。
+- 官方 CLT 直链方案（`HARMONY_CLT_URL`）因下载需要华为账号登录，暂缓；后续可切回。
 
 ### 4.3 HmacSha1 测试
 - host 单测运行时 `util.TextEncoder` 返回空字节，无法验证；需设备 `ohosTest`。
@@ -123,4 +121,4 @@
 | 2026-12-05 | 完成 COS 密钥 Asset Store 存储、明文迁移、导出脱敏、UI 不回显 | DevEco Code |
 | 2026-12-05 | 补设备 ohosTest：HmacSha1 黄金向量 + Asset Store save/load/clear 验证通过 | DevEco Code |
 | 2026-12-05 | develop 移除云存储功能，旧实现归档到 `archive/cos` | DevEco Code |
-| 2026-12-05 | CI 移除第三方 Docker 镜像，切换官方 Command Line Tools（Secret 提供安装包） | DevEco Code |
+| 2026-12-05 | CI 切换可审计第三方镜像 `ghcr.io/dalongzhuazi/harmonyos-ci` 并锁定 digest | DevEco Code |

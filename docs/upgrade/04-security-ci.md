@@ -12,7 +12,7 @@
 | 云存储密钥 | `model/UserConfigModel.ets:21-22`、`service/CosService.ets:233-238`、`CloudStoragePage.ets:24-25,45-46` | 用户 SecretId/SecretKey **明文**存于配置（Preferences JSON），签名时直接读取 |
 | 自实现 HMAC-SHA1 | `common/utils/HmacSha1.ets` | 纯 ArkTS 实现，供 COS V5 签名；SHA1 为 COS 约定算法 |
 | 签名材料 | `build-profile.json5:3-16` | 含本地证书绝对路径与口令；`git ls-files` 显示为普通跟踪文件（`H`），并非稳定 skip-worktree，存在误提交风险 |
-| CI 工具链 | `.github/workflows/build-hap.yml` | 已切换华为官方 Command Line Tools（通过 `HARMONY_CLT_URL` Secret 下载并校验），不再使用第三方 Docker 镜像 |
+| CI 工具链 | `.github/workflows/build-hap.yml` | 使用第三方开源镜像 `ghcr.io/dalongzhuazi/harmonyos-ci`（MIT、源码公开、按 digest 固定、基于官方 CLT 打包）；不再使用未锁定的旧镜像 |
 | 备份/导入 | `service/BackupManager.ets` | 备份 JSON 可能包含云密钥字段，导出后明文外泄 |
 
 ---
@@ -88,15 +88,16 @@ await asset.add(attr);
 | B. 自建镜像并锁定 digest | 基于官方 CLI 构建，推私有 registry，`image@sha256:...` 固定 | ✅ 可选 |
 | C. 继续第三方镜像 | 现状 | ❌ |
 
-已落地 A：workflow 不依赖任何第三方镜像。
+由于官方 CLT 安装包需要华为账号登录、CI 无法直接下载，最终采用**可审计的第三方镜像 + digest 锁定**：
 
-- 仓库 Secrets 配置：
-  - `HARMONY_CLT_URL`：华为官方 Command Line Tools Linux x64 `.tar.gz` 直链（下载中心需登录，需自行转存到可访问地址）。
-  - `HARMONY_CLT_SHA256`：压缩包 SHA256（可选但强烈建议）。
-- workflow 自动下载、校验、解压，并设置 `DEVECO_SDK_HOME`、`PATH`；失败会给出明确错误。
-- `actions/cache` 缓存 `~/harmony-clt`，避免重复下载。
-- 不再使用 `container:`/第三方 Docker 镜像；工具链来源为华为官方安装包。
-- 升级 CLT 时修改缓存 key（如 `harmony-clt-linux-x64-v2`）。
+- 镜像：`ghcr.io/dalongzhuazi/harmonyos-ci`
+  - 仓库：https://github.com/DaLongZhuaZi/harmonyos-ci（MIT，Dockerfile 公开）
+  - 基于 `ErBWs/ohos-sdk` 的官方 Command Line Tools 打包
+  - GHCR 公共仓库，匿名可拉取
+- workflow 用 `@sha256:07433d6...` 固定 digest，避免可变 tag 漂移；升级时同步更新 digest。
+- 不再使用旧镜像 `zbwhandsome1937/harmonyos-command-line-tools`。
+- 仍保留 `actions/cache` 缓存 hvigor/oh_modules，缩短构建时间。
+- 残余风险：仍是第三方供应链；后续如能托管官方 CLT，再切回方案 A。
 
 ---
 
@@ -106,7 +107,7 @@ await asset.add(attr);
 2. 改造 `UserConfigModel`、`CosService`、`CloudStoragePage`。
 3. 备份/导出脱敏。
 4. `build-profile.json5` 去敏为模板；验证本地签名脚本与 CI 构建。
-5. ✅ CI 已切换官方 Command Line Tools（Secret 提供安装包直链）。
+5. ✅ CI 已切换可审计第三方镜像并锁定 digest（官方 CLT 直链方案因下载需登录暂缓）。
 6. 轮换可能泄露的证书口令，更新 `docs/technical-reference.md`。
 
 ---
@@ -129,5 +130,5 @@ await asset.add(attr);
 - [ ] SecretKey 输入框不明文回显。
 - [ ] 备份文件不含云密钥字段。
 - [ ] 仓库 `build-profile.json5` 无证书路径/口令。
-- [ ] CI 使用官方 Command Line Tools 构建成功（需先配置 `HARMONY_CLT_URL`）。
+- [ ] CI 使用固定 digest 的第三方镜像构建成功（PR #6 验证）。
 - [ ] `devecocli build` 通过。
