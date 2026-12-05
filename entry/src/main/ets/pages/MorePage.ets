@@ -68,7 +68,8 @@ struct ExportOptionDialog {
           label: $r('app.string.user_config'),
           summary: $r('app.string.option_config_summary'),
           icon: '⚙️',
-          iconBg: '#F5F5F5'
+          iconBg: '#F5F5F5',
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.controller.close()
@@ -84,7 +85,8 @@ struct ExportOptionDialog {
           label: $r('app.string.now_record_backup'),
           summary: $r('app.string.option_backup_summary'),
           icon: '📦',
-          iconBg: '#E3F2FD'
+          iconBg: '#E3F2FD',
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.controller.close()
@@ -100,7 +102,8 @@ struct ExportOptionDialog {
           label: $r('app.string.all'),
           summary: $r('app.string.option_all_summary'),
           icon: '🗂️',
-          iconBg: '#E8F5E9'
+          iconBg: '#E8F5E9',
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.controller.close()
@@ -154,7 +157,8 @@ struct ImportOptionDialog {
           label: $r('app.string.user_config'),
           summary: $r('app.string.option_config_summary'),
           icon: '⚙️',
-          iconBg: '#F5F5F5'
+          iconBg: '#F5F5F5',
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.controller.close()
@@ -170,7 +174,8 @@ struct ImportOptionDialog {
           label: $r('app.string.now_record_backup'),
           summary: $r('app.string.option_backup_summary'),
           icon: '📥',
-          iconBg: '#E3F2FD'
+          iconBg: '#E3F2FD',
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.controller.close()
@@ -186,7 +191,8 @@ struct ImportOptionDialog {
           label: $r('app.string.all'),
           summary: $r('app.string.option_all_summary'),
           icon: '🗂️',
-          iconBg: '#E0F7FA'
+          iconBg: '#E0F7FA',
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.controller.close()

@@ -534,7 +534,8 @@ export struct AccountPage {
           label: $r('app.string.dashboard_title'),
           summary: $r('app.string.dashboard_summary'),
           icon: '📊',
-          iconBg: '#E3F2FD'
+          iconBg: '#E3F2FD',
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.onDashboardClick()
@@ -640,7 +641,8 @@ export struct AccountPage {
           label: $r('app.string.personalization_management'),
           summary: $r('app.string.personalization_summary'),
           icon: '🧩',
-          iconBg: '#FCE4EC'
+          iconBg: '#FCE4EC',
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.onPersonalizationClick()
@@ -655,7 +657,8 @@ export struct AccountPage {
           label: $r('app.string.more'),
           summary: $r('app.string.import_export_config'),
           icon: '⚙️',
-          iconBg: '#F5F5F5'
+          iconBg: '#F5F5F5',
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.onMoreSettings()

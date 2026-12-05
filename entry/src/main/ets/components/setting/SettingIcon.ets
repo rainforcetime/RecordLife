@@ -1,11 +1,8 @@
 // 设置项图标（emoji + 彩色圆角容器，我的页 UI 重构轮次1）
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
-
-@Component
+@ComponentV2
 export struct SettingIcon {
-  icon: string = ''  // emoji
-  iconBg: string = ''  // 容器底色（调用方传入固定色；空则默认浅灰）
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param icon: string = ''  // emoji
+  @Param iconBg: string = ''  // 容器底色（调用方传入固定色；空则默认浅灰）
 
   build() {
     if (this.icon.length > 0) {
