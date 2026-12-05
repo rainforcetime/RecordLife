@@ -10,6 +10,7 @@ import { window } from '@kit.ArkUI'
 import { resourceManager } from '@kit.LocalizationKit'
 import { ThemeColors, ThemeMode, ThemeConfig, LightTheme, DarkTheme, DEFAULT_THEME_COLOR } from './ThemeConfig'
 import { ConfigManager } from './ConfigManager'
+import { ThemeStateV2 } from './GlobalStateV2'
 import { Logger } from '../common/utils/Logger'
 
 export class ThemeManager {
@@ -57,11 +58,13 @@ export class ThemeManager {
     // light/dark 直接决定；auto 跟随系统当前 ColorMode（避免冷启动先按浅色渲染）
     const isDark = ThemeConfig.isDarkMode(theme, systemColorMode)
     AppStorage.setOrCreate('isDarkMode', isDark)
+    ThemeStateV2.getInstance().isDarkMode = isDark
     
     // 初始化主题颜色（含自定义主色）
     const themeColor = this.configManager ? this.configManager.getThemeColor() : DEFAULT_THEME_COLOR
     const colors = ThemeConfig.getColors(isDark, themeColor)
     AppStorage.setOrCreate('themeColors', colors)
+    ThemeStateV2.getInstance().colors = colors
     
     Logger.info('ThemeManager: 主题系统初始化完成, theme=' + theme + ', isDark=' + isDark + ', color=' + themeColor)
   }
@@ -84,11 +87,13 @@ export class ThemeManager {
       // 3. 更新AppStorage（运行时状态）
       AppStorage.setOrCreate('appTheme', theme)
       AppStorage.setOrCreate('isDarkMode', isDark)
+    ThemeStateV2.getInstance().isDarkMode = isDark
       
       // 4. 更新主题颜色（携带主题主色）
       const themeColor = this.configManager ? this.configManager.getThemeColor() : DEFAULT_THEME_COLOR
       const colors = ThemeConfig.getColors(isDark, themeColor)
       AppStorage.setOrCreate('themeColors', colors)
+    ThemeStateV2.getInstance().colors = colors
       
       // 5. 更新窗口系统栏颜色
       this.updateWindowSystemBarColor(colors)
@@ -117,6 +122,7 @@ export class ThemeManager {
       const isDark = this.isDarkMode()
       const colors = ThemeConfig.getColors(isDark, color)
       AppStorage.setOrCreate('themeColors', colors)
+    ThemeStateV2.getInstance().colors = colors
       
       // 3. 更新窗口系统栏颜色
       this.updateWindowSystemBarColor(colors)
@@ -163,9 +169,11 @@ export class ThemeManager {
       
       // 更新AppStorage（不保存到ConfigManager，因为主题设置未变）
       AppStorage.setOrCreate('isDarkMode', isDark)
+    ThemeStateV2.getInstance().isDarkMode = isDark
       const themeColor = this.configManager ? this.configManager.getThemeColor() : DEFAULT_THEME_COLOR
       const colors = ThemeConfig.getColors(isDark, themeColor)
       AppStorage.setOrCreate('themeColors', colors)
+    ThemeStateV2.getInstance().colors = colors
       
       // 更新窗口系统栏颜色
       this.updateWindowSystemBarColor(colors)

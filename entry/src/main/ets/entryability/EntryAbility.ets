@@ -5,6 +5,7 @@ import { ConfigManager } from '../config/ConfigManager';
 import { ThemeManager } from '../config/ThemeManager';
 import { ThemeColors } from '../config/ThemeConfig';
 import { GuideRepository } from '../repository/GuideRepository';
+import { UiStateV2 } from '../config/GlobalStateV2';
 
 const DOMAIN = 0x0000;
 
@@ -38,6 +39,7 @@ export default class EntryAbility extends UIAbility {
       const msg = want.parameters?.['message'] as string | undefined;
       if (msg === 'addRecord') {
         AppStorage.setOrCreate('cardQuickRecord', true);
+        UiStateV2.getInstance().cardQuickRecord = true;
         hilog.info(DOMAIN, 'testTag', 'Card quick record triggered');
       }
     } catch (err) {

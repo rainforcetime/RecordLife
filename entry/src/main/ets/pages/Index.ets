@@ -3,6 +3,7 @@ import { HomePage } from './HomePage'
 import { NowPage } from './NowPage'
 import { AccountPage } from './AccountPage'
 import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { UiStateV2 } from '../config/GlobalStateV2'
 
 @Entry
 @Component
@@ -43,15 +44,18 @@ struct MainPage {
   // 页面离开（退后台/切页）：首页定时器应停止
   onPageHide() {
     AppStorage.setOrCreate('homeVisible', false)
+    UiStateV2.getInstance().homeVisible = false
   }
 
   aboutToAppear() {
     AppStorage.setOrCreate('homeVisible', this.currentIndex === 0)
+    UiStateV2.getInstance().homeVisible = this.currentIndex === 0
   }
 
   // 首页（Tab 0）可见与否 → AppStorage，HomePage @StorageLink 响应启停定时器
   private syncHomeVisible(): void {
     AppStorage.setOrCreate('homeVisible', this.currentIndex === 0)
+    UiStateV2.getInstance().homeVisible = this.currentIndex === 0
   }
 
   build() {

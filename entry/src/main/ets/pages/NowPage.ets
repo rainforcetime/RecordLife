@@ -2,6 +2,7 @@
 import { common } from '@kit.AbilityKit'
 import { ResourceUtils } from '../common/utils/ResourceUtils'
 import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { UiStateV2 } from '../config/GlobalStateV2'
 import { TimelineData, LifeRecord, CommentItem, Tag } from '../common/types'
 import { getDisplayTagName } from '../common/utils/TagDisplayUtils'
 import { NowViewModel } from '../viewmodel/NowViewModel'
@@ -128,6 +129,7 @@ struct NowPage {
   private consumeCardQuickRecord(): void {
     if (this.cardQuickRecord === true) {
       AppStorage.setOrCreate('cardQuickRecord', false)
+      UiStateV2.getInstance().cardQuickRecord = false
       this.showAddRecordDialog = true
     }
   }
