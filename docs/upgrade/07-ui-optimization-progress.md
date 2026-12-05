@@ -110,7 +110,7 @@
 | UI-2 构建 | `devecocli build` | BUILD SUCCESSFUL | 2026-12-05 |
 | UI-2 真机 Smoke | `devecocli run` | PASS（解锁后复跑，无崩溃） | 2026-12-05 |
 | UI-3 构建 | `devecocli build` | BUILD SUCCESSFUL | 2026-12-05 |
-| UI-3 真机 Smoke | `devecocli run` | 设备锁屏未启动（10106102），待解锁复跑 | 2026-12-05 |
+| UI-3 真机 Smoke | `devecocli run` | PASS（解锁后复跑，无崩溃） | 2026-12-05 |
 | UI-3 深色图标底 | 深色模式下设置/关于页 | 待人工确认 | |
 | UI-3 无障碍 | TalkBack 抽查图标按钮与设置行 | 待人工确认 | |
 | UI-2 字体档位 | 设置页切换 小/中/大 | 待真机确认全站字号变化 | |
