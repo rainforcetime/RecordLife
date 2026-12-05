@@ -3,14 +3,14 @@
 let storage = new LocalStorage();
 
 @Entry
-@ComponentV2
+@Component
 struct QuickRecordCard {
   readonly ACTION_TYPE: string = 'router';
   readonly ABILITY_NAME: string = 'EntryAbility';
   readonly MESSAGE_ADD_RECORD: string = 'addRecord';
 
   // 卡片构建时计算当天日期（M/D 格式，无语言依赖）
-  private get todayText(): string {
+  private getTodayText(): string {
     const now = new Date();
     return `${now.getMonth() + 1}/${now.getDate()}`;
   }
@@ -43,7 +43,7 @@ struct QuickRecordCard {
 
           Blank()
 
-          Text(this.todayText)
+          Text(this.getTodayText())
             .fontSize(11)
             .fontColor('#B3FFFFFF')
         }

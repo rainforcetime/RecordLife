@@ -5,13 +5,14 @@
 #   - PR 到 master 分支
 #   - 仓库 Actions 页面手动点击 "Run workflow"
 #
-# 说明：
-#   - 构建环境：ubuntu-latest + Docker 容器镜像（内置 HarmonyOS Command Line Tools 6.0.2.650，
-#     与工程 hvigor modelVersion 6.0.2 / SDK 6.0.2(22) 匹配）。
-#   - 镜像 zbwhandsome1937/harmonyos-command-line-tools 为非官方个人维护镜像（Docker Hub 公开拉取），
-#     如后续要替换为官方 command-line-tools 直链方案，改本文件 container 段即可。
-#   - 产物为 unsigned HAP（未签名，不可直接安装到真机，仅用于存档/测试/后续签名）。
-#     之后如需 debug/release 签名包，再按需加 Secrets + hap-sign-tool 签名步骤。
+# CI 镜像：ghcr.io/dalongzhuazi/harmonyos-ci（第三方，但源码/构建流程公开，MIT）
+#   - 仓库：https://github.com/DaLongZhuaZi/harmonyos-ci
+#   - 基于 ErBWs/ohos-sdk 的 Command Line Tools 打包，API 26
+#   - 已用 sha256 digest 锁定，避免可变 tag 带来的供应链变化
+#   - 升级镜像时需同时更新下面的 digest（从 GHCR 获取 Docker-Content-Digest）
+#
+# 产物：unsigned HAP（未签名，仅用于存档/测试/后续签名）。
+# 正式签名包请本地用 scripts/sign-hap.ps1 + release-config.local.json 生成。
 
 name: Build HAP
 
@@ -23,41 +24,46 @@ on:
     branches: [ master ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: zbwhandsome1937/harmonyos-command-line-tools:6.0.2.650-linux-x64-v1
+      image: ghcr.io/dalongzhuazi/harmonyos-ci@sha256:07433d62987065c0423025abeeb9ae35eabd21f7394b109ae6c9d74e679c41b1
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 工具链自检：镜像内部结构以实际为准，先打印工具可用性，便于首次失败时定位
       - name: Show toolchain info
         run: |
           echo "node: $(node -v 2>/dev/null || echo MISSING)"
           echo "java: $(java -version 2>&1 | head -n 1)"
           echo "hvigorw: $(command -v hvigorw || echo MISSING)"
           echo "ohpm: $(command -v ohpm || echo MISSING)"
+          echo "DEVECO_SDK_HOME=${DEVECO_SDK_HOME:-<unset>}"
 
-      # 定位 SDK 并设置 DEVECO_SDK_HOME（hvigor 依赖此变量找 SDK；找不到则不覆盖）
-      - name: Locate SDK
-        run: |
-          for d in /harmonyos-tools/command-line-tools/sdk "$HOME/command-line-tools/sdk" /opt/command-line-tools/sdk /usr/local/command-line-tools/sdk; do
-            if [ -d "$d/default/openharmony" ]; then
-              echo "DEVECO_SDK_HOME=$d" >> "$GITHUB_ENV"
-              echo "Found SDK at: $d"
-              break
-            fi
-          done
+      - name: Cache hvigor & oh_modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            /root/.hvigor
+            **/oh_modules
+          key: hvigor-${{ runner.os }}-${{ hashFiles('**/oh-package-lock.json5') }}
+          restore-keys: |
+            hvigor-${{ runner.os }}-
 
       - name: Install dependencies
         run: ohpm install --all
 
-      # CI 上没有本机 debug 签名证书（build-profile.json5 指向 Windows 绝对路径，
-      # 文件不在仓库内），构建 unsigned 包前临时移除签名配置，否则 SignHap 报错。
-      # 仅修改 runner 上的拷贝，不影响本地文件。
+      # CI 上没有本地 debug 签名证书，构建 unsigned 包前临时移除签名配置。
+      # 只修改 runner 上的副本，不影响本地文件。
       - name: Strip signing config (unsigned build)
         run: |
           sed -i '/"signingConfigs": \[/,/^[[:space:]]*\],/d; /"signingConfig": "default",/d' build-profile.json5
@@ -66,7 +72,7 @@ jobs:
       - name: Build unsigned HAP
         run: |
           hvigorw clean --no-daemon
-          hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon
+          hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon --stacktrace
 
       # 重命名产物为 RecordLife_V<versionName>.hap（版本号从 AppScope/app.json5 自动读取）
       - name: Rename HAP with version
@@ -85,7 +91,7 @@ jobs:
           path: entry/build/default/outputs/default/*.hap
           if-no-files-found: error
 
-  # 打 tag（v*，如 v3.0.66）时：将构建产物发布到 GitHub Release
+  # 打 tag（v*）时：将构建产物发布到 GitHub Release
   publish:
     needs: build
     runs-on: ubuntu-latest
