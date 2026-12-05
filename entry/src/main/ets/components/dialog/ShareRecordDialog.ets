@@ -66,7 +66,7 @@ export struct ShareRecordDialog {
       .width('100%')
       .padding({ left: 16, right: 16, bottom: 16 })
     }
-    .width(360)
+    .width('100%')
     .backgroundColor(this.themeColors.background)
     .borderRadius(4)
   }

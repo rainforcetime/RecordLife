@@ -263,6 +263,7 @@ export struct HomePage {
       },
       autoCancel: true,
       alignment: DialogAlignment.Center,
+      width: '90%',
       maskColor: 'rgba(0, 0, 0, 0.5)'
     }).then((id: number) => {
       this.shareDialogId = id

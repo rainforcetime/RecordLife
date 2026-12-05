@@ -214,7 +214,7 @@ export struct EditProfileDialog {
       .justifyContent(FlexAlign.Center)
       .margin({ top: 10, bottom: 20 })
     }
-    .width(320)
+    .width('100%')
     .backgroundColor(this.themeColors.cardBackground)
     .borderRadius(15)
     .padding({ left: 20, right: 20 })

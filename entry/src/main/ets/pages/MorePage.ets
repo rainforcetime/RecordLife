@@ -40,7 +40,7 @@ struct ExportProgressDialog {
         .backgroundColor(this.themeColors.divider)
         .borderRadius(3)
     }
-    .width('72%')
+    .width('100%')
     .padding(20)
     .backgroundColor(this.themeColors.cardBackground)
     .borderRadius(16)
@@ -130,7 +130,7 @@ struct ExportOptionDialog {
           this.onClose()
         })
     }
-    .width('82%')
+    .width('100%')
     .padding(20)
     .backgroundColor(this.themeColors.cardBackground)
     .borderRadius(16)
@@ -220,7 +220,7 @@ struct ImportOptionDialog {
           this.onClose()
         })
     }
-    .width('82%')
+    .width('100%')
     .padding(20)
     .backgroundColor(this.themeColors.cardBackground)
     .borderRadius(16)
@@ -260,7 +260,8 @@ export struct MorePage {
         this.ExportOptionDialogBuilder()
       },
       autoCancel: true,
-      alignment: DialogAlignment.Center
+      alignment: DialogAlignment.Center,
+      width: '82%'
     }).then((id: number) => {
       this.exportDialogId = id
     })
@@ -279,7 +280,8 @@ export struct MorePage {
         this.ImportOptionDialogBuilder()
       },
       autoCancel: true,
-      alignment: DialogAlignment.Center
+      alignment: DialogAlignment.Center,
+      width: '82%'
     }).then((id: number) => {
       this.importDialogId = id
     })
@@ -298,7 +300,8 @@ export struct MorePage {
         this.ExportProgressDialogBuilder()
       },
       autoCancel: false,
-      alignment: DialogAlignment.Center
+      alignment: DialogAlignment.Center,
+      width: '72%'
     }).then((id: number) => {
       this.exportProgressDialogId = id
     })

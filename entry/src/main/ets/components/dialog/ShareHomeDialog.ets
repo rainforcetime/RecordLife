@@ -76,7 +76,7 @@ export struct ShareHomeDialog {
       .width('100%')
       .padding({ left: 20, right: 20, top: 16, bottom: 20 })
     }
-    .width('90%')
+    .width('100%')
     .backgroundColor(this.themeColors.cardBackground)
     .borderRadius(4)
   }

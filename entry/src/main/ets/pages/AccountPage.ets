@@ -332,7 +332,8 @@ export struct AccountPage {
         this.EditProfileDialogBuilder()
       },
       autoCancel: true,
-      alignment: DialogAlignment.Center
+      alignment: DialogAlignment.Center,
+      width: 320
     }).then((id: number) => {
       this.editProfileDialogId = id
     }).catch((error: BusinessError) => {
