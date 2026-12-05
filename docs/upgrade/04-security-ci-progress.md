@@ -1,6 +1,6 @@
 # 04 · 安全与供应链 — 进度
 
-> 方案见 [`04-security-ci.md`](./04-security-ci.md) · 状态：**进行中（云密钥核心已完成）**
+> 方案见 [`04-security-ci.md`](./04-security-ci.md) · 状态：**进行中（云密钥核心完成且设备验证通过；签名/CI 暂缓）**
 > 最近更新：2026-12-05
 
 ---
@@ -9,14 +9,14 @@
 
 | 项 | 值 |
 |---|---|
-| 总体进度 | 60% |
-| 云密钥安全存储 | ✅ 完成 |
+| 总体进度 | 75% |
+| 云密钥安全存储 | ✅ 完成（设备 save/load/clear 验证通过） |
 | 存量明文迁移 | ✅ 完成（加载时自动） |
-| 备份/导出脱敏 | ✅ 完成 |
+| 备份/导出脱敏 | ✅ 完成（代码级；UI 回归待人工） |
 | 密钥 UI 不回显 | ✅ 完成 |
 | 签名去敏 | 🟡 评估/暂缓（见 §4） |
 | CI 供应链 | 🟡 待迁移（见 §4） |
-| HmacSha1 设备侧测试 | 🟡 待补（host 不支持 TextEncoder） |
+| HmacSha1 设备侧测试 | ✅ 通过（标准黄金向量） |
 
 ---
 
@@ -31,7 +31,8 @@
 | 5 | 重置应用清除密钥 | `ConfigManager.resetToDefault` | ✅ 完成 |
 | 6 | 备份/导出脱敏 | `ConfigTransferService.exportConfig` | ✅ 完成 |
 | 7 | 密钥 UI 不回显、留空保持 | `CloudStoragePage` + 资源 | ✅ 完成 |
-| 8 | `HmacSha1` 黄金向量测试 | 设备 `ohosTest` | 🟡 待补 |
+| 8 | `HmacSha1` 黄金向量测试 | `ohosTest/HmacSha1.test.ets` | ✅ 完成 |
+| 8b | Asset Store 存取设备验证 | `ohosTest/CosCredentialStore.test.ets` | ✅ 完成 |
 | 9 | `build-profile.json5` 去敏为模板 | 配置 | 🟡 暂缓 |
 | 10 | CI 切官方 CLI / 锁 digest | workflow | 🟡 待迁移 |
 | 11 | 证书口令轮换评估 | 结论 | 🟡 待定 |
@@ -48,6 +49,8 @@
 | `entry/src/main/ets/service/ConfigTransferService.ets` | 导出配置前抹除 COS 密钥 |
 | `entry/src/main/ets/pages/CloudStoragePage.ets` | SecretKey 不回显；已保存时留空保持；新增提示 |
 | `resources/base|en_US/element/string.json` | 新增 `cloud_secret_saved_hint` |
+| `entry/src/ohosTest/ets/test/HmacSha1.test.ets` | 新增：SHA1/HMAC-SHA1 标准向量设备用例 |
+| `entry/src/ohosTest/ets/test/CosCredentialStore.test.ets` | 新增：Asset Store save/load/clear 设备用例（测试后恢复原凭据） |
 
 ---
 
@@ -76,9 +79,11 @@
 |---|---|---|
 | `arkts_check`（4 个改动文件） | 无错误 | 2026-12-05 |
 | `devecocli build` | BUILD SUCCESSFUL | 2026-12-05 |
-| 新用户保存密钥 | 待真机验证（依赖 Asset Store Kit） | |
-| 旧明文用户升级迁移 | 待真机验证 | |
-| 备份导出不含密钥 | 待真机验证 | |
+| HmacSha1/SHA1 向量 | 设备 ohosTest（`HmacSha1.test.ets`） | 通过：`sha1(abc)`、SHA1 长文本、RFC2202 Case2 | 2026-12-05 |
+| Asset Store 存取 | 设备 ohosTest（`CosCredentialStore.test.ets`） | 通过：save→load 值一致→clear→load 为空 | 2026-12-05 |
+| 新用户保存密钥（UI 路径） | 真机人工 | 待执行 | |
+| 旧明文用户升级迁移 | 真机人工 | 待执行 | |
+| 备份导出不含密钥 | 真机人工 | 待执行 | |
 
 > 说明：Asset Store Kit 与真实配置文件读写需真机/模拟器验证，本轮仅完成编译级验证。
 
@@ -100,3 +105,4 @@
 |---|---|---|
 | 2026-12-05 | 建立方案与进度台账 | DevEco Code |
 | 2026-12-05 | 完成 COS 密钥 Asset Store 存储、明文迁移、导出脱敏、UI 不回显 | DevEco Code |
+| 2026-12-05 | 补设备 ohosTest：HmacSha1 黄金向量 + Asset Store save/load/clear 验证通过 | DevEco Code |

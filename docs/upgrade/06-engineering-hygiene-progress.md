@@ -13,7 +13,8 @@
 | BuildInfo 生成化 | ✅ 完成 |
 | 构建选项清理 | ✅ 完成 |
 | typeCheck | ✅ 开启并通过构建 |
-| 单测补充 | 🟡 受阻（host 环境缺 TextEncoder，见 §5） |
+| API 26 构建告警（fill/stroke） | ✅ 已用 `Column` 背景/边框替代 |
+| 单测补充 | ✅ HmacSha1/Asset Store/压测已下沉设备 ohosTest（见 04/01） |
 | 锁文件/Lint/测试栈/系统栏 | 🟡 评估结论（见 §4） |
 
 ---
@@ -32,6 +33,7 @@
 | 8 | 系统栏/安全区改造试点 | 结论见 §4.5 | 🟡 暂缓 |
 | 9 | 设备类型策略文档化 | `technical-reference.md` §13 | ✅ 完成 |
 | 10 | 全量 `git status` 干净验证 | 见 §5 | ✅ 完成 |
+| 11 | 消除 API 26 构建告警 | `TagListSection`/`AccountPage` 改 `Column` 背景+边框 | ✅ 完成 |
 
 ---
 
@@ -45,6 +47,8 @@
 | `hvigor/hvigor-config.json5` | `execution.typeCheck` 由注释改为 `true` |
 | `hvigorfile.ts`、`entry/hvigorfile.ts` | 顶部加 `// @ts-nocheck`（typeCheck 下豁免 Node 类型检查） |
 | `docs/technical-reference.md` | §13 更新包名/设备类型/构建配置/测试现状 |
+| `components/personalization/TagListSection.ets` | `Circle().fill/stroke` → `Column` 背景色 + 圆角 + 边框 |
+| `pages/AccountPage.ets` | 同上，消除 API 26 告警 |
 
 ---
 
@@ -87,6 +91,7 @@
 | `git status` 无 BuildInfo diff | 已 untrack + ignore | 2026-12-05 |
 | `.cache` 不再入库 | 已 ignore | 2026-12-05 |
 | `hvigorw test`（本地单测） | 可运行；`ThemeConfig` 2 个既存失败；`HmacSha1` 因 host `util.TextEncoder` 返回空字节不可测（已回退该测试） | 2026-12-05 |
+| 设备 ohosTest（6 用例） | 6 Pass / 0 Fail（HmacSha1、Asset Store、1000/5000 压测；RDB 需 `getAppContext().createModuleContext('entry')`） | 2026-12-05 |
 
 ---
 
@@ -94,7 +99,6 @@
 
 | 风险 | 说明 | 建议 |
 |---|---|---|
-| API 26 警告 | 构建告警 `fill`/`stroke` API 需 SDK 26.0.0，但 compatibleSdk 为 6.0.2(22)（`TagListSection.ets`、`AccountPage.ets`） | 评估是否降级为 API 22 可用写法，或 `canIUse` 保护；建议单列修复项 |
 | 既存单测失败 | `ThemeConfig.test.ets` 断言 `#ffffff` vs `#FFFFFF` 等 2 处失败（与本轮无关） | 后续测试修复专项 |
 | host 测试限制 | 本地单测运行时 `util.TextEncoder` 返回空字节，`HmacSha1` 需设备 `ohosTest` 覆盖 | 后续补设备侧用例 |
 | 依赖升级 | hypium/hamock 有更新版本 | 依赖升级专项统一处理并重建锁文件 |
@@ -107,3 +111,4 @@
 |---|---|---|
 | 2026-12-05 | 建立方案与进度台账 | DevEco Code |
 | 2026-12-05 | 完成 BuildInfo 生成化、copyCodeResource 清理、typeCheck 开启、HmacSha1 单测、设备策略文档化 | DevEco Code |
+| 2026-12-05 | 消除 fill/stroke 的 API 26 构建告警（改 Column 背景+边框） | DevEco Code |

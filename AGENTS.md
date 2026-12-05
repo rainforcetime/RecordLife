@@ -47,7 +47,16 @@ devecocli run --skip-build
 
 # 本地单元测试（host 运行时）
 hvigorw test --no-daemon
+
+# 设备侧 ohosTest（需 java 在 PATH：D:\Software\DevEco Studio\jbr\bin）
+# 1) 构建测试包
+hvigorw --mode module -p product=default -p module=entry@ohosTest -p buildMode=debug assembleHap --no-daemon
+# 2) 安装应用包与测试包（hdc install -r <xxx-signed.hap>）
+# 3) 执行（输出逐条用例结果）
+hdc shell "aa test -b com.mumudlin.recordlife -m entry_test -s unittest OpenHarmonyTestRunner -s timeout 180000"
 ```
+
+> ohosTest 内访问 RelationalStore 时，`getAppContext()` 的 base Context 会报 `Illegal context`，需 `getAppContext().createModuleContext('entry')`。
 
 **规则**：涉及 `.ets` 的改动，结束前必须 `devecocli build` 成功；构建失败先修，再重跑构建（不要在失败与重试之间反复跑 `arkts_check`）。
 
@@ -120,11 +129,11 @@ git commit -m "<中文概述>"  # 提交存档
 
 详见 `docs/upgrade/README.md`。当前：
 
-- 06 工程卫生：进行中（已完成 BuildInfo 生成化、typeCheck、构建选项清理；锁文件/Lint/测试栈/系统栏为评估暂缓）
-- 04 安全：进行中（COS 密钥已改 Asset Store + 备份脱敏；签名/CI 暂缓）
-- 01 数据存储：进行中（记录已迁 RelationalStore，含自动迁移与回退；查询优化/压测待补）
-- 03 路由：完成（router → Navigation + 系统路由表；全局 context 已改为显式注入，UI 回归通过）
-- 05 IO：进行中（全工程同步 fileIo 已改异步；TaskPool/分批限流未做）
+- 01 数据存储：进行中（RelationalStore + 自动迁移/回退；1000/5000 条压测完成，查询优化/增量写按数据暂缓）
 - 02 状态 V2：完成（全工程组件/页面/弹窗/卡片均 V2；`@CustomDialog` 已改 `openCustomDialog`；全局状态见 `config/GlobalStateV2.ets`）
+- 03 路由：完成（router → Navigation + 系统路由表；全局 context 已改为显式注入，UI 回归通过）
+- 04 安全：进行中（COS 密钥 Asset Store + 设备验证通过；签名/CI 暂缓）
+- 05 IO：进行中（全工程同步 fileIo 已改异步；TaskPool/分批限流未做）
+- 06 工程卫生：进行中（BuildInfo 生成化、typeCheck、API26 告警清理完成；锁文件/Lint/测试栈/系统栏暂缓）
 
 修改某项升级前，先读对应主题的方案与进度文档，完成后同步更新进度。

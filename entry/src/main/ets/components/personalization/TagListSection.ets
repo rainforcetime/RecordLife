@@ -226,8 +226,11 @@ export struct TagListSection {
             ListItem() {
               Row() {
                 // 颜色圆点
-                Circle({ width: 12, height: 12 })
-                  .fill(tag.color)
+                Column()
+                  .width(12)
+                  .height(12)
+                  .borderRadius(6)
+                  .backgroundColor(tag.color)
                   .margin({ right: 10 })
 
                 // 图标
@@ -358,8 +361,11 @@ export struct TagListSection {
 
       // 当前颜色预览
       Row() {
-        Circle({ width: 24, height: 24 })
-          .fill(this.editingTag.color)
+        Column()
+          .width(24)
+          .height(24)
+          .borderRadius(12)
+          .backgroundColor(this.editingTag.color)
 
         Text(this.editingTag.color)
           .fontSize(14)
@@ -387,10 +393,12 @@ export struct TagListSection {
         Flex({ wrap: FlexWrap.Wrap, alignContent: FlexAlign.Start }) {
           ForEach(PRESET_COLORS, (color: string) => {
             Column() {
-              Circle({ width: 28, height: 28 })
-                .fill(color)
-                .stroke(this.editingTag.color === color ? '#FFFFFF' : 'transparent')
-                .strokeWidth(2)
+              Column()
+                .width(28)
+                .height(28)
+                .borderRadius(14)
+                .backgroundColor(color)
+                .border({ width: this.editingTag.color === color ? 2 : 0, color: '#FFFFFF' })
             }
             .width(36)
             .height(36)

@@ -613,8 +613,11 @@ export struct AccountPage {
           .layoutWeight(1)
 
           // 当前主色色块
-          Circle({ width: 16, height: 16 })
-            .fill(this.themeColor)
+          Column()
+            .width(16)
+            .height(16)
+            .borderRadius(8)
+            .backgroundColor(this.themeColor)
             .margin({ right: 8 })
 
           SymbolGlyph($r('sys.symbol.chevron_right'))
@@ -637,10 +640,12 @@ export struct AccountPage {
           Flex({ wrap: FlexWrap.Wrap, alignContent: FlexAlign.Start }) {
             ForEach(THEME_COLOR_PRESETS, (item: ThemeColorPreset) => {
               Column() {
-                Circle({ width: 28, height: 28 })
-                  .fill(item.color)
-                  .stroke(this.themeColor === item.color ? '#FFFFFF' : 'transparent')
-                  .strokeWidth(2)
+                Column()
+                  .width(28)
+                  .height(28)
+                  .borderRadius(14)
+                  .backgroundColor(item.color)
+                  .border({ width: this.themeColor === item.color ? 2 : 0, color: '#FFFFFF' })
               }
               .width(36)
               .height(36)
