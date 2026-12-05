@@ -119,10 +119,38 @@ git commit -m "<中文概述>"  # 提交存档
    - 构建自动生成物：`entry/src/main/ets/config/BuildInfo.ets`（已 gitignore）
    - 本地/自动配置差异：根 `build-profile.json5`（本地重排/签名路径）、`oh-package-lock.json5`（ohpm 自动补全 `addonSdk`）
    - `release/`、`*.local.json`、`.cache/`、`build/`、`oh_modules/`
+   - `.sign/`（DevEco 本地签名配置，可能含明文口令）
 5. **不提交密钥**：任何口令、SecretId/SecretKey、签名密码不得入库。
 6. **不擅自改写历史**：不 force-push、不 amend 已推送提交、不 rebase 他人分支。
 
 > 若某次改动确实不应提交（例如纯本地实验），需在回复中明确说明原因。
+
+### 7.1 推送前检查清单
+
+```powershell
+git status --short              # 只应有预期文件；build-profile/oh-package-lock 保持未暂存
+git status --ignored            # 确认 .sign/ release/ *.local.json 均被忽略
+git log --oneline origin/develop..HEAD   # 复核待推送提交
+```
+
+- **不要 `git add -A`**：根 `build-profile.json5`、`oh-package-lock.json5` 的本地差异不提交。
+- 需要归档的分支单独推送，例如 COS 旧实现：`git push origin archive/cos`。
+- 推送：`git push origin develop`。
+
+### 7.2 出包 / 签名注意
+
+- **AGC 上传 `.app`（App Pack）**；`.hap` 仅用于设备安装/自测。
+- 正式签名材料在本机 `D:\Environment\HarmonyOS\RecordLifeKeys`，**不入库**；密码只放 `release-config.local.json` 或 IDE Signing Configs。
+- 打包：
+  ```powershell
+  hvigorw --mode project -p product=default -p buildMode=release assembleApp --no-daemon
+  powershell -File scripts/sign-hap.ps1 -Config release-config.local.json `
+    -InFile "build/outputs/default/RecordLife-default-unsigned.app" `
+    -OutFile "release/RecordLife_<版本>_release.app"
+  ```
+- 签名后确认：`hap-sign-tool verify-app` 通过，`verify-profile` 的 `type = release`。
+- 用 distribution/release 证书签的包 `hdc install` 会报 `not trusted app source`，属正常，非侧载用途。
+- CI 工作流仍依赖第三方 Docker 镜像（供应链风险，见 04 专项）。
 
 ---
 
