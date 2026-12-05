@@ -26,6 +26,8 @@ export class UiStateV2 {
   @Trace fontScale: number = 1
   @Trace homeVisible: boolean = true
   @Trace cardQuickRecord: boolean = false
+  @Trace exportProgress: number = 0
+  @Trace exportProgressMsg: string = ''
 
   private static shared: UiStateV2 | null = null
 

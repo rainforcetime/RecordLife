@@ -6,7 +6,8 @@ import { TimeData, DateDifference } from '../common/types';
 import { TimeCard } from '../components/record/TimeCard';
 import { BirthDateSelector } from '../components/user/BirthDateSelector';
 import { ThemeColors } from '../config/ThemeConfig'
-import { ThemeStateV2, UiStateV2 } from '../config/GlobalStateV2';
+import { ThemeStateV2, UiStateV2 } from '../config/GlobalStateV2'
+import { BusinessError } from '@kit.BasicServicesKit';
 import { ShareHomeDialog } from '../components/dialog/ShareHomeDialog';
 import { AccumulatedModeToggle } from '../components/home/AccumulatedModeToggle';
 import { StatisticsUtils } from '../model/StatisticsModel';
@@ -49,20 +50,8 @@ export struct HomePage {
   @Local userConfig: UserConfig | null = null;
   @Local isAccumulatedMode: boolean = true; // true: 累计模式, false: 非累计模式
   @Local isRemainingMode: boolean = false; // true: 剩余模式, false: 已存活模式
-  // 分享弹窗控制器（更新计划五期：统一 CustomDialog，居中缩放淡入动画）
-  shareDialogController: CustomDialogController = new CustomDialogController({
-    builder: ShareHomeDialog({
-      birthDate: this.birthDate,
-      targetAge: this.targetAge,
-      timeData: this.timeData,
-      isRemainingMode: this.isRemainingMode,
-      isAccumulatedMode: this.isAccumulatedMode
-    }),
-    autoCancel: true,
-    customStyle: true,
-    alignment: DialogAlignment.Center,
-    maskColor: 'rgba(0, 0, 0, 0.5)'
-  })
+  // 分享弹窗 ID（openCustomDialog）
+  @Local shareDialogId: number = -1
   
   private configManager: ConfigManager | null = null;
   private intervalId: number = -1;
@@ -268,7 +257,39 @@ export struct HomePage {
   // 处理分享操作
   private handleShare() {
     Logger.info('[HomePage] 分享按钮被点击');
-    this.shareDialogController.open();
+    this.getUIContext().getPromptAction().openCustomDialog({
+      builder: () => {
+        this.ShareHomeDialogBuilder()
+      },
+      autoCancel: true,
+      alignment: DialogAlignment.Center,
+      maskColor: 'rgba(0, 0, 0, 0.5)'
+    }).then((id: number) => {
+      this.shareDialogId = id
+    }).catch((error: BusinessError) => {
+      Logger.error('[HomePage] 打开分享弹窗失败: ' + JSON.stringify(error))
+    })
+  }
+
+  private closeShareDialog() {
+    if (this.shareDialogId >= 0) {
+      this.getUIContext().getPromptAction().closeCustomDialog(this.shareDialogId)
+      this.shareDialogId = -1
+    }
+  }
+
+  @Builder
+  ShareHomeDialogBuilder() {
+    ShareHomeDialog({
+      birthDate: this.birthDate,
+      targetAge: this.targetAge,
+      timeData: this.timeData,
+      isRemainingMode: this.isRemainingMode,
+      isAccumulatedMode: this.isAccumulatedMode,
+      onClose: () => {
+        this.closeShareDialog()
+      }
+    })
   }
 
   // 出生日期变更时立即重新计算时间

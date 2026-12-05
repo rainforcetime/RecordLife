@@ -3,7 +3,7 @@
 let storage = new LocalStorage();
 
 @Entry
-@Component
+@ComponentV2
 struct QuickRecordCard {
   readonly ACTION_TYPE: string = 'router';
   readonly ABILITY_NAME: string = 'EntryAbility';

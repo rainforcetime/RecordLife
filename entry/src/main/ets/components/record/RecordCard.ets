@@ -12,6 +12,7 @@ import { Mood } from '../../model/RecordModel'
 import { common } from '@kit.AbilityKit'
 import { ColorUtils } from '../../common/ColorUtils'
 import { Logger } from '../../common/utils/Logger'
+import { BusinessError } from '@kit.BasicServicesKit'
 
 // 记录卡片操作回调
 interface RecordCardCallbacks {
@@ -58,14 +59,40 @@ export struct RecordCard {
   @Local private viewerImageCloudKeys: string[] = []
   @Local private viewerCurrentIndex: number = 0
   
-  // 分享弹窗控制器（更新计划五期：统一 CustomDialog，居中缩放淡入动画）
-  shareDialogController: CustomDialogController = new CustomDialogController({
-    builder: ShareRecordDialog({ record: this.record }),
-    autoCancel: true,
-    customStyle: true,
-    alignment: DialogAlignment.Center,
-    maskColor: 'rgba(0, 0, 0, 0.5)'
-  })
+  // 分享弹窗 ID（openCustomDialog）
+  @Local shareDialogId: number = -1
+
+  private openShareDialog() {
+    this.getUIContext().getPromptAction().openCustomDialog({
+      builder: () => {
+        this.ShareRecordDialogBuilder()
+      },
+      autoCancel: true,
+      alignment: DialogAlignment.Center,
+      maskColor: 'rgba(0, 0, 0, 0.5)'
+    }).then((id: number) => {
+      this.shareDialogId = id
+    }).catch((error: BusinessError) => {
+      Logger.error('[RecordCard] 打开分享弹窗失败: ' + JSON.stringify(error))
+    })
+  }
+
+  private closeShareDialog() {
+    if (this.shareDialogId >= 0) {
+      this.getUIContext().getPromptAction().closeCustomDialog(this.shareDialogId)
+      this.shareDialogId = -1
+    }
+  }
+
+  @Builder
+  ShareRecordDialogBuilder() {
+    ShareRecordDialog({
+      record: this.record,
+      onClose: () => {
+        this.closeShareDialog()
+      }
+    })
+  }
   
   async aboutToAppear() {
     this.viewModel = await NowViewModel.getInstance(this.getUIContext().getHostContext() as common.UIAbilityContext)
@@ -332,7 +359,7 @@ export struct RecordCard {
         .height(20)
         .fillColor(this.themeColors.iconColor)
         .onClick(() => {
-          this.shareDialogController.open()
+          this.openShareDialog()
         })
 
       // 追加想法（评论）按钮：消息图标 + 条数（与操作条图标风格统一）

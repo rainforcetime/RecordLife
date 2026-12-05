@@ -1,7 +1,7 @@
 // 更多设置页面：pages/MorePage.ets
 import { common } from '@kit.AbilityKit'
 import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
-import { ThemeStateV2 } from '../config/GlobalStateV2'
+import { ThemeStateV2, UiStateV2 } from '../config/GlobalStateV2'
 import { SettingItemWithAction } from '../components/setting/SettingItemWithAction'
 import { SettingItemWithSwitch } from '../components/setting/SettingItemWithSwitch'
 import { SettingItem } from '../components/setting/SettingItem'
@@ -15,13 +15,14 @@ import { CosConfig } from '../model/UserConfigModel'
 import { Logger } from '../common/utils/Logger'
 import { ResourceUtils } from '../common/utils/ResourceUtils'
 
-// 导出进度弹窗（AppStorage 驱动进度与消息）
-@CustomDialog
+// 导出进度弹窗（UiStateV2 驱动进度与消息）
+@ComponentV2
 struct ExportProgressDialog {
-  controller: CustomDialogController
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  @StorageLink('exportProgress') progress: number = 0
-  @StorageLink('exportProgressMsg') message: string = ''
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
+  @Local uiState: UiStateV2 = UiStateV2.getInstance()
+  private get progress(): number { return this.uiState.exportProgress }
+  private get message(): string { return this.uiState.exportProgressMsg }
 
   build() {
     Column() {
@@ -47,13 +48,14 @@ struct ExportProgressDialog {
 }
 
 // 导出选项弹窗
-@CustomDialog
+@ComponentV2
 struct ExportOptionDialog {
-  controller: CustomDialogController
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  onExportConfig: () => void = () => {}
-  onExportBackup: () => void = () => {}
-  onExportAll: () => void = () => {}
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
+  @Event onExportConfig: () => void = () => {}
+  @Event onExportBackup: () => void = () => {}
+  @Event onExportAll: () => void = () => {}
+  @Event onClose: () => void = () => {}
 
   build() {
     Column() {
@@ -73,7 +75,7 @@ struct ExportOptionDialog {
           themeColors: this.themeColors
         })
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
           this.onExportConfig()
         })
 
@@ -90,7 +92,7 @@ struct ExportOptionDialog {
           themeColors: this.themeColors
         })
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
           this.onExportBackup()
         })
 
@@ -107,7 +109,7 @@ struct ExportOptionDialog {
           themeColors: this.themeColors
         })
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
           this.onExportAll()
         })
       }
@@ -125,7 +127,7 @@ struct ExportOptionDialog {
         .fontColor(this.themeColors.textSecondary)
         .borderRadius(22)
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
         })
     }
     .width('82%')
@@ -136,13 +138,14 @@ struct ExportOptionDialog {
 }
 
 // 导入选项弹窗
-@CustomDialog
+@ComponentV2
 struct ImportOptionDialog {
-  controller: CustomDialogController
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  onImportConfig: () => void = () => {}
-  onImportBackup: () => void = () => {}
-  onImportAll: () => void = () => {}
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
+  @Event onImportConfig: () => void = () => {}
+  @Event onImportBackup: () => void = () => {}
+  @Event onImportAll: () => void = () => {}
+  @Event onClose: () => void = () => {}
 
   build() {
     Column() {
@@ -162,7 +165,7 @@ struct ImportOptionDialog {
           themeColors: this.themeColors
         })
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
           this.onImportConfig()
         })
 
@@ -179,7 +182,7 @@ struct ImportOptionDialog {
           themeColors: this.themeColors
         })
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
           this.onImportBackup()
         })
 
@@ -196,7 +199,7 @@ struct ImportOptionDialog {
           themeColors: this.themeColors
         })
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
           this.onImportAll()
         })
       }
@@ -214,7 +217,7 @@ struct ImportOptionDialog {
         .fontColor(this.themeColors.textSecondary)
         .borderRadius(22)
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
         })
     }
     .width('82%')
@@ -236,9 +239,81 @@ export struct MorePage {
   private backupManager: BackupManager | null = null
   private promptAction: PromptAction = this.getUIContext().getPromptAction()
   
-  // 导出弹窗控制器
-  private exportDialogController: CustomDialogController = new CustomDialogController({
-    builder: ExportOptionDialog({
+  // 导出弹窗 ID（openCustomDialog）
+  @Local exportDialogId: number = -1
+  
+  // 导入弹窗 ID（openCustomDialog）
+  @Local importDialogId: number = -1
+
+  // 当前云存储配置（初始化时读取；声明在弹窗控制器之前，避免字段初始化顺序问题）
+  @Local cosConfig: CosConfig | null = null
+
+  // 云存储总开关状态（读取自 cosConfig.enabled，默认关闭展示）
+  @Local cloudEnabled: boolean = false
+
+  // 导出进度弹窗 ID（openCustomDialog）
+  @Local exportProgressDialogId: number = -1
+
+  private openExportDialog() {
+    this.getUIContext().getPromptAction().openCustomDialog({
+      builder: () => {
+        this.ExportOptionDialogBuilder()
+      },
+      autoCancel: true,
+      alignment: DialogAlignment.Center
+    }).then((id: number) => {
+      this.exportDialogId = id
+    })
+  }
+
+  private closeExportDialog() {
+    if (this.exportDialogId >= 0) {
+      this.getUIContext().getPromptAction().closeCustomDialog(this.exportDialogId)
+      this.exportDialogId = -1
+    }
+  }
+
+  private openImportDialog() {
+    this.getUIContext().getPromptAction().openCustomDialog({
+      builder: () => {
+        this.ImportOptionDialogBuilder()
+      },
+      autoCancel: true,
+      alignment: DialogAlignment.Center
+    }).then((id: number) => {
+      this.importDialogId = id
+    })
+  }
+
+  private closeImportDialog() {
+    if (this.importDialogId >= 0) {
+      this.getUIContext().getPromptAction().closeCustomDialog(this.importDialogId)
+      this.importDialogId = -1
+    }
+  }
+
+  private openExportProgressDialog() {
+    this.getUIContext().getPromptAction().openCustomDialog({
+      builder: () => {
+        this.ExportProgressDialogBuilder()
+      },
+      autoCancel: false,
+      alignment: DialogAlignment.Center
+    }).then((id: number) => {
+      this.exportProgressDialogId = id
+    })
+  }
+
+  private closeExportProgressDialog() {
+    if (this.exportProgressDialogId >= 0) {
+      this.getUIContext().getPromptAction().closeCustomDialog(this.exportProgressDialogId)
+      this.exportProgressDialogId = -1
+    }
+  }
+
+  @Builder
+  ExportOptionDialogBuilder() {
+    ExportOptionDialog({
       onExportConfig: () => {
         this.onExportConfig()
       },
@@ -247,15 +322,16 @@ export struct MorePage {
       },
       onExportAll: () => {
         this.onExportAll()
+      },
+      onClose: () => {
+        this.closeExportDialog()
       }
-    }),
-    autoCancel: true,
-    customStyle: true
-  })
-  
-  // 导入弹窗控制器
-  private importDialogController: CustomDialogController = new CustomDialogController({
-    builder: ImportOptionDialog({
+    })
+  }
+
+  @Builder
+  ImportOptionDialogBuilder() {
+    ImportOptionDialog({
       onImportConfig: () => {
         this.onImportConfig()
       },
@@ -264,24 +340,17 @@ export struct MorePage {
       },
       onImportAll: () => {
         this.onImportAll()
+      },
+      onClose: () => {
+        this.closeImportDialog()
       }
-    }),
-    autoCancel: true,
-    customStyle: true
-  })
+    })
+  }
 
-  // 当前云存储配置（初始化时读取；声明在弹窗控制器之前，避免字段初始化顺序问题）
-  @Local cosConfig: CosConfig | null = null
-
-  // 云存储总开关状态（读取自 cosConfig.enabled，默认关闭展示）
-  @Local cloudEnabled: boolean = false
-
-  // 导出进度弹窗控制器（导出全部时展示打包进度）
-  private exportProgressDialogController: CustomDialogController = new CustomDialogController({
-    builder: ExportProgressDialog({}),
-    autoCancel: false,
-    customStyle: true
-  })
+  @Builder
+  ExportProgressDialogBuilder() {
+    ExportProgressDialog()
+  }
 
   // 页面初始化
   async aboutToAppear() {
@@ -452,12 +521,12 @@ export struct MorePage {
   
   // 显示导出选择对话框
   private showExportDialog() {
-    this.exportDialogController.open()
+    this.openExportDialog()
   }
   
   // 显示导入选择对话框
   private showImportDialog() {
-    this.importDialogController.open()
+    this.openImportDialog()
   }
 
   // 打开云存储设置页面（图片存储优化：弹窗改为独立可滚动页面）
@@ -555,9 +624,9 @@ export struct MorePage {
     }
     
     // 显示导出进度弹窗
-    AppStorage.setOrCreate('exportProgress', 5)
-    AppStorage.setOrCreate('exportProgressMsg', ResourceUtils.getString(this.context.resourceManager, 'export_progress_config'))
-    this.exportProgressDialogController.open()
+    UiStateV2.getInstance().exportProgress = 5
+    UiStateV2.getInstance().exportProgressMsg = ResourceUtils.getString(this.context.resourceManager, 'export_progress_config')
+    this.openExportProgressDialog()
     
     try {
       await MorePageBackupHandler.exportAll(
@@ -565,15 +634,15 @@ export struct MorePage {
         this.configManager,
         this.promptAction,
         (percent: number, message: string) => {
-          AppStorage.setOrCreate('exportProgress', percent)
-          AppStorage.setOrCreate('exportProgressMsg', message)
+          UiStateV2.getInstance().exportProgress = percent
+          UiStateV2.getInstance().exportProgressMsg = message
         }
       )
     } finally {
       // 无论成功失败都关闭进度弹窗
-      this.exportProgressDialogController.close()
-      AppStorage.setOrCreate('exportProgress', 0)
-      AppStorage.setOrCreate('exportProgressMsg', '')
+      this.closeExportProgressDialog()
+      UiStateV2.getInstance().exportProgress = 0
+      UiStateV2.getInstance().exportProgressMsg = ''
     }
   }
   

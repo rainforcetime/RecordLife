@@ -4,6 +4,7 @@ import { ResourceUtils } from '../common/utils/ResourceUtils'
 import { promptAction, PromptAction } from '@kit.ArkUI'
 import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
 import { ThemeStateV2 } from '../config/GlobalStateV2'
+import { BusinessError } from '@kit.BasicServicesKit'
 import { SettingItem } from '../components/setting/SettingItem'
 import { SettingIcon } from '../components/setting/SettingIcon'
 import { SettingItemWithSelector } from '../components/setting/SettingItemWithSelector'
@@ -92,22 +93,8 @@ export struct AccountPage {
   // 标记后台是否已通过 RefreshManager 刷新过数据
   private hasBackgroundRefresh: boolean = false
   
-  // 编辑资料弹窗控制器
-  private editProfileDialog: CustomDialogController = new CustomDialogController({
-    builder: EditProfileDialog({
-      userName: this.userInfo.userName,
-      userBirthday: this.userInfo.userBirthday,
-      userGender: this.userInfo.userGender,
-      userSignature: this.userInfo.userSignature,
-      themeColors: this.themeColors,
-      onSave: (name: string, birthday: string, gender: string, signature: string) => {
-        this.onSaveProfile(name, birthday, gender, signature)
-      }
-    }),
-    autoCancel: true,
-    alignment: DialogAlignment.Center,
-    customStyle: true
-  })
+  // 编辑资料弹窗 ID（openCustomDialog）
+  @Local editProfileDialogId: number = -1
   
   // 页面初始化
   async aboutToAppear() {
@@ -340,7 +327,41 @@ export struct AccountPage {
   // 编辑资料处理
   private onEditProfile() {
     Logger.info('编辑资料')
-    this.editProfileDialog.open()
+    this.getUIContext().getPromptAction().openCustomDialog({
+      builder: () => {
+        this.EditProfileDialogBuilder()
+      },
+      autoCancel: true,
+      alignment: DialogAlignment.Center
+    }).then((id: number) => {
+      this.editProfileDialogId = id
+    }).catch((error: BusinessError) => {
+      Logger.error('[AccountPage] 打开编辑资料弹窗失败: ' + JSON.stringify(error))
+    })
+  }
+
+  private closeEditProfileDialog() {
+    if (this.editProfileDialogId >= 0) {
+      this.getUIContext().getPromptAction().closeCustomDialog(this.editProfileDialogId)
+      this.editProfileDialogId = -1
+    }
+  }
+
+  @Builder
+  EditProfileDialogBuilder() {
+    EditProfileDialog({
+      userName: this.userInfo.userName,
+      userBirthday: this.userInfo.userBirthday,
+      userGender: this.userInfo.userGender,
+      userSignature: this.userInfo.userSignature,
+      themeColors: this.themeColors,
+      onSave: (name: string, birthday: string, gender: string, signature: string) => {
+        this.onSaveProfile(name, birthday, gender, signature)
+      },
+      onClose: () => {
+        this.closeEditProfileDialog()
+      }
+    })
   }
   
   // 保存用户资料

@@ -541,7 +541,7 @@ RecordLife_all_<ts>.zip（zlib 压缩，compressFile(tempDir, zipPath)）
 | hvigor/hvigor-config.json5 | `modelVersion 6.0.2`；已开启 `execution.typeCheck: true`（hvigorfile.ts 以 `// @ts-nocheck` 豁免 Node 类型检查） |
 | entry/src/main/ets/config/BuildInfo.ets | 由 `entry/hvigorfile.ts` 的 `WriteBuildInfo` 插件在 `default@PreBuild` 后自动生成，**已 gitignore、不入库** |
 | COS 凭据 | SecretId/SecretKey 存于 **Asset Store Kit**（`service/CosCredentialStore.ets`）；Preferences 配置中持久化为空，加载时回填；旧明文自动迁移；备份导出脱敏 |
-| 状态管理 | 常规组件/页面已迁 `@ComponentV2`；全局状态见 `config/GlobalStateV2.ets`（`ThemeStateV2`/`UiStateV2`，ThemeManager 等同步写入）。V2 组件用 `@Local/@Param/@Event/@Monitor` 与 store getter 读主题。例外：`@CustomDialog` 弹窗、桌面卡片仍为 V1 |
+| 状态管理 | 全工程 `@ComponentV2`；全局状态见 `config/GlobalStateV2.ets`（`ThemeStateV2`/`UiStateV2`，ThemeManager 等同步写入）。V2 组件用 `@Local/@Param/@Event/@Monitor` 与 store getter 读主题。`@CustomDialog` 已替换为 `openCustomDialog({ builder })` + V2 内容组件 |
 | code-linter.json5 | 扫描 `**/*.ets`，忽略 ohosTest/test/mock/node_modules/oh_modules/build/.preview；规则 `plugin:@performance/recommended` + `plugin:@typescript-eslint/recommended` + 安全类 `@security/no-unsafe-*`（密码学禁用，全 error 除 no-unsafe-mac 为 warn） |
 | .gitignore | `/node_modules`、`/oh_modules`、`/local.properties`、`/.idea`、`**/build`、`/.hvigor`、`/.cache`、`.cxx`、`/.appanalyzer`、`/.preview`、`entry/src/main/ets/config/BuildInfo.ets` 等 |
 | entrybackupability/EntryBackupAbility.ets | 继承 `BackupExtensionAbility`，`onBackup`/`onRestore` 均为**空实现占位**（仅 hilog），实际备份走系统默认机制 |

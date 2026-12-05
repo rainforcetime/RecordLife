@@ -1,6 +1,6 @@
 # 02 · 状态管理 V1 → V2 — 进度
 
-> 方案见 [`02-state-v2.md`](./02-state-v2.md) · 状态：**基本完成（V2 可迁移范围全部完成，待人工回归）**
+> 方案见 [`02-state-v2.md`](./02-state-v2.md) · 状态：**完成（全工程已无 V1 组件/CustomDialog）**
 > 最近更新：2026-12-05
 
 ---
@@ -9,13 +9,14 @@
 
 | 项 | 值 |
 |---|---|
-| 总体进度 | 90% |
+| 总体进度 | 100% |
 | 试点 + B1 + B2 | ✅ 设置/通用/日历组件 |
 | B3 记录/首页/个性化/分享/用户/弹窗 | ✅ 全部迁移 |
 | B4-B7 页面 | ✅ 全部迁移（Home/Now/Account/二级页/Index/Guide） |
 | V2 全局主题/UI store | ✅ `GlobalStateV2`（ThemeManager/ConfigManager/Index/EntryAbility 同步写入） |
-| 例外未迁移 | `@CustomDialog` 弹窗（EditProfile/ShareHome/ShareRecord/MorePage 内 3 个）+ 桌面卡片 `QuickRecordCard` |
-| 真机 UI 回归 | 🟡 待人工验证 |
+| 弹窗迁移 | ✅ 3 个分享/编辑弹窗 + MorePage 3 个弹窗改 `openCustomDialog` + V2 内容 |
+| 桌面卡片 | ✅ `QuickRecordCard` 迁 `@ComponentV2` |
+| 真机 UI 回归 | 🟡 待人工验证（smoke 已 PASS） |
 
 ---
 
@@ -31,7 +32,7 @@
 | B5 | `pages/NowPage.ets` | ✅ 编译通过 | privacy/isDark/cardQuickRecord 走 store；筛选/搜索 `@Monitor` |
 | B6 | `pages/AccountPage.ets` + 二级页 | ✅ 编译通过 | `@Provide/@Consume → @Provider()/@Consumer()` |
 | B7 | `pages/Index.ets`、`GuidePage.ets` | ✅ 编译通过 | Index 主题/导航栈 V2 |
-| 例外 | `@CustomDialog` 弹窗、桌面卡片 | ⏸ 保留 V1 | V2 不支持 `@CustomDialog`，需改 `openCustomDialog`；卡片为独立 Form 运行时 |
+| 弹窗/卡片 | `@CustomDialog` 弹窗、桌面卡片 | ✅ 完成 | 弹窗改 `openCustomDialog` + `@ComponentV2` 内容；卡片迁 `@ComponentV2` |
 
 ---
 
@@ -74,17 +75,15 @@
 
 ---
 
-## 5. 平台限制（保留 V1，非遗漏）
+## 5. 弹窗 / 卡片迁移说明
 
-以下为**平台 V1 专属 / 独立运行时**，不计入「未迁移」：
+| 对象 | 迁移方式 |
+|---|---|
+| `EditProfileDialog`、`ShareHomeDialog`、`ShareRecordDialog` | 改为 `@ComponentV2` 内容，由所属页面/组件用 `openCustomDialog({ builder })` 打开，`closeCustomDialog(id)` 关闭 |
+| MorePage 内 `ExportProgressDialog`/`ExportOptionDialog`/`ImportOptionDialog` | 同上；进度改由 `UiStateV2.exportProgress/exportProgressMsg` 驱动 |
+| `widget/pages/QuickRecordCard` | 迁 `@ComponentV2`（无状态，纯展示 + postCardAction） |
 
-| 对象 | 原因 | 后续建议 |
-|---|---|---|
-| `EditProfileDialog`、`ShareHomeDialog`、`ShareRecordDialog` | `@CustomDialog` 仅 V1 | 改为 `openCustomDialog` + `@ComponentV2` 内容 |
-| MorePage 内 `ExportProgressDialog`/`ExportOptionDialog`/`ImportOptionDialog` | 同上（`@CustomDialog`） | 同上，或改 `bindSheet` |
-| `widget/pages/QuickRecordCard` | 桌面卡片 Form 运行时，独立于页面 UI | 保持 V1；如需 V2 单独评估 Form V2 支持 |
-
-> 结论：常规组件与页面已 100% V2；上述弹窗/卡片属 V1 专属 API，需专门的弹窗调用重构后再迁。
+> 结论：全工程已无 `@CustomDialog` 与 `@Component`（V1）组件；`@CustomDialog` 的替代方案为 `openCustomDialog`。
 
 ## 6. 风险/遗留
 
