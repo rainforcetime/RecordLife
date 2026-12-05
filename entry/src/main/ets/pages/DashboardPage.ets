@@ -1,20 +1,22 @@
 // 数据看板页：pages/DashboardPage.ets（更新计划五期：数据看板 / 生命进度）
 import { ResourceUtils } from '../common/utils/ResourceUtils'
 import { common } from '@kit.AbilityKit'
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2 } from '../config/GlobalStateV2'
 import { ConfigManager } from '../config/ConfigManager'
 import { NowViewModel } from '../viewmodel/NowViewModel'
 import { StatisticsUtils, LifeStatistics, LifeProgress, LifeBreakdown, LifeMilestone } from '../model/StatisticsModel'
 import { TimeUtils } from '../common/utils/TimeUtils'
 import { Logger } from '../common/utils/Logger'
 
-@Component
+@ComponentV2
 export struct DashboardPage {
   pathStack: NavPathStack = new NavPathStack()
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
 
   // 统计结果
-  @State statistics: LifeStatistics = {
+  @Local statistics: LifeStatistics = {
     totalRecords: 0,
     activeDays: 0,
     averagePerDay: 0,
@@ -25,14 +27,14 @@ export struct DashboardPage {
   }
 
   // 生命进度
-  @State lifeProgress: LifeProgress = { percent: 0, livedDays: 0, totalDays: 0 }
+  @Local lifeProgress: LifeProgress = { percent: 0, livedDays: 0, totalDays: 0 }
 
   // 目标年龄
-  @State targetAge: number = 80
+  @Local targetAge: number = 80
 
   // 生命统计面板（更新计划五期）
-  @State breakdown: LifeBreakdown = { years: 0, months: 0, days: 0 }
-  @State milestones: LifeMilestone[] = []
+  @Local breakdown: LifeBreakdown = { years: 0, months: 0, days: 0 }
+  @Local milestones: LifeMilestone[] = []
 
   async aboutToAppear() {
     try {

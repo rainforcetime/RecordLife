@@ -2,7 +2,8 @@
 import { common } from '@kit.AbilityKit'
 import { fileIo as fs, fileUri, storageStatistics } from '@kit.CoreFileKit'
 import { promptAction, PromptAction } from '@kit.ArkUI'
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2 } from '../config/GlobalStateV2'
 import { RefreshManager } from '../common/managers/RefreshManager'
 import { Logger } from '../common/utils/Logger'
 import { StorageService } from '../service/StorageService'
@@ -21,35 +22,36 @@ interface ImageInfo {
   cloudKey: string       // 云端原图 key（图片存储优化 M3；无则空串）
 }
 
-@Component
+@ComponentV2
 export struct StorageImagePage {
   pathStack: NavPathStack = new NavPathStack()
   // 主题颜色配置（响应式）
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   
   // 图片列表
-  @State imageList: ImageInfo[] = []
+  @Local imageList: ImageInfo[] = []
   
   // 加载状态
-  @State isLoading: boolean = true
+  @Local isLoading: boolean = true
 
   // 防重入标志（aboutToAppear 与 onPageShow 并发时只加载一次，避免图片列表重复）
   private loading: boolean = false
   
   // 图片总大小（字节）
-  @State totalImageSize: number = 0
+  @Local totalImageSize: number = 0
   
   // 设备可用存储空间（字节）
-  @State freeStorageSize: number = 0
+  @Local freeStorageSize: number = 0
   
   // 应用上下文
   private context: common.UIAbilityContext | null = null
 
   // 图片预览状态（点击查看大图）
-  @State private showImageViewer: boolean = false
-  @State private viewerUris: string[] = []
-  @State private viewerCloudKeys: string[] = []
-  @State private viewerIndex: number = 0
+  @Local private showImageViewer: boolean = false
+  @Local private viewerUris: string[] = []
+  @Local private viewerCloudKeys: string[] = []
+  @Local private viewerIndex: number = 0
   
   // 页面初始化
   async aboutToAppear() {

@@ -1,7 +1,8 @@
 // 引导页：pages/GuidePage.ets（更新计划四期）
 // 首次安装启动展示，滑动介绍应用功能，看完标记后进入主页
 import { common } from '@kit.AbilityKit'
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2 } from '../config/GlobalStateV2'
 import { GuideRepository } from '../repository/GuideRepository'
 import { Logger } from '../common/utils/Logger'
 
@@ -13,12 +14,13 @@ interface GuideItem {
 }
 
 @Entry
-@Component
+@ComponentV2
 struct GuidePage {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
 
   // 当前滑动页索引
-  @State currentIndex: number = 0
+  @Local currentIndex: number = 0
 
   // 引导内容（4 页）
   private guideItems: GuideItem[] = [

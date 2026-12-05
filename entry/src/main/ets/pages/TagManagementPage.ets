@@ -1,16 +1,18 @@
 // 个性化管理页面（标签/心情/模板，页面化替代弹窗，个性化管理 UI 优化）
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2 } from '../config/GlobalStateV2'
 import { TagListSection } from '../components/personalization/TagListSection'
 import { MoodManageSection } from '../components/personalization/MoodManageSection'
 import { TemplateManageSection } from '../components/personalization/TemplateManageSection'
 
-@Component
+@ComponentV2
 export struct TagManagementPage {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   pathStack: NavPathStack = new NavPathStack()
 
   // 管理分页（0=标签 1=心情 2=模板）
-  @State private currentTab: number = 0
+  @Local private currentTab: number = 0
   private swiperController: SwiperController = new SwiperController()
 
   // 将十六进制颜色转换为 rgba 格式

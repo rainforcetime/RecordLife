@@ -2,16 +2,17 @@
 import { HomePage } from './HomePage'
 import { NowPage } from './NowPage'
 import { AccountPage } from './AccountPage'
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
-import { UiStateV2 } from '../config/GlobalStateV2'
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2, UiStateV2 } from '../config/GlobalStateV2'
 
 @Entry
-@Component
-struct MainPage {
-  @State currentIndex: number = 0
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+@ComponentV2
+export struct MainPage {
+  @Local currentIndex: number = 0
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   // 全局导航栈：Navigation 根容器 + 供导航栏内页面（如 AccountPage）push 子页
-  @Provide('appPathStack') pathStack: NavPathStack = new NavPathStack()
+  @Provider() appPathStack: NavPathStack = new NavPathStack()
 
   // 自定义TabBar图标组件
   @Builder
@@ -59,7 +60,7 @@ struct MainPage {
   }
 
   build() {
-    Navigation(this.pathStack) {
+    Navigation(this.appPathStack) {
       Tabs({
         barPosition: BarPosition.End,
         index: this.currentIndex

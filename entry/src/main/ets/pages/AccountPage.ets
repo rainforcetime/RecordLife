@@ -3,6 +3,7 @@ import { common } from '@kit.AbilityKit'
 import { ResourceUtils } from '../common/utils/ResourceUtils'
 import { promptAction, PromptAction } from '@kit.ArkUI'
 import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ThemeStateV2 } from '../config/GlobalStateV2'
 import { SettingItem } from '../components/setting/SettingItem'
 import { SettingIcon } from '../components/setting/SettingIcon'
 import { SettingItemWithSelector } from '../components/setting/SettingItemWithSelector'
@@ -36,14 +37,15 @@ const THEME_COLOR_PRESETS: ThemeColorPreset[] = [
   { color: '#4A4DE0', nameKey: 'theme_color_indigo' }
 ]
 
-@Component
+@ComponentV2
 export struct AccountPage {
   // 主题颜色配置（响应式）
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  @Consume('appPathStack') appPathStack: NavPathStack
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
+  @Consumer() appPathStack: NavPathStack = new NavPathStack()
   
   // 用户信息状态
-  @State userInfo: UserInfo = {
+  @Local userInfo: UserInfo = {
     userName: '',
     userBirthday: '1990-01-15',
     userGender: '',
@@ -53,15 +55,15 @@ export struct AccountPage {
   }
   
   // 设置项状态
-  @State currentTheme: string = ''
-  @State currentFontSize: string = 'medium'  // 字体大小（更新计划一期）
-  @State privacyMode: boolean = false  // 隐私模式（更新计划三期）
-  @State themeColor: string = DEFAULT_THEME_COLOR  // 主题主色（主题配色功能）
-  @State themeColorName: string = ''  // 主题主色名称（@State 缓存，选色实时更新）
-  @State showThemeColorPicker: boolean = false  // 主题配色色板展开
+  @Local currentTheme: string = ''
+  @Local currentFontSize: string = 'medium'  // 字体大小（更新计划一期）
+  @Local privacyMode: boolean = false  // 隐私模式（更新计划三期）
+  @Local themeColor: string = DEFAULT_THEME_COLOR  // 主题主色（主题配色功能）
+  @Local themeColorName: string = ''  // 主题主色名称（@State 缓存，选色实时更新）
+  @Local showThemeColorPicker: boolean = false  // 主题配色色板展开
   
   // 数据统计
-  @State statisticsInfo: AccountDataStatistics = {
+  @Local statisticsInfo: AccountDataStatistics = {
     usageDays: 0,
     dataVersion: 'v0.0.1',  // 初始值，会在loadAppInfo时更新为实际版本
     lastActiveTime: '',
@@ -69,7 +71,7 @@ export struct AccountPage {
   }
   
   // 应用信息
-  @State appInfo: AppInfo = {
+  @Local appInfo: AppInfo = {
     appName: '',
     appVersion: '0.0.1',
     buildNumber: '20260521',

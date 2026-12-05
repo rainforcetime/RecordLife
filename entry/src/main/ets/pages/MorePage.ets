@@ -1,6 +1,7 @@
 // 更多设置页面：pages/MorePage.ets
 import { common } from '@kit.AbilityKit'
 import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ThemeStateV2 } from '../config/GlobalStateV2'
 import { SettingItemWithAction } from '../components/setting/SettingItemWithAction'
 import { SettingItemWithSwitch } from '../components/setting/SettingItemWithSwitch'
 import { SettingItem } from '../components/setting/SettingItem'
@@ -223,11 +224,12 @@ struct ImportOptionDialog {
   }
 }
 
-@Component
+@ComponentV2
 export struct MorePage {
   pathStack: NavPathStack = new NavPathStack()
   // 主题颜色配置（响应式）
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   
   private context: common.UIAbilityContext | null = null
   private configManager: ConfigManager | null = null
@@ -269,10 +271,10 @@ export struct MorePage {
   })
 
   // 当前云存储配置（初始化时读取；声明在弹窗控制器之前，避免字段初始化顺序问题）
-  @State cosConfig: CosConfig | null = null
+  @Local cosConfig: CosConfig | null = null
 
   // 云存储总开关状态（读取自 cosConfig.enabled，默认关闭展示）
-  @State cloudEnabled: boolean = false
+  @Local cloudEnabled: boolean = false
 
   // 导出进度弹窗控制器（导出全部时展示打包进度）
   private exportProgressDialogController: CustomDialogController = new CustomDialogController({

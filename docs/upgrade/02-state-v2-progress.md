@@ -9,11 +9,12 @@
 
 | 项 | 值 |
 |---|---|
-| 总体进度 | 55% |
-| 试点组件 | ✅ `SettingIcon` / `SettingItem` |
-| B1 设置类组件 | ✅ 全部迁移（5 个组件） |
-| B2 通用/日历组件 | ✅ 全部迁移（8 文件） |
-| 主题传递模式 | ✅ `@Param themeColors` + `@Event` 回调 |
+| 总体进度 | 90% |
+| 试点 + B1 + B2 | ✅ 设置/通用/日历组件 |
+| B3 记录/首页/个性化/分享/用户/弹窗 | ✅ 全部迁移 |
+| B4-B7 页面 | ✅ 全部迁移（Home/Now/Account/二级页/Index/Guide） |
+| V2 全局主题/UI store | ✅ `GlobalStateV2`（ThemeManager/ConfigManager/Index/EntryAbility 同步写入） |
+| 例外未迁移 | `@CustomDialog` 弹窗（EditProfile/ShareHome/ShareRecord/MorePage 内 3 个）+ 桌面卡片 `QuickRecordCard` |
 | 真机 UI 回归 | 🟡 待人工验证 |
 
 ---
@@ -25,11 +26,12 @@
 | 试点 | `SettingIcon`、`SettingItem` | ✅ 编译通过 | 见 §3 |
 | B1 | `components/setting/*` 其余 | ✅ 编译通过 | `SettingItemWithAction/Info/Selector/Switch`、`SettingsGroupCard` |
 | B2 | `components/common/*`、`components/calendar/*` | ✅ 编译通过 | AnimatedNumber/ImageViewer/SearchBar/TagSelector/TagDisplay/CalendarDayItem/CalendarMonthNavigator/CalendarView/CalendarSelectedRecords |
-| B3 | `components/record/*`、`components/home/*` | 未开始 | |
-| B4 | `pages/HomePage.ets` | 未开始 | |
-| B5 | `pages/NowPage.ets` | 未开始 | |
-| B6 | `pages/AccountPage.ets` + 二级页 | 未开始 | |
-| B7 | `pages/Index.ets` | 未开始 | |
+| B3 | `components/record/*`、`components/home/*`、personalization/share/user/dialog | ✅ 编译通过 | `@Link→@Param+@Event`，`@Watch→@Monitor`，`@StorageProp fontScale→UiStateV2` |
+| B4 | `pages/HomePage.ets` | ✅ 编译通过 | 主题/隐私/homeVisible 走 V2 store；`@Watch→@Monitor` |
+| B5 | `pages/NowPage.ets` | ✅ 编译通过 | privacy/isDark/cardQuickRecord 走 store；筛选/搜索 `@Monitor` |
+| B6 | `pages/AccountPage.ets` + 二级页 | ✅ 编译通过 | `@Provide/@Consume → @Provider()/@Consumer()` |
+| B7 | `pages/Index.ets`、`GuidePage.ets` | ✅ 编译通过 | Index 主题/导航栈 V2 |
+| 例外 | `@CustomDialog` 弹窗、桌面卡片 | ⏸ 保留 V1 | V2 不支持 `@CustomDialog`，需改 `openCustomDialog`；卡片为独立 Form 运行时 |
 
 ---
 

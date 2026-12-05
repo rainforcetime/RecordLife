@@ -5,7 +5,8 @@ import { TimeUtils } from '../common/utils/TimeUtils';
 import { TimeData, DateDifference } from '../common/types';
 import { TimeCard } from '../components/record/TimeCard';
 import { BirthDateSelector } from '../components/user/BirthDateSelector';
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig';
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2, UiStateV2 } from '../config/GlobalStateV2';
 import { ShareHomeDialog } from '../components/dialog/ShareHomeDialog';
 import { AccumulatedModeToggle } from '../components/home/AccumulatedModeToggle';
 import { StatisticsUtils } from '../model/StatisticsModel';
@@ -20,14 +21,17 @@ interface CardColors {
 }
 
 // 首页组件
-@Component
+@ComponentV2
 export struct HomePage {
   // 主题颜色配置（响应式）
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   // 首页可见性（Index 首页 Tab + 应用前台）：不可见时停止每秒定时器（云测功耗修复）
-  @StorageLink('homeVisible') @Watch('onHomeVisibleChange') homeVisible: boolean = true
+  @Local uiState: UiStateV2 = UiStateV2.getInstance()
+  private get homeVisible(): boolean { return this.uiState.homeVisible }
+  private get privacyMode(): boolean { return this.uiState.privacyMode }
   
-  @State timeData: TimeData = {
+  @Local timeData: TimeData = {
     years: 0,
     months: 0,
     days: 0,
@@ -35,17 +39,16 @@ export struct HomePage {
     minutes: 0,
     seconds: 0
   };
-  @State @Watch('onBirthDateChanged') birthDate: Date = new Date('1990-01-01T00:00:00Z');
-  @State @Watch('onTargetAgeChanged') targetAge: number = 80; // 目标年龄，默认80岁
-  @State privacyMode: boolean = false; // 隐私模式（更新计划三期）
-  @State lifePercent: number = 0; // 生命进度百分比（更新计划五期）
+  @Local birthDate: Date = new Date('1990-01-01T00:00:00Z');
+  @Local targetAge: number = 80; // 目标年龄，默认80岁
+  @Local lifePercent: number = 0; // 生命进度百分比（更新计划五期）
   // 秒卡显示值（独立高频字段：每秒仅刷秒卡；其余时间卡/环形分钟级刷新——云测功耗优化）
   // 语义随模式：累计=总秒大数（存活+1/剩余-1）；非累计=0-59 秒位
-  @State secondCardValue: number = 0
+  @Local secondCardValue: number = 0
   private lastMinuteKey: string = ''; // 分钟级整表刷新去重 key（yyyy-M-d-h-m）
-  @State userConfig: UserConfig | null = null;
-  @State isAccumulatedMode: boolean = true; // true: 累计模式, false: 非累计模式
-  @State isRemainingMode: boolean = false; // true: 剩余模式, false: 已存活模式
+  @Local userConfig: UserConfig | null = null;
+  @Local isAccumulatedMode: boolean = true; // true: 累计模式, false: 非累计模式
+  @Local isRemainingMode: boolean = false; // true: 剩余模式, false: 已存活模式
   // 分享弹窗控制器（更新计划五期：统一 CustomDialog，居中缩放淡入动画）
   shareDialogController: CustomDialogController = new CustomDialogController({
     builder: ShareHomeDialog({
@@ -146,7 +149,7 @@ export struct HomePage {
     this.userConfig = this.configManager.getConfig();
     
     // 加载隐私模式（更新计划三期）
-    this.privacyMode = this.configManager.getPrivacyMode();
+    UiStateV2.getInstance().privacyMode = this.configManager.getPrivacyMode();
     
     // 加载出生日期
     this.birthDate = this.configManager.getBirthDate();
@@ -174,12 +177,13 @@ export struct HomePage {
           this.birthDate = newBirthDate
         }
         // 同步刷新隐私模式（我的页切换后）
-        this.privacyMode = this.configManager.getPrivacyMode()
+        UiStateV2.getInstance().privacyMode = this.configManager.getPrivacyMode()
       }
     })
   }
 
   // 首页可见性变化：可见启动秒表，不可见立即停止（云测功耗：不可见动效不使用资源）
+  @Monitor('uiState.homeVisible')
   onHomeVisibleChange() {
     if (this.homeVisible) {
       if (this.intervalId === -1) {
@@ -268,11 +272,13 @@ export struct HomePage {
   }
 
   // 出生日期变更时立即重新计算时间
+  @Monitor('birthDate')
   private onBirthDateChanged(): void {
     this.calculateTime();
   }
 
   // 目标年龄变更时立即重新计算时间
+  @Monitor('targetAge')
   private onTargetAgeChanged(): void {
     this.calculateTime();
   }

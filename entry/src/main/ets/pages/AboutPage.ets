@@ -1,31 +1,33 @@
 // 关于应用页（AboutAppDialog 升级为完整页面，按业内标准：头部/版本/统计/链接/版权）
 import { common } from '@kit.AbilityKit'
 import { Logger } from '../common/utils/Logger'
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2 } from '../config/GlobalStateV2'
 import { AppInfoManager } from '../config/AppInfoConfig'
 import { ConfigManager } from '../config/ConfigManager'
 import { RecordRepository } from '../repository/RecordRepository'
 import { StorageService } from '../service/StorageService'
 import { BusinessError } from '@kit.BasicServicesKit'
 
-@Component
+@ComponentV2
 export struct AboutPage {
   pathStack: NavPathStack = new NavPathStack()
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
 
   // 应用信息（AppInfoManager 提供）
-  @State private appName: string = ''
-  @State private appVersion: string = ''
-  @State private buildNumber: string = ''
-  @State private appDesc: string = ''
+  @Local private appName: string = ''
+  @Local private appVersion: string = ''
+  @Local private buildNumber: string = ''
+  @Local private appDesc: string = ''
 
   // 使用统计
-  @State private usageDays: number = 0
-  @State private recordCount: number = 0
+  @Local private usageDays: number = 0
+  @Local private recordCount: number = 0
 
   // 信息弹层（隐私/许可共用单 bindSheet，避免多 bindSheet 覆盖）
-  @State private showInfoSheet: boolean = false
-  @State private infoMode: string = 'privacy' // 'privacy' | 'license'
+  @Local private showInfoSheet: boolean = false
+  @Local private infoMode: string = 'privacy' // 'privacy' | 'license'
 
   private context: common.UIAbilityContext | null = null
 

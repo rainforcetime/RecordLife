@@ -1,8 +1,8 @@
 // 现在页面：pages/NowPage.ets
 import { common } from '@kit.AbilityKit'
 import { ResourceUtils } from '../common/utils/ResourceUtils'
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
-import { UiStateV2 } from '../config/GlobalStateV2'
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2, UiStateV2 } from '../config/GlobalStateV2'
 import { TimelineData, LifeRecord, CommentItem, Tag } from '../common/types'
 import { getDisplayTagName } from '../common/utils/TagDisplayUtils'
 import { NowViewModel } from '../viewmodel/NowViewModel'
@@ -18,31 +18,32 @@ import { PromptAction } from '@kit.ArkUI'
 import { TagService } from '../service/TagService'
 import { Logger } from '../common/utils/Logger'
 
-@Component
+@ComponentV2
 struct NowPage {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
+  @Local uiState: UiStateV2 = UiStateV2.getInstance()
   // 隐私模式（ConfigManager 同步）：开启时记录页内容亚克力模糊
-  @StorageLink('privacyMode') privacyMode: boolean = false
-  @StorageLink('isDarkMode') isDarkMode: boolean = false
+  private get privacyMode(): boolean { return this.uiState.privacyMode }
+  private get isDarkMode(): boolean { return this.themeState.isDarkMode }
   
   // 时间线数据
-  @State private timelineData: TimelineData = { years: [] }
+  @Local private timelineData: TimelineData = { years: [] }
   
   // 刷新触发器（用于强制刷新）
-  @State private refreshTrigger: number = 0
+  @Local private refreshTrigger: number = 0
   
   // 搜索状态
-  @Watch('onSearchTextChange')
-  @State private searchText: string = ''
-  @State private isSearching: boolean = false
-  @State private searchKeywordVersion: number = 0  // 搜索关键词版本号（用于强制刷新）
+  @Local private searchText: string = ''
+  @Local private isSearching: boolean = false
+  @Local private searchKeywordVersion: number = 0  // 搜索关键词版本号（用于强制刷新）
   
   // 标签筛选状态
-  @Watch('onFilterTagIdsChange')
-  @State private filterTagIds: string[] = []
-  @State private filterTagIdsVersion: number = 0  // 标签筛选版本号
+  @Local private filterTagIds: string[] = []
+  @Local private filterTagIdsVersion: number = 0  // 标签筛选版本号
   
   // 监听搜索关键词改变
+  @Monitor('searchText')
   private onSearchTextChange() {
     this.searchKeywordVersion++
     this.refreshTrigger++  // 强制 ForEach key 变化，避免复用残留导致记录不渲染
@@ -50,6 +51,7 @@ struct NowPage {
   }
 
   // 监听标签筛选改变
+  @Monitor('filterTagIds')
   private onFilterTagIdsChange() {
     this.filterTagIdsVersion++
     this.refreshTrigger++  // 强制 ForEach key 变化（筛选后记录消失修复）
@@ -57,11 +59,11 @@ struct NowPage {
   }
   
   // 心情筛选状态（更新计划二期；'' = 全部）
-  @Watch('onFilterMoodChange')
-  @State private filterMood: string = ''
-  @State private filterMoodVersion: number = 0  // 心情筛选版本号
+  @Local private filterMood: string = ''
+  @Local private filterMoodVersion: number = 0  // 心情筛选版本号
 
   // 监听心情筛选改变
+  @Monitor('filterMood')
   private onFilterMoodChange() {
     this.filterMoodVersion++
     this.refreshTrigger++  // 强制 ForEach key 变化（筛选后记录消失修复）
@@ -69,58 +71,59 @@ struct NowPage {
   }
 
   // 视图模式：'timeline' | 'calendar'
-  @State private viewMode: string = 'timeline'
+  @Local private viewMode: string = 'timeline'
   
   // 滚动控制器
   private scroller: Scroller = new Scroller()
   
   // 需要滚动到的日期 ID（用于从日历视图跳转）
-  @State private scrollToDateId: string = ''
+  @Local private scrollToDateId: string = ''
   
   // 正在编辑的记录
-  @State private editingRecord: LifeRecord | null = null
-  @State private showEditDialog: boolean = false
-  @State private editContent: string = ''
+  @Local private editingRecord: LifeRecord | null = null
+  @Local private showEditDialog: boolean = false
+  @Local private editContent: string = ''
   
   // 编辑图片时的临时变量
-  @State private editImagePaths: string[] = []
+  @Local private editImagePaths: string[] = []
   
   // 编辑标签时的临时变量
-  @State private editTags: string[] = []
+  @Local private editTags: string[] = []
   
   // 编辑心情时的临时变量（更新计划二期；'' = 未选择）
-  @State private editMood: string = ''
+  @Local private editMood: string = ''
 
   // 撤销删除提示条（更新计划二期）
-  @State private showUndoBar: boolean = false
-  @State private undoCount: number = 1
-  @State private undoProgress: number = 100  // 3s 倒计时进度（100 → 0，满到空）
+  @Local private showUndoBar: boolean = false
+  @Local private undoCount: number = 1
+  @Local private undoProgress: number = 100  // 3s 倒计时进度（100 → 0，满到空）
   private undoBarTimer: number = -1
   
   // 记录此刻弹窗
-  @State private showAddRecordDialog: boolean = false
+  @Local private showAddRecordDialog: boolean = false
 
   // 追加想法（评论）面板状态（需求3）
-  @State private showCommentSheet: boolean = false
-  @State private commentTarget: LifeRecord | null = null
-  @State private commentText: string = ''
+  @Local private showCommentSheet: boolean = false
+  @Local private commentTarget: LifeRecord | null = null
+  @Local private commentText: string = ''
   // 提交中防重入（复查漏洞：连点防重复追加）
-  @State private commentSubmitting: boolean = false
+  @Local private commentSubmitting: boolean = false
 
-  // 桌面卡片「快速记录」标记（AppStorage 同步；@Watch 覆盖已构建场景，aboutToAppear 覆盖首次构建场景）
-  @StorageLink('cardQuickRecord') @Watch('onCardQuickRecord') cardQuickRecord: boolean = false
+  // 桌面卡片「快速记录」标记（V2 全局状态同步；@Monitor 覆盖已构建场景，aboutToAppear 覆盖首次构建场景）
+  private get cardQuickRecord(): boolean { return this.uiState.cardQuickRecord }
   
   // ViewModel（普通成员变量，不需要 @State）
   private viewModel: NowViewModel | null = null
 
   // 自定义标签（用于搜索时标签名称查找）
-  @State private customTags: Tag[] = []
-  @State private tagVersion: number = 0  // 标签版本号，变化时触发 FilterBar 重载
+  @Local private customTags: Tag[] = []
+  @Local private tagVersion: number = 0  // 标签版本号，变化时触发 FilterBar 重载
   
   // PromptAction（用于显示 Toast）
   private promptAction: PromptAction | null = null
   
   // AppStorage 标记变化时消费（NowPage 已构建的场景）
+  @Monitor('uiState.cardQuickRecord')
   onCardQuickRecord() {
     this.consumeCardQuickRecord()
   }

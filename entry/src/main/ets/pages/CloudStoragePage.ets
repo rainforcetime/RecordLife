@@ -1,17 +1,19 @@
 // 云存储设置页面：pages/CloudStoragePage.ets（图片存储优化：由弹窗改为独立可滚动页面）
 import { common } from '@kit.AbilityKit'
 import { promptAction, PromptAction } from '@kit.ArkUI'
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2 } from '../config/GlobalStateV2'
 import { CosConfig } from '../model/UserConfigModel'
 import { CosService } from '../service/CosService'
 import { NowViewModel } from '../viewmodel/NowViewModel'
 import { ConfigManager } from '../config/ConfigManager'
 import { Logger } from '../common/utils/Logger'
 
-@Component
+@ComponentV2
 export struct CloudStoragePage {
   // 主题颜色配置（响应式）
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   pathStack: NavPathStack = new NavPathStack()
 
   private context: common.UIAbilityContext | null = null
@@ -19,20 +21,20 @@ export struct CloudStoragePage {
   private promptAction: PromptAction = this.getUIContext().getPromptAction()
 
   // 表单状态
-  @State region: string = ''
-  @State bucket: string = ''
-  @State secretId: string = ''
-  @State secretKey: string = ''
-  @State hasSavedSecret: boolean = false
-  @State customDomain: string = ''
-  @State dedupeUpload: boolean = true
-  @State deleteOriginalAfterUpload: boolean = true
-  @State compressMode: string = 'balanced'
-  @State testing: boolean = false
-  @State uploading: boolean = false
-  @State progress: number = 0
-  @State progressTotal: number = 0
-  @State saving: boolean = false
+  @Local region: string = ''
+  @Local bucket: string = ''
+  @Local secretId: string = ''
+  @Local secretKey: string = ''
+  @Local hasSavedSecret: boolean = false
+  @Local customDomain: string = ''
+  @Local dedupeUpload: boolean = true
+  @Local deleteOriginalAfterUpload: boolean = true
+  @Local compressMode: string = 'balanced'
+  @Local testing: boolean = false
+  @Local uploading: boolean = false
+  @Local progress: number = 0
+  @Local progressTotal: number = 0
+  @Local saving: boolean = false
 
   // 页面初始化
   async aboutToAppear() {
