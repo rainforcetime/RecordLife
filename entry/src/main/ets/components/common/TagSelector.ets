@@ -5,6 +5,7 @@ import { buildDisplayTags } from '../../common/utils/TagDisplayUtils'
 import { TagService } from '../../service/TagService'
 import { common } from '@kit.AbilityKit'
 import { Logger } from '../../common/utils/Logger'
+import { ColorContrast } from '../../common/utils/ColorContrast'
 
 @ComponentV2
 export struct TagSelector {
@@ -112,7 +113,9 @@ export struct TagSelector {
       // 名称
       Text(tag.name)
         .fontSize(this.isCompact ? 12 : 14)
-        .fontColor(this.isTagSelected(tag.id) ? '#FFFFFF' : tag.color)
+        .fontColor(this.isTagSelected(tag.id)
+          ? ColorContrast.getOnColor(tag.color)
+          : ColorContrast.readableText(tag.color, this.themeColors.background))
         .fontWeight(this.isTagSelected(tag.id) ? FontWeight.Medium : FontWeight.Normal)
         .margin({ left: tag.icon ? 4 : 0 })
     }

@@ -1,6 +1,7 @@
 // 累计模式切换组件：components/home/AccumulatedModeToggle.ets（P5 自 HomePage 拆分）
 import { ThemeColors } from '../../config/ThemeConfig'
 import { ThemeStateV2 } from '../../config/GlobalStateV2'
+import { ColorContrast } from '../../common/utils/ColorContrast'
 
 @ComponentV2
 export struct AccumulatedModeToggle {
@@ -27,7 +28,9 @@ export struct AccumulatedModeToggle {
       Row() {
         Text($r('app.string.accumulated_mode'))
           .fontSize(12)
-          .fontColor(this.isAccumulatedMode ? '#FFFFFF' : this.themeColors.textSecondary)
+          .fontColor(this.isAccumulatedMode
+            ? ColorContrast.getOnColor(this.isRemainingMode ? this.getRemainingColor() : this.getPassedColor())
+            : this.themeColors.textSecondary)
           .fontWeight(this.isAccumulatedMode ? FontWeight.Medium : FontWeight.Normal)
           .padding({ left: 12, right: 12, top: 6, bottom: 6 })
           .backgroundColor(this.isAccumulatedMode ? (this.isRemainingMode ? this.getRemainingColor() : this.getPassedColor()) : 'transparent')
@@ -41,7 +44,9 @@ export struct AccumulatedModeToggle {
 
         Text($r('app.string.non_accumulated'))
           .fontSize(12)
-          .fontColor(!this.isAccumulatedMode ? '#FFFFFF' : this.themeColors.textSecondary)
+          .fontColor(!this.isAccumulatedMode
+            ? ColorContrast.getOnColor(this.isRemainingMode ? this.getRemainingColor() : this.getPassedColor())
+            : this.themeColors.textSecondary)
           .fontWeight(!this.isAccumulatedMode ? FontWeight.Medium : FontWeight.Normal)
           .padding({ left: 12, right: 12, top: 6, bottom: 6 })
           .backgroundColor(!this.isAccumulatedMode ? (this.isRemainingMode ? this.getRemainingColor() : this.getPassedColor()) : 'transparent')

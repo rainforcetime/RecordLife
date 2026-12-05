@@ -6,6 +6,7 @@ import { TagService } from '../../service/TagService'
 import { common } from '@kit.AbilityKit'
 import { RefreshManager } from '../../common/managers/RefreshManager'
 import { Logger } from '../../common/utils/Logger'
+import { ColorContrast } from '../../common/utils/ColorContrast'
 
 // 预设可选颜色
 const PRESET_COLORS: string[] = [
@@ -398,7 +399,7 @@ export struct TagListSection {
                 .height(28)
                 .borderRadius(14)
                 .backgroundColor(color)
-                .border({ width: this.editingTag.color === color ? 2 : 0, color: '#FFFFFF' })
+                .border({ width: this.editingTag.color === color ? 2 : 0, color: this.themeColors.textPrimary })
             }
             .width(36)
             .height(36)
@@ -507,7 +508,9 @@ export struct TagListSection {
 
         Text(this.editTagName ? this.editTagName : $r('app.string.tag_preview'))
           .fontSize(14)
-          .fontColor(this.editTagName ? '#FFFFFF' : this.themeColors.textTertiary)
+          .fontColor(this.editTagName
+            ? ColorContrast.getOnColor(this.editingTag.color)
+            : this.themeColors.textTertiary)
           .margin({ left: this.editingTag.icon ? 4 : 0 })
       }
       .padding({ left: 12, right: 12, top: 6, bottom: 6 })

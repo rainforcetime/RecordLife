@@ -254,7 +254,7 @@ export struct MorePage {
       },
       autoCancel: true,
       alignment: DialogAlignment.Center,
-      width: '82%'
+      width: '90%'
     }).then((id: number) => {
       this.exportDialogId = id
     })
@@ -274,7 +274,7 @@ export struct MorePage {
       },
       autoCancel: true,
       alignment: DialogAlignment.Center,
-      width: '82%'
+      width: '90%'
     }).then((id: number) => {
       this.importDialogId = id
     })

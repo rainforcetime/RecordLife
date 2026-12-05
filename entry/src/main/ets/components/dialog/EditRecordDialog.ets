@@ -9,6 +9,7 @@ import { NowViewModel } from '../../viewmodel/NowViewModel'
 import { TagSelector } from '../common/TagSelector'
 import { MoodSelector } from '../record/MoodSelector'
 import { Logger } from '../../common/utils/Logger'
+import { ColorContrast } from '../../common/utils/ColorContrast'
 
 @ComponentV2
 export struct EditRecordDialog {
@@ -139,7 +140,7 @@ export struct EditRecordDialog {
             .layoutWeight(1)
             .height(44)
             .backgroundColor(this.themeColors.primary)
-            .fontColor('#FFFFFF')
+            .fontColor(ColorContrast.getOnColor(this.themeColors.primary))
             .borderRadius(12)
             .margin({ left: 12 })
             .onClick(() => {

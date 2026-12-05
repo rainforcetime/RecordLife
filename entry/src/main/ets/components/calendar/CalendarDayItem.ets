@@ -3,6 +3,7 @@ import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
 import { CalendarDay } from '../../common/types'
 import { CalendarUtils } from './CalendarUtils'
 import { ColorUtils } from '../../common/ColorUtils'
+import { ColorContrast } from '../../common/utils/ColorContrast'
 
 /**
  * 日历日期项组件
@@ -81,6 +82,7 @@ export struct CalendarDayItem {
         Column() {
           Text(this.calendarDay.day.toString())
             .fontSize(16)
+            .maxFontScale(1.5)
             .fontWeight(this.calendarDay.isToday || this.isSelected ? FontWeight.Bold : FontWeight.Normal)
             .fontColor(
               this.calendarDay.isToday ? this.themeColors.primary :
@@ -121,11 +123,11 @@ export struct CalendarDayItem {
         } else {
           // 占位，保持高度一致
           Column()
-            .height(14)
+            .height(16)
         }
       }
       .width('14.28%')
-      .height(56)
+      .height(60)
       .justifyContent(FlexAlign.Start)
       .alignItems(HorizontalAlign.Center)
       .padding({ top: 2 })
@@ -150,7 +152,7 @@ export struct CalendarDayItem {
       }
     }
     .margin({ top: 2 })
-    .height(14)
+    .height(16)
     .justifyContent(FlexAlign.Center)
   }
 
@@ -159,13 +161,13 @@ export struct CalendarDayItem {
   ImageIcon() {
     Row() {
       SymbolGlyph($r('sys.symbol.camera'))
-        .fontSize(8)
-        .fontColor(['#FFFFFF'])
+        .fontSize(11)
+        .fontColor([ColorContrast.getOnColor(this.themeColors.primary)])
     }
-    .width(14)
-    .height(14)
+    .width(16)
+    .height(16)
     .backgroundColor(this.themeColors.primary)
-    .borderRadius(7)
+    .borderRadius(8)
     .justifyContent(FlexAlign.Center)
     .margin({ right: 2 })
   }
@@ -175,13 +177,13 @@ export struct CalendarDayItem {
   TagIcon() {
     Row() {
       SymbolGlyph($r('sys.symbol.bookmark'))
-        .fontSize(8)
-        .fontColor(['#FFFFFF'])
+        .fontSize(11)
+        .fontColor([ColorContrast.getOnColor(this.themeColors.success)])
     }
-    .width(14)
-    .height(14)
+    .width(16)
+    .height(16)
     .backgroundColor(this.themeColors.success)
-    .borderRadius(7)
+    .borderRadius(8)
     .justifyContent(FlexAlign.Center)
     .margin({ right: 2 })
   }
@@ -199,7 +201,7 @@ export struct CalendarDayItem {
           .margin({ right: i < this.calendarDay.recordCount - 1 ? 2 : 0 })
       }, (_: void, i: number) => `dot-${i}`)
     }
-    .height(14)
+    .height(16)
     .justifyContent(FlexAlign.Center)
   }
 
@@ -207,12 +209,13 @@ export struct CalendarDayItem {
   @Builder
   NumberBadge() {
     Text(`${this.calendarDay.recordCount}`)
-      .fontSize(9)
-      .fontColor('#FFFFFF')
+      .fontSize(11)
+      .maxFontScale(1.4)
+      .fontColor(ColorContrast.getOnColor(this.themeColors.primary))
       .fontWeight(FontWeight.Bold)
       .backgroundColor(this.themeColors.primary)
       .borderRadius(8)
       .padding({ left: 5, right: 5, top: 1, bottom: 1 })
-      .height(14)
+      .height(16)
   }
 }

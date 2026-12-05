@@ -14,6 +14,7 @@ import { MoodSelector } from './MoodSelector'
 import { TemplateService } from '../../service/TemplateService'
 import { RecordTemplate } from '../../model/UserConfigModel'
 import { Logger } from '../../common/utils/Logger'
+import { ColorContrast } from '../../common/utils/ColorContrast'
 
 @ComponentV2
 export struct AddRecordSection {
@@ -147,7 +148,7 @@ export struct AddRecordSection {
           .width('100%')
           .height(44)
           .backgroundColor(this.themeColors.primary)
-          .fontColor('#FFFFFF')
+          .fontColor(ColorContrast.getOnColor(this.themeColors.primary))
           .fontSize(16)
           .fontWeight(FontWeight.Medium)
           .borderRadius(12)

@@ -16,6 +16,7 @@ import { display } from '@kit.ArkUI'
 import { ColorUtils } from '../../common/ColorUtils'
 import { AccountUtils } from '../../common/utils/AccountUtils'
 import { Logger } from '../../common/utils/Logger'
+import { ColorContrast } from '../../common/utils/ColorContrast'
 
 // 筛选 chip（独立组件：@Prop isSelected 随父状态响应式更新）
 @ComponentV2
@@ -52,7 +53,9 @@ export struct FilterChip {
   build() {
     Text(this.label)
       .fontSize(12)
-      .fontColor(this.isSelected ? '#FFFFFF' : this.color)
+      .fontColor(this.isSelected
+        ? ColorContrast.getOnColor(this.color)
+        : ColorContrast.readableText(this.color, this.themeColors.background))
       .fontWeight(this.isSelected ? FontWeight.Bold : FontWeight.Normal)
       .maxLines(1)
       .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -62,7 +65,7 @@ export struct FilterChip {
       // 选中态：白色描边 + 阴影（emoji 无法通过 fontColor 变色，靠描边/背景明确选中）
       .border({
         width: 1.5,
-        color: this.isSelected ? '#FFFFFF' : '#00000000'
+        color: this.isSelected ? ColorContrast.getOnColor(this.color) : '#00000000'
       })
       .shadow({
         radius: 4,
@@ -225,7 +228,7 @@ export struct FilterBar {
       if (this.getFilterCount() > 0) {
         Text(this.getFilterCount().toString())
           .fontSize(11)
-          .fontColor('#FFFFFF')
+          .fontColor(ColorContrast.getOnColor(this.themeColors.primary))
           .textAlign(TextAlign.Center)
           .width(18)
           .height(18)

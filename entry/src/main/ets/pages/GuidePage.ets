@@ -5,6 +5,7 @@ import { ThemeColors } from '../config/ThemeConfig'
 import { ThemeStateV2 } from '../config/GlobalStateV2'
 import { GuideRepository } from '../repository/GuideRepository'
 import { Logger } from '../common/utils/Logger'
+import { ColorContrast } from '../common/utils/ColorContrast'
 
 // 引导项
 interface GuideItem {
@@ -103,7 +104,7 @@ struct GuidePage {
           .width('70%')
           .height(46)
           .fontSize(16)
-          .fontColor('#FFFFFF')
+          .fontColor(ColorContrast.getOnColor(this.themeColors.primary))
           .backgroundColor(this.themeColors.primary)
           .borderRadius(23)
           .margin({ bottom: 40 })

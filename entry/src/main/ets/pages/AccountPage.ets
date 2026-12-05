@@ -333,7 +333,7 @@ export struct AccountPage {
       },
       autoCancel: true,
       alignment: DialogAlignment.Center,
-      width: 320
+      width: '90%'
     }).then((id: number) => {
       this.editProfileDialogId = id
     }).catch((error: BusinessError) => {
@@ -645,7 +645,7 @@ export struct AccountPage {
                   .height(28)
                   .borderRadius(14)
                   .backgroundColor(item.color)
-                  .border({ width: this.themeColor === item.color ? 2 : 0, color: '#FFFFFF' })
+                  .border({ width: this.themeColor === item.color ? 2 : 0, color: this.themeColors.textPrimary })
               }
               .width(36)
               .height(36)

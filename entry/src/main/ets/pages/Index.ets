@@ -81,6 +81,7 @@ export struct MainPage {
         this.currentIndex = index
         this.syncHomeVisible()
       })
+      .barBackgroundColor(this.themeColors.cardBackground)
     }
     .mode(NavigationMode.Stack)
     .hideTitleBar(true)

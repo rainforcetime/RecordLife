@@ -39,7 +39,7 @@ export struct CalendarMonthNavigator {
       this.TodayButton()
     }
     .width('100%')
-    .height(64)
+    .constraintSize({ minHeight: 64 })
     .padding({ left: 16, right: 16 })
   }
 
@@ -83,13 +83,11 @@ export struct CalendarMonthNavigator {
       Text($r('app.string.year_value', this.currentYear))
         .fontSize(14)
         .fontColor(this.themeColors.textSecondary)
-        .height(18)
 
       Text($r('app.string.month_value', this.currentMonth))
         .fontSize(24)
         .fontWeight(FontWeight.Bold)
         .fontColor(this.themeColors.textPrimary)
-        .height(28)
     }
     .layoutWeight(1)
     .alignItems(HorizontalAlign.Center)

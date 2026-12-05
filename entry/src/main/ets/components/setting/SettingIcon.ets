@@ -8,6 +8,7 @@ export struct SettingIcon {
     if (this.icon.length > 0) {
       Text(this.icon)
         .fontSize(20)
+        .maxFontScale(1.5)
         .width(40)
         .height(40)
         .textAlign(TextAlign.Center)

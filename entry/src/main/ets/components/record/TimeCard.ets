@@ -71,7 +71,7 @@ export struct TimeCard {
         .maxLines(1)
     }
     .width('100%')
-    .height(110)
+    .constraintSize({ minHeight: 110 })
     .justifyContent(FlexAlign.Center)
     .backgroundColor(this.cardColor || this.themeColors.cardBackground)
     .borderRadius(16)

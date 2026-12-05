@@ -14,6 +14,7 @@ import { StatisticsUtils } from '../model/StatisticsModel';
 import { common } from '@kit.AbilityKit';
 import { RefreshManager } from '../common/managers/RefreshManager';
 import { Logger } from '../common/utils/Logger'
+import { ColorContrast } from '../common/utils/ColorContrast'
 
 // 卡片颜色配置接口
 interface CardColors {
@@ -543,6 +544,7 @@ export struct HomePage {
             Button({ type: ButtonType.Circle }) {
               Text('📤')
                 .fontSize(16)
+                .maxFontScale(1.5)
             }
             .width(32)
             .height(32)
@@ -559,7 +561,7 @@ export struct HomePage {
             Row() {
               Text($r('app.string.already_alive'))
                 .fontSize(12)
-                .fontColor(!this.isRemainingMode ? '#FFFFFF' : this.themeColors.textSecondary)
+                .fontColor(!this.isRemainingMode ? ColorContrast.getOnColor(this.getPassedColor()) : this.themeColors.textSecondary)
                 .fontWeight(!this.isRemainingMode ? FontWeight.Medium : FontWeight.Normal)
                 .padding({ left: 12, right: 12, top: 6, bottom: 6 })
                 .backgroundColor(!this.isRemainingMode ? this.getPassedColor() : 'transparent')
@@ -577,7 +579,7 @@ export struct HomePage {
               
               Text($r('app.string.remaining_mode'))
                 .fontSize(12)
-                .fontColor(this.isRemainingMode ? '#FFFFFF' : this.themeColors.textSecondary)
+                .fontColor(this.isRemainingMode ? ColorContrast.getOnColor(this.getRemainingColor()) : this.themeColors.textSecondary)
                 .fontWeight(this.isRemainingMode ? FontWeight.Medium : FontWeight.Normal)
                 .padding({ left: 12, right: 12, top: 6, bottom: 6 })
                 .backgroundColor(this.isRemainingMode ? this.getRemainingColor() : 'transparent')

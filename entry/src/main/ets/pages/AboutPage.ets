@@ -264,6 +264,7 @@ export struct AboutPage {
     Row() {
       Text(icon)
         .fontSize(22)
+        .maxFontScale(1.5)
         .width(36)
         .height(36)
         .textAlign(TextAlign.Center)

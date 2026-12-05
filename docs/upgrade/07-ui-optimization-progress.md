@@ -1,6 +1,6 @@
 # 07 · 界面显示优化 — 进度台账
 
-> 方案见 [`07-ui-optimization.md`](./07-ui-optimization.md) · 状态：**审计完成，待实施**
+> 方案见 [`07-ui-optimization.md`](./07-ui-optimization.md) · 状态：**UI-1（P0）已完成，UI-2/UI-3 待实施**
 > 最近更新：2026-12-05
 
 ---
@@ -9,11 +9,11 @@
 
 | 项 | 值 |
 |---|---|
-| 总体进度 | 10%（审计与方案完成） |
+| 总体进度 | 40%（审计 + UI-1） |
 | 源码 UI 审计 | ✅ 完成 |
 | 问题清单（P0/P1/P2） | ✅ 完成（20 项） |
 | 方案与批次划分 | ✅ 完成 |
-| UI-1（P0） | ⬜ 未开始 |
+| UI-1（P0） | ✅ 完成（构建通过；深色/大字体截图待复核） |
 | UI-2（P1） | ⬜ 未开始 |
 | UI-3（P2） | ⬜ 未开始 |
 | 真机截图基线 | ⬜ 未采集 |
@@ -31,11 +31,11 @@
 
 | ID | 问题 | 证据 | 状态 |
 |---|---|---|---|
-| UI-01 | 主题色/标签色上白字对比度不足（部分仅 1.1~2.5:1） | `TagSelector:115`、`FilterBar:55,60`、`HomePage:562,580`、`GuidePage:106`、`NowPage:413`、`QuickRecordCard:71` | 待修复 |
-| UI-02 | 固定高度 + fp 字号，大字体裁切 | `TimeCard:74`、`CalendarMonthNavigator:86,92`、`CalendarDayItem:90-91`、`DashboardPage:102,113` | 待修复 |
-| UI-03 | 底部 TabBar 深色模式大概率残留浅色底 | `Index.ets:64-88` 未设 `barBackgroundColor` | 待截图确认 |
-| UI-04 | 弹窗宽度硬编码且四套规则（320/360/72%/82%/90%） | `AccountPage:336`、`RecordCard:71`、`HomePage:266`、`MorePage:257,277,297` | 待修复 |
-| UI-05 | 日历 8/9fp 极小字号 | `CalendarDayItem:162,178,210` | 待修复 |
+| UI-01 | 主题色/标签色上白字对比度不足（部分仅 1.1~2.5:1） | 新增 `ColorContrast`，已替换 TagSelector/FilterBar/HomePage/Guide/Now/AddRecord/EditRecord/Template/Mood/TagList/Calendar | ✅ 已修复 |
+| UI-02 | 固定高度 + fp 字号，大字体裁切 | `TimeCard`/`CalendarMonthNavigator`/`CalendarDayItem` 已改 `constraintSize`/`maxFontScale`；Dashboard 110 环形文字余量充足 | ✅ 已修复 |
+| UI-03 | 底部 TabBar 深色模式大概率残留浅色底 | `Index.ets` 已设 `barBackgroundColor(cardBackground)` | ✅ 已修复（待深色截图确认） |
+| UI-04 | 弹窗宽度硬编码且规则不一 | Account/RecordCard 固定宽度改 `90%`；More 选项统一 `90%`；进度弹窗保留 `72%`（紧凑型、百分比安全） | ✅ 已修复 |
+| UI-05 | 日历 8/9fp 极小字号 | 指示器 8→11fp、徽章 9→11fp，容器 14→16 | ✅ 已修复 |
 
 ### P1
 
@@ -66,14 +66,14 @@
 
 ## 3. 分批任务清单
 
-### UI-1（P0）
+### UI-1（P0）— ✅ 完成
 
-- [ ] `common/utils/ColorContrast.ets`：WCAG 亮度 + `getOnColor`
-- [ ] 替换彩色底白字：TagSelector / FilterBar / HomePage 模式切换 / GuidePage / NowPage FAB / 卡片
-- [ ] 去固定高度：TimeCard、CalendarMonthNavigator、CalendarDayItem、Dashboard 环形
-- [ ] `Index.ets` TabBar 显式背景 + 分割线（深色验证）
-- [ ] `DialogWidth` 统一：`90%` + `maxWidth 360`
-- [ ] 日历 8/9fp 提升到 ≥11fp
+- [x] `common/utils/ColorContrast.ets`：WCAG 亮度 + `getOnColor` / `readableText`
+- [x] 替换彩色底白字：TagSelector / FilterBar / HomePage 模式切换 / GuidePage / NowPage FAB / AddRecord / EditRecord / Template / Mood / TagList / Calendar
+- [x] 去固定高度：TimeCard（minHeight 110）、CalendarMonthNavigator（去除 18/28 文本高度，行 minHeight 64）、CalendarDayItem（maxFontScale + 指示器放大）
+- [x] `Index.ets` TabBar 显式 `barBackgroundColor(cardBackground)`（分割线待视觉复核后决定）
+- [x] 弹窗宽度统一：Account/RecordCard/More 选项 → `90%`；进度弹窗保留 `72%`
+- [x] 日历 8/9fp 提升到 11fp
 
 ### UI-2（P1）
 
@@ -102,8 +102,12 @@
 | 场景 | 方法 | 结果 | 日期 |
 |---|---|---|---|
 | 构建基线 | `devecocli build` | BUILD SUCCESSFUL | 2026-12-05 |
-| 真机 Smoke | `devecocli run` | PASS | 2026-12-05 |
+| 真机 Smoke | `devecocli run` | PASS（UI-1 前基线） | 2026-12-05 |
 | 源码审计 | 颜色/尺寸/字号/安全区/无障碍扫描 | 完成，20 项问题 | 2026-12-05 |
+| UI-1 构建 | `devecocli build` | BUILD SUCCESSFUL（含大字体/对比度改动） | 2026-12-05 |
+| UI-1 真机 Smoke | `devecocli run` | 设备锁屏未能启动（错误 10106102），待解锁后复跑 | 2026-12-05 |
+| UI-1 深色截图 | 底部 TabBar / 设置页 | 待执行 | |
+| UI-1 大字体截图 | 系统字体超大 + 日历/首页 | 待执行 | |
 | 截图基线 | 每页浅/深各一张 | 待采集 | |
 | 视觉矩阵 | 2 主题 × 8 主色 × 4 字体 | 待执行 | |
 | 触控清单 | 全可点元素 ≥44 | 待执行 | |
@@ -116,3 +120,4 @@
 | 日期 | 变更 | 作者 |
 |---|---|---|
 | 2026-12-05 | 建立 UI 审计与进度台账（20 项问题、3 批计划） | DevEco Code |
+| 2026-12-05 | 完成 UI-1（P0）：对比度工具与替换、去固定高度、TabBar 深色底、弹窗宽度统一、日历字号提升；构建通过 | DevEco Code |

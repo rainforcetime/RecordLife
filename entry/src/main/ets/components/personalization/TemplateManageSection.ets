@@ -6,6 +6,7 @@ import { RecordTemplate } from '../../model/UserConfigModel'
 import { common } from '@kit.AbilityKit'
 import { RefreshManager } from '../../common/managers/RefreshManager'
 import { Logger } from '../../common/utils/Logger'
+import { ColorContrast } from '../../common/utils/ColorContrast'
 
 @ComponentV2
 export struct TemplateManageSection {
@@ -201,7 +202,7 @@ export struct TemplateManageSection {
               .layoutWeight(1)
               .height(36)
               .fontSize(14)
-              .fontColor('#FFFFFF')
+              .fontColor(ColorContrast.getOnColor(this.themeColors.primary))
               .backgroundColor(this.themeColors.primary)
               .borderRadius(8)
               .margin({ left: 10 })

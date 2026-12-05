@@ -17,6 +17,7 @@ import { ColorUtils } from '../common/ColorUtils'
 import { PromptAction } from '@kit.ArkUI'
 import { TagService } from '../service/TagService'
 import { Logger } from '../common/utils/Logger'
+import { ColorContrast } from '../common/utils/ColorContrast'
 
 @ComponentV2
 struct NowPage {
@@ -410,7 +411,8 @@ struct NowPage {
         Column() {
           Text('+')
             .fontSize(28)
-            .fontColor('#FFFFFF')
+            .maxFontScale(1.5)
+            .fontColor(ColorContrast.getOnColor(this.themeColors.primary))
             .fontWeight(FontWeight.Bold)
         }
         .width('100%')

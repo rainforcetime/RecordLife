@@ -7,6 +7,7 @@ import { Mood } from '../../model/RecordModel'
 import { common } from '@kit.AbilityKit'
 import { RefreshManager } from '../../common/managers/RefreshManager'
 import { Logger } from '../../common/utils/Logger'
+import { ColorContrast } from '../../common/utils/ColorContrast'
 
 @ComponentV2
 export struct MoodManageSection {
@@ -131,7 +132,7 @@ export struct MoodManageSection {
               Column() {
                 Text('×')
                   .fontSize(12)
-                  .fontColor('#FFFFFF')
+                  .fontColor(ColorContrast.getOnColor(this.themeColors.error))
               }
               .width(16)
               .height(16)
