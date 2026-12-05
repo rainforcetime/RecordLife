@@ -36,11 +36,11 @@ export class CosService {
   static async uploadFile(config: CosConfig, key: string, filePath: string): Promise<boolean> {
     let file: fileIo.File | null = null
     try {
-      file = fileIo.openSync(filePath, fileIo.OpenMode.READ_ONLY)
-      const stat = fileIo.statSync(file.fd)
+      file = await fileIo.open(filePath, fileIo.OpenMode.READ_ONLY)
+      const stat = await fileIo.stat(file.fd)
       const buffer = new ArrayBuffer(stat.size)
-      fileIo.readSync(file.fd, buffer)
-      fileIo.closeSync(file)
+      await fileIo.read(file.fd, buffer)
+      await fileIo.close(file)
       file = null
       // COS 白名单头（content-type/content-length）必须纳入签名，否则签名校验失败
       const auth = await CosService.buildAuth(config, 'put', '/' + key,
@@ -71,7 +71,7 @@ export class CosService {
     } finally {
       if (file) {
         try {
-          fileIo.closeSync(file)
+          await fileIo.close(file)
         } catch (e) {
           Logger.error('[CosService] 关闭文件失败: ' + JSON.stringify(e))
         }
@@ -97,9 +97,12 @@ export class CosService {
           return false
         }
         const data = resp.result as ArrayBuffer
-        const destFile = fileIo.openSync(destPath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC)
-        fileIo.writeSync(destFile.fd, data)
-        fileIo.closeSync(destFile)
+        const destFile = await fileIo.open(destPath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC)
+        try {
+          await fileIo.write(destFile.fd, data)
+        } finally {
+          await fileIo.close(destFile)
+        }
         return true
       } finally {
         client.destroy()

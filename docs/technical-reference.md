@@ -194,6 +194,7 @@ interface DateDifference { years; months; days }
 - **新写入**统一为 **URI**：`saveImageToSandbox` 返回 `fileUri.getUriFromPath(sandboxPath)`（NowViewModel.ets:441）。
 - **旧数据**可能是裸沙箱路径：读取显示走 `NowViewModel.getImageUri(path)`（`file://` 开头直接返回，否则转 URI，实现已下沉至 `service/ImageFileService.getImageUri`）；文件操作走统一工具 `ImagePathUtils.uriToSandboxPath(uri)`（`common/utils/ImagePathUtils.ets:11`，去 `file://` 前缀后取第一个 `/` 之后的路径；原 NowViewModel/BackupManager/MorePageHelper 三处重复实现已收敛）。
 - ⚠️ 示例数据（NowViewModel.ets:146/153）的 `imagePaths` 写的是**沙箱路径**（非 URI），依赖 getImageUri 兼容。
+- **文件 IO 约定**：统一使用 `fileIo` 异步 API（`open/read/write/copyFile/unlink/listFile/stat/access/mkdir/rmdir`）配合 `try/finally` 关闭句柄；**禁止 `*Sync`**（避免阻塞主线程）。全工程同步调用已于升级主题 05 清零。
 
 ---
 

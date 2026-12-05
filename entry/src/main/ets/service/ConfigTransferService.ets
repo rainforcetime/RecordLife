@@ -44,9 +44,9 @@ export class ConfigTransferService {
         const avatarPath = MorePageHelper.uriToSandboxPath(config.profile.avatar);
 
         // 检查文件是否存在
-        if (MorePageHelper.fileExists(avatarPath)) {
+        if (await MorePageHelper.fileExists(avatarPath)) {
           // 转换为 base64
-          const base64Str = ImageBase64Utils.imageToBase64(avatarPath);
+          const base64Str = await ImageBase64Utils.imageToBase64(avatarPath);
           if (base64Str && base64Str.length > 0) {
             profileAvatar = base64Str;
           } else {
@@ -129,7 +129,7 @@ export class ConfigTransferService {
               const avatarPath = ImageBase64Utils.getAvatarSavePath(context);
 
               // 转换 base64 为图片
-              const success = ImageBase64Utils.base64ToImage(importedConfig.profile.avatar, avatarPath);
+              const success = await ImageBase64Utils.base64ToImage(importedConfig.profile.avatar, avatarPath);
               if (success) {
                 // 将 avatar 更新为文件路径
                 profileAvatar = avatarPath;

@@ -21,7 +21,7 @@ export class StorageService {
       const dirs: string[] = [context.filesDir, context.cacheDir]
       for (const dir of dirs) {
         if (dir) {
-          totalSize += StorageService.getDirSizeSync(dir)
+          totalSize += await StorageService.getDirSize(dir)
         }
       }
       return StorageService.formatStorageSize(totalSize)
@@ -31,16 +31,16 @@ export class StorageService {
     }
   }
 
-  // 递归统计目录下所有文件大小（与存储空间页同口径，范围更全）
-  private static getDirSizeSync(dir: string): number {
+  // 递归统计目录下所有文件大小（异步 IO，避免阻塞主线程；与存储空间页同口径）
+  private static async getDirSize(dir: string): Promise<number> {
     let sum = 0
     try {
-      const filenames = fileIo.listFileSync(dir)
+      const filenames = await fileIo.listFile(dir)
       for (const name of filenames) {
         const fullPath = dir + '/' + name
-        const stat = fileIo.statSync(fullPath)
+        const stat = await fileIo.stat(fullPath)
         if (stat.isDirectory()) {
-          sum += StorageService.getDirSizeSync(fullPath)
+          sum += await StorageService.getDirSize(fullPath)
         } else {
           sum += stat.size
         }
@@ -102,10 +102,10 @@ export class StorageService {
   static async clearShareCache(context: common.Context): Promise<number> {
     try {
       let count = 0
-      const files: string[] = fileIo.listFileSync(context.cacheDir)
+      const files: string[] = await fileIo.listFile(context.cacheDir)
       for (const fileName of files) {
         if (fileName.startsWith('share_') && fileName.endsWith('.jpg')) {
-          fileIo.unlinkSync(context.cacheDir + '/' + fileName)
+          await fileIo.unlink(context.cacheDir + '/' + fileName)
           count++
         }
       }
@@ -123,19 +123,19 @@ export class StorageService {
   static async clearOriginalCache(context: common.Context): Promise<number> {
     try {
       let count = 0
-      const files: string[] = fileIo.listFileSync(context.cacheDir)
+      const files: string[] = await fileIo.listFile(context.cacheDir)
       for (const fileName of files) {
         if (fileName.startsWith('original_') && fileName.endsWith('.jpg')) {
-          fileIo.unlinkSync(context.cacheDir + '/' + fileName)
+          await fileIo.unlink(context.cacheDir + '/' + fileName)
           count++
         }
       }
       // 待上传原图目录
       const pendingDir = context.cacheDir + '/pending'
-      if (fileIo.accessSync(pendingDir)) {
-        const pendingFiles: string[] = fileIo.listFileSync(pendingDir)
+      if (await fileIo.access(pendingDir)) {
+        const pendingFiles: string[] = await fileIo.listFile(pendingDir)
         for (const fileName of pendingFiles) {
-          fileIo.unlinkSync(pendingDir + '/' + fileName)
+          await fileIo.unlink(pendingDir + '/' + fileName)
           count++
         }
       }
@@ -166,17 +166,17 @@ export class StorageService {
       }
 
       const dir = context.filesDir + '/records'
-      if (!fileIo.accessSync(dir)) {
+      if (!(await fileIo.access(dir))) {
         return 0
       }
       let count = 0
-      const files: string[] = fileIo.listFileSync(dir)
+      const files: string[] = await fileIo.listFile(dir)
       for (const fileName of files) {
         if (!fileName.endsWith('.jpg') && !fileName.endsWith('.png')) {
           continue
         }
         if (!referencedNames.has(fileName)) {
-          fileIo.unlinkSync(dir + '/' + fileName)
+          await fileIo.unlink(dir + '/' + fileName)
           count++
         }
       }

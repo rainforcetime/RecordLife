@@ -26,16 +26,23 @@ export class ZipTransferService {
       const saveUri: string = uriResult[0]
 
       try {
-        // 读取 zip 内容并写入目标文件（IO 异常捕获后重新抛出，保持冒泡语义）
-        const zipFile = fileIo.openSync(zipPath, fileIo.OpenMode.READ_ONLY)
-        const stat = fileIo.statSync(zipFile.fd)
-        const buffer = new ArrayBuffer(stat.size)
-        fileIo.readSync(zipFile.fd, buffer)
-        fileIo.closeSync(zipFile)
+        // 读取 zip 内容并写入目标文件（异步 IO，避免阻塞主线程）
+        const zipFile = await fileIo.open(zipPath, fileIo.OpenMode.READ_ONLY)
+        let buffer: ArrayBuffer = new ArrayBuffer(0)
+        try {
+          const stat = await fileIo.stat(zipFile.fd)
+          buffer = new ArrayBuffer(stat.size)
+          await fileIo.read(zipFile.fd, buffer)
+        } finally {
+          await fileIo.close(zipFile)
+        }
 
-        const destFile = fileIo.openSync(saveUri, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE)
-        fileIo.writeSync(destFile.fd, buffer)
-        fileIo.closeSync(destFile)
+        const destFile = await fileIo.open(saveUri, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE)
+        try {
+          await fileIo.write(destFile.fd, buffer)
+        } finally {
+          await fileIo.close(destFile)
+        }
       } catch (error) {
         // ArkTS 限制 throw 只能抛 Error（arkts-limited-throw）
         throw new Error(JSON.stringify(error))
@@ -62,16 +69,23 @@ export class ZipTransferService {
       const selectUri: string = uriResult[0]
 
       try {
-        // 将选中的文件复制到沙箱临时目录（IO 异常捕获后重新抛出，保持冒泡语义）
-        const srcFile = fileIo.openSync(selectUri, fileIo.OpenMode.READ_ONLY)
-        const stat = fileIo.statSync(srcFile.fd)
-        const buffer = new ArrayBuffer(stat.size)
-        fileIo.readSync(srcFile.fd, buffer)
-        fileIo.closeSync(srcFile)
+        // 将选中的文件复制到沙箱临时目录（异步 IO，避免阻塞主线程）
+        const srcFile = await fileIo.open(selectUri, fileIo.OpenMode.READ_ONLY)
+        let buffer: ArrayBuffer = new ArrayBuffer(0)
+        try {
+          const stat = await fileIo.stat(srcFile.fd)
+          buffer = new ArrayBuffer(stat.size)
+          await fileIo.read(srcFile.fd, buffer)
+        } finally {
+          await fileIo.close(srcFile)
+        }
 
-        const destFile = fileIo.openSync(destPath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE)
-        fileIo.writeSync(destFile.fd, buffer)
-        fileIo.closeSync(destFile)
+        const destFile = await fileIo.open(destPath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE)
+        try {
+          await fileIo.write(destFile.fd, buffer)
+        } finally {
+          await fileIo.close(destFile)
+        }
       } catch (error) {
         // ArkTS 限制 throw 只能抛 Error（arkts-limited-throw）
         throw new Error(JSON.stringify(error))

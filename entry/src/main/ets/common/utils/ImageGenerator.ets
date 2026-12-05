@@ -53,8 +53,8 @@ export class ImageGenerator {
       
       // 3. 确保保存目录存在
       const saveDir = `${context.filesDir}/records`;
-      if (!fs.accessSync(saveDir)) {
-        fs.mkdirSync(saveDir);
+      if (!(await fs.access(saveDir))) {
+        await fs.mkdir(saveDir);
         Logger.info('[ImageGenerator] 创建目录: ' + saveDir);
       }
 
@@ -72,10 +72,13 @@ export class ImageGenerator {
       
       const packData = await imagePackerApi.packToData(pixelMap, packOpts);
       
-      // 6. 写入文件
-      const file = fs.openSync(filePath, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY);
-      fs.writeSync(file.fd, packData);
-      fs.closeSync(file);
+      // 6. 写入文件（异步 IO）
+      const file = await fs.open(filePath, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY);
+      try {
+        await fs.write(file.fd, packData);
+      } finally {
+        await fs.close(file);
+      }
       
       // 7. 释放资源
       imagePackerApi.release();
@@ -154,8 +157,8 @@ export class ImageGenerator {
 
       // 3. 确保保存目录存在
       const saveDir = `${context.filesDir}/sample_images`;
-      if (!fs.accessSync(saveDir)) {
-        fs.mkdirSync(saveDir);
+      if (!(await fs.access(saveDir))) {
+        await fs.mkdir(saveDir);
       }
 
       // 4. 生成文件名
@@ -172,9 +175,12 @@ export class ImageGenerator {
       
       const packData = await imagePackerApi.packToData(pixelMap, packOpts);
       
-      const file = fs.openSync(filePath, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY);
-      fs.writeSync(file.fd, packData);
-      fs.closeSync(file);
+      const file = await fs.open(filePath, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY);
+      try {
+        await fs.write(file.fd, packData);
+      } finally {
+        await fs.close(file);
+      }
       
       // 6. 释放资源
       imagePackerApi.release();

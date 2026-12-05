@@ -29,7 +29,7 @@ export class ImageFileService {
     let sourceFile: fileIo.File | null = null
     try {
       // 打开源图片
-      sourceFile = fileIo.openSync(sourceUri, fileIo.OpenMode.READ_ONLY)
+      sourceFile = await fileIo.open(sourceUri, fileIo.OpenMode.READ_ONLY)
 
       // 生成文件名（timestamp 由调用方传入，与 saveOriginalPending 保持一致，供「上传全部图片」按名匹配）
       const ts = timestamp ? timestamp : Date.now()
@@ -38,15 +38,15 @@ export class ImageFileService {
 
       // 确保目录存在
       const dirPath = `${context.filesDir}/records`
-      if (!fileIo.accessSync(dirPath)) {
-        fileIo.mkdirSync(dirPath)
+      if (!(await fileIo.access(dirPath))) {
+        await fileIo.mkdir(dirPath)
       }
 
       // 优先按档位压缩保存；失败兜底原样复制
       const mode = compressMode ? compressMode : ImageFileService.COMPRESS_BALANCED
       const compressed = await ImageFileService.compressToFile(sourceFile.fd, sandboxPath, mode)
       if (!compressed) {
-        fileIo.copyFileSync(sourceFile.fd, sandboxPath)
+        await fileIo.copyFile(sourceFile.fd, sandboxPath)
       }
 
       // 返回 URI 格式（统一路径格式）
@@ -57,7 +57,7 @@ export class ImageFileService {
     } finally {
       if (sourceFile) {
         try {
-          fileIo.closeSync(sourceFile)
+          await fileIo.close(sourceFile)
         } catch (error) {
           Logger.error('[ImageFileService] 关闭文件失败: ' + JSON.stringify(error))
         }
@@ -121,9 +121,12 @@ export class ImageFileService {
       } else {
         data = await packer.packToData(imageSource, option)
       }
-      const destFile = fileIo.openSync(destPath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC)
-      fileIo.writeSync(destFile.fd, data)
-      fileIo.closeSync(destFile)
+      const destFile = await fileIo.open(destPath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC)
+      try {
+        await fileIo.write(destFile.fd, data)
+      } finally {
+        await fileIo.close(destFile)
+      }
       return true
     } catch (error) {
       Logger.error('[ImageFileService] 压缩图片失败: ' + JSON.stringify(error))
@@ -162,15 +165,15 @@ export class ImageFileService {
   static async saveOriginalPending(context: common.UIAbilityContext, sourceUri: string, timestamp?: number): Promise<string | null> {
     let sourceFile: fileIo.File | null = null
     try {
-      sourceFile = fileIo.openSync(sourceUri, fileIo.OpenMode.READ_ONLY)
+      sourceFile = await fileIo.open(sourceUri, fileIo.OpenMode.READ_ONLY)
       // timestamp 由调用方传入，与压缩图 saveRecordImage 保持同一值（文件名对应，供「上传全部图片」匹配）
       const ts = timestamp ? timestamp : Date.now()
       const pendingDir = `${context.cacheDir}/pending`
-      if (!fileIo.accessSync(pendingDir)) {
-        fileIo.mkdirSync(pendingDir)
+      if (!(await fileIo.access(pendingDir))) {
+        await fileIo.mkdir(pendingDir)
       }
       const pendingPath = `${pendingDir}/record_${ts}_orig.jpg`
-      fileIo.copyFileSync(sourceFile.fd, pendingPath)
+      await fileIo.copyFile(sourceFile.fd, pendingPath)
       return pendingPath
     } catch (error) {
       Logger.error('[ImageFileService] 保存原图待上传失败: ' + JSON.stringify(error))
@@ -178,7 +181,7 @@ export class ImageFileService {
     } finally {
       if (sourceFile) {
         try {
-          fileIo.closeSync(sourceFile)
+          await fileIo.close(sourceFile)
         } catch (error) {
           Logger.error('[ImageFileService] 关闭文件失败: ' + JSON.stringify(error))
         }
@@ -208,12 +211,12 @@ export class ImageFileService {
    * @param context 应用上下文
    * @param paths 图片路径列表（URI 或沙箱路径）
    */
-  static deleteImageFiles(context: common.UIAbilityContext, paths: string[]): void {
+  static async deleteImageFiles(context: common.UIAbilityContext, paths: string[]): Promise<void> {
     for (const imagePath of paths) {
       try {
         const sandboxPath = ImagePathUtils.uriToSandboxPath(imagePath)
-        if (fileIo.accessSync(sandboxPath)) {
-          fileIo.unlinkSync(sandboxPath)
+        if (await fileIo.access(sandboxPath)) {
+          await fileIo.unlink(sandboxPath)
         }
       } catch (error) {
         Logger.error('[ImageFileService] 删除图片文件失败: ' + JSON.stringify(error))
@@ -230,20 +233,20 @@ export class ImageFileService {
    */
   static async copyAvatar(context: common.UIAbilityContext, sourceUri: string): Promise<string | null> {
     // 删除旧的头像缓存文件
-    ImageFileService.deleteOldAvatarCache(context)
+    await ImageFileService.deleteOldAvatarCache(context)
 
     let sourceFile: fileIo.File | null = null
     try {
       // 打开源图片文件
-      sourceFile = fileIo.openSync(sourceUri, fileIo.OpenMode.READ_ONLY)
+      sourceFile = await fileIo.open(sourceUri, fileIo.OpenMode.READ_ONLY)
 
       // 生成新的文件名（使用时间戳避免重复）
       const timestamp = Date.now()
       const fileName = `avatar_${timestamp}.jpg`
       const sandboxPath = `${context.filesDir}/${fileName}`
 
-      // 使用同步方法复制文件到沙箱目录
-      fileIo.copyFileSync(sourceFile.fd, sandboxPath)
+      // 复制文件到沙箱目录（异步 IO）
+      await fileIo.copyFile(sourceFile.fd, sandboxPath)
 
       // 将沙箱路径转换为 URI（Image组件需要URI格式）
       return fileUri.getUriFromPath(sandboxPath)
@@ -254,7 +257,7 @@ export class ImageFileService {
       // 关闭源文件
       if (sourceFile) {
         try {
-          fileIo.closeSync(sourceFile)
+          await fileIo.close(sourceFile)
         } catch (closeError) {
           Logger.error('[ImageFileService] 关闭文件失败: ' + JSON.stringify(closeError))
         }
@@ -265,17 +268,17 @@ export class ImageFileService {
   /**
    * 删除 filesDir 下以 avatar 开头的旧头像缓存文件
    */
-  private static deleteOldAvatarCache(context: common.UIAbilityContext): void {
+  private static async deleteOldAvatarCache(context: common.UIAbilityContext): Promise<void> {
     try {
       const filesDir = context.filesDir
       // 列出目录下的所有文件（返回的是文件名数组，不是完整路径）
-      const fileNames = fileIo.listFileSync(filesDir)
+      const fileNames = await fileIo.listFile(filesDir)
       for (const fileName of fileNames) {
         // 删除以 avatar 开头的文件
         if (fileName.startsWith('avatar')) {
           const filePath = `${filesDir}/${fileName}`
           try {
-            fileIo.unlinkSync(filePath)
+            await fileIo.unlink(filePath)
           } catch (e) {
             Logger.error('[ImageFileService] 删除旧头像缓存失败: ' + filePath + ', 错误: ' + JSON.stringify(e))
           }

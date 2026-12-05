@@ -64,9 +64,12 @@ export class MorePageConfigHandler {
         const saveUri: string = uriResult[0]
         
         // 打开文件并写入配置内容
-        const file = fileIo.openSync(saveUri, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE)
-        fileIo.writeSync(file.fd, configStr)
-        fileIo.closeSync(file)
+        const file = await fileIo.open(saveUri, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE)
+        try {
+          await fileIo.write(file.fd, configStr)
+        } finally {
+          await fileIo.close(file)
+        }
         
         Logger.info('[MorePageConfigHandler] 配置导出成功: ' + saveUri)
         promptAction.showToast({ message: $r('app.string.config_export_success') })
@@ -106,11 +109,15 @@ export class MorePageConfigHandler {
         const selectUri: string = uriResult[0]
         
         // 打开文件并读取配置内容
-        const file = fileIo.openSync(selectUri, fileIo.OpenMode.READ_ONLY)
-        const stat = fileIo.statSync(file.fd)
-        const buffer = new ArrayBuffer(stat.size)
-        fileIo.readSync(file.fd, buffer)
-        fileIo.closeSync(file)
+        const file = await fileIo.open(selectUri, fileIo.OpenMode.READ_ONLY)
+        let buffer: ArrayBuffer = new ArrayBuffer(0)
+        try {
+          const stat = await fileIo.stat(file.fd)
+          buffer = new ArrayBuffer(stat.size)
+          await fileIo.read(file.fd, buffer)
+        } finally {
+          await fileIo.close(file)
+        }
         
         // 将ArrayBuffer转换为字符串
         const decoder: util.TextDecoder = util.TextDecoder.create('utf-8')
@@ -156,17 +163,17 @@ export class MorePageConfigHandler {
       
       // 2. 删除沙盒目录下的所有文件和目录
       const filesDir = context.filesDir
-      if (fileIo.accessSync(filesDir)) {
-        const files = fileIo.listFileSync(filesDir)
+      if (await fileIo.access(filesDir)) {
+        const files = await fileIo.listFile(filesDir)
         for (const fileName of files) {
           const filePath = `${filesDir}/${fileName}`
-          const stat = fileIo.statSync(filePath)
+          const stat = await fileIo.stat(filePath)
           if (stat.isDirectory()) {
             // 递归删除目录
-            MorePageConfigHandler.deleteDirectory(filePath)
+            await MorePageConfigHandler.deleteDirectory(filePath)
           } else {
             // 删除文件
-            fileIo.unlinkSync(filePath)
+            await fileIo.unlink(filePath)
           }
         }
         Logger.info(`[MorePageConfigHandler] 删除了 filesDir 下的所有文件`)
@@ -174,15 +181,15 @@ export class MorePageConfigHandler {
       
       // 3. 清空缓存目录
       const cacheDir = context.cacheDir
-      if (fileIo.accessSync(cacheDir)) {
-        const cacheFiles = fileIo.listFileSync(cacheDir)
+      if (await fileIo.access(cacheDir)) {
+        const cacheFiles = await fileIo.listFile(cacheDir)
         for (const fileName of cacheFiles) {
           const filePath = `${cacheDir}/${fileName}`
-          const stat = fileIo.statSync(filePath)
+          const stat = await fileIo.stat(filePath)
           if (stat.isDirectory()) {
-            MorePageConfigHandler.deleteDirectory(filePath)
+            await MorePageConfigHandler.deleteDirectory(filePath)
           } else {
-            fileIo.unlinkSync(filePath)
+            await fileIo.unlink(filePath)
           }
         }
         Logger.info(`[MorePageConfigHandler] 删除了 cacheDir 下的所有文件`)
@@ -206,24 +213,24 @@ export class MorePageConfigHandler {
   /**
    * 递归删除目录
    */
-  private static deleteDirectory(dirPath: string): void {
+  private static async deleteDirectory(dirPath: string): Promise<void> {
     try {
-      if (!fileIo.accessSync(dirPath)) {
+      if (!(await fileIo.access(dirPath))) {
         return
       }
       
-      const files = fileIo.listFileSync(dirPath)
+      const files = await fileIo.listFile(dirPath)
       for (const fileName of files) {
         const filePath = `${dirPath}/${fileName}`
-        const stat = fileIo.statSync(filePath)
+        const stat = await fileIo.stat(filePath)
         if (stat.isDirectory()) {
-          MorePageConfigHandler.deleteDirectory(filePath)
+          await MorePageConfigHandler.deleteDirectory(filePath)
         } else {
-          fileIo.unlinkSync(filePath)
+          await fileIo.unlink(filePath)
         }
       }
       
-      fileIo.rmdirSync(dirPath)
+      await fileIo.rmdir(dirPath)
     } catch (error) {
       Logger.error('[MorePageConfigHandler] 删除目录失败: ' + JSON.stringify(error))
     }

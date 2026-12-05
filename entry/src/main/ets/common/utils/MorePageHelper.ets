@@ -8,28 +8,28 @@ export class MorePageHelper {
    * 删除目录及其所有内容
    * @param dirPath 目录路径
    */
-  static deleteDirectory(dirPath: string): void {
+  static async deleteDirectory(dirPath: string): Promise<void> {
     try {
-      if (!fileIo.accessSync(dirPath)) {
+      if (!(await fileIo.access(dirPath))) {
         return
       }
       
-      const files = fileIo.listFileSync(dirPath)
+      const files = await fileIo.listFile(dirPath)
       for (const fileName of files) {
         const filePath = `${dirPath}/${fileName}`
-        const stat = fileIo.statSync(filePath)
+        const stat = await fileIo.stat(filePath)
         
         if (stat.isDirectory()) {
           // 递归删除子目录
-          MorePageHelper.deleteDirectory(filePath)
+          await MorePageHelper.deleteDirectory(filePath)
         } else {
           // 删除文件
-          fileIo.unlinkSync(filePath)
+          await fileIo.unlink(filePath)
         }
       }
       
       // 删除空目录
-      fileIo.rmdirSync(dirPath)
+      await fileIo.rmdir(dirPath)
     } catch (error) {
       Logger.error('[MorePageHelper] 删除目录失败: ' + JSON.stringify(error))
     }
@@ -49,9 +49,9 @@ export class MorePageHelper {
    * @param filePath 文件路径
    * @returns 是否存在
    */
-  static fileExists(filePath: string): boolean {
+  static async fileExists(filePath: string): Promise<boolean> {
     try {
-      return fileIo.accessSync(filePath)
+      return await fileIo.access(filePath)
     } catch (error) {
       return false
     }

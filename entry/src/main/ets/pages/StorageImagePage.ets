@@ -129,7 +129,7 @@ export struct StorageImagePage {
       }
       
       // 检查目录是否存在
-      if (!fs.accessSync(recordsPath)) {
+      if (!(await fs.access(recordsPath))) {
         Logger.info('[StorageImagePage] 记录图片目录不存在')
         this.isLoading = false
         this.loading = false
@@ -139,7 +139,7 @@ export struct StorageImagePage {
       }
       
       // 获取目录下的所有文件
-      const filenames = fs.listFileSync(recordsPath)
+      const filenames = await fs.listFile(recordsPath)
       Logger.info('[StorageImagePage] 找到文件数量: ' + filenames.length)
       
       // 过滤出图片文件（支持常见图片格式；排除 pending 原图副本 record_*_orig.jpg，防重复显示）
@@ -160,7 +160,7 @@ export struct StorageImagePage {
           const fullPath = recordsPath + '/' + filename
           
           // 获取文件信息
-          const stat = fs.statSync(fullPath)
+          const stat = await fs.stat(fullPath)
           
           // 转换为URI
           const uri = fileUri.getUriFromPath(fullPath)

@@ -14,21 +14,26 @@ export class ImageBase64Utils {
    * @param imagePath 图片文件路径（沙箱路径）
    * @returns Base64 字符串，失败返回空字符串
    */
-  static imageToBase64(imagePath: string): string {
+  static async imageToBase64(imagePath: string): Promise<string> {
     try {
       // 检查文件是否存在
-      if (!fileIo.accessSync(imagePath)) {
+      if (!(await fileIo.access(imagePath))) {
         Logger.error('[ImageBase64Utils] 图片文件不存在: ' + imagePath)
         return ''
       }
 
-      // 读取文件内容
-      const file = fileIo.openSync(imagePath, fileIo.OpenMode.READ_ONLY)
-      const stat = fileIo.statSync(imagePath)
-      const fileSize = stat.size
-      const buffer = new ArrayBuffer(fileSize)
-      fileIo.readSync(file.fd, buffer)
-      fileIo.closeSync(file)
+      // 读取文件内容（异步 IO）
+      const file = await fileIo.open(imagePath, fileIo.OpenMode.READ_ONLY)
+      let fileSize = 0
+      let buffer: ArrayBuffer = new ArrayBuffer(0)
+      try {
+        const stat = await fileIo.stat(imagePath)
+        fileSize = stat.size
+        buffer = new ArrayBuffer(fileSize)
+        await fileIo.read(file.fd, buffer)
+      } finally {
+        await fileIo.close(file)
+      }
 
       // 转换为 Base64
       const base64Helper = new util.Base64Helper()
@@ -49,7 +54,7 @@ export class ImageBase64Utils {
    * @param outputPath 输出图片文件路径（沙箱路径）
    * @returns 是否成功
    */
-  static base64ToImage(base64Str: string, outputPath: string): boolean {
+  static async base64ToImage(base64Str: string, outputPath: string): Promise<boolean> {
     try {
       if (!base64Str || base64Str.length === 0) {
         Logger.error('[ImageBase64Utils] Base64字符串为空')
@@ -61,10 +66,13 @@ export class ImageBase64Utils {
       const uint8Array = base64Helper.decodeSync(base64Str)
       const buffer = uint8Array.buffer
 
-      // 写入文件
-      const file = fileIo.openSync(outputPath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE)
-      fileIo.writeSync(file.fd, buffer)
-      fileIo.closeSync(file)
+      // 写入文件（异步 IO）
+      const file = await fileIo.open(outputPath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE)
+      try {
+        await fileIo.write(file.fd, buffer)
+      } finally {
+        await fileIo.close(file)
+      }
 
       Logger.info('[ImageBase64Utils] Base64转图片成功，大小: ' + buffer.byteLength + ' bytes')
       return true

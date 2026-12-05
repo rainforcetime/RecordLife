@@ -225,7 +225,7 @@ export class AccountViewModel {
           return { avatar: savedAvatarPath, hasCustomAvatar: true }
         } else {
           // 如果是旧的沙箱路径格式，转换为URI
-          if (fileIo.accessSync(savedAvatarPath)) {
+          if (await fileIo.access(savedAvatarPath)) {
             let avatarUri = fileUri.getUriFromPath(savedAvatarPath)
             Logger.info('加载保存的头像并转换为URI成功: ' + avatarUri)
             return { avatar: avatarUri, hasCustomAvatar: true }

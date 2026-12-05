@@ -307,7 +307,7 @@ export class NowViewModel {
       if (pathsToDelete.length > 0) {
         const ctx = this.context
         if (ctx) {
-          ImageFileService.deleteImageFiles(ctx, pathsToDelete)
+          await ImageFileService.deleteImageFiles(ctx, pathsToDelete)
         }
       }
       
@@ -365,10 +365,10 @@ export class NowViewModel {
     return x.length === b.length && x.every((v, i) => v === b[i])
   }
 
-  // fileIo.accessSync 安全包装（accessSync 可能抛异常，统一捕获避免中断上传统计；消除编译警告）
-  private static safeAccessSync(p: string): boolean {
+  // fileIo.access 安全包装（异步 IO，可能抛异常，统一捕获避免中断上传统计）
+  private static async safeAccess(p: string): Promise<boolean> {
     try {
-      return fileIo.accessSync(p)
+      return await fileIo.access(p)
     } catch (e) {
       return false
     }
@@ -502,7 +502,7 @@ export class NowViewModel {
     if (this.pendingDeleteTimer !== -1) {
       clearTimeout(this.pendingDeleteTimer)
     }
-    this.pendingDeleteTimer = setTimeout(() => {
+    this.pendingDeleteTimer = setTimeout(async () => {
       this.pendingDeleteTimer = -1
       if (this.pendingDeletedRecords.length === 0) {
         return
@@ -515,7 +515,7 @@ export class NowViewModel {
         const cloudKeys: string[] = []
         for (const r of records) {
           if (r.imagePaths && r.imagePaths.length > 0) {
-            ImageFileService.deleteImageFiles(ctx, r.imagePaths)
+            await ImageFileService.deleteImageFiles(ctx, r.imagePaths)
           }
           if (r.imageCloudKeys) {
             for (const k of r.imageCloudKeys) {
@@ -605,7 +605,7 @@ export class NowViewModel {
     if (!cos || cos.enabled === false) {
       // 未配置云存储：清理 pending 原图
       for (const item of items) {
-        NowViewModel.deletePendingFile(item.pendingPath)
+        await NowViewModel.deletePendingFile(item.pendingPath)
       }
       return
     }
@@ -626,7 +626,7 @@ export class NowViewModel {
         if (ok) {
           // 上传成功：开关开启才删除 pending 原图（与「上传全部」一致；关闭则本地保留双保险）
           if (cos.deleteOriginalAfterUpload !== false) {
-            NowViewModel.deletePendingFile(item.pendingPath)
+            await NowViewModel.deletePendingFile(item.pendingPath)
           }
           if (!record.imageCloudKeys) {
             record.imageCloudKeys = []
@@ -642,7 +642,7 @@ export class NowViewModel {
       }
       if (!matched) {
         // 记录已不存在（如删除后）：清理 pending 文件防堆积
-        NowViewModel.deletePendingFile(item.pendingPath)
+        await NowViewModel.deletePendingFile(item.pendingPath)
       }
     }
     if (changed) {
@@ -683,9 +683,9 @@ export class NowViewModel {
           continue
         }
         const origPath = `${context.cacheDir}/pending/${name.replace(/\.(jpg|jpeg|png)$/i, '_orig.jpg')}`
-        if (!NowViewModel.safeAccessSync(origPath)) {
+        if (!(await NowViewModel.safeAccess(origPath))) {
           const recordPath = ImagePathUtils.uriToSandboxPath(record.imagePaths[i])
-          if (!NowViewModel.safeAccessSync(recordPath)) {
+          if (!(await NowViewModel.safeAccess(recordPath))) {
             continue
           }
         }
@@ -709,10 +709,10 @@ export class NowViewModel {
         const origPath = `${context.cacheDir}/pending/${origName}`
         let uploadPath = origPath
         let isPendingFile = true
-        if (!NowViewModel.safeAccessSync(origPath)) {
+        if (!(await NowViewModel.safeAccess(origPath))) {
           // 无 pending：兜底用本地记录图片
           const recordPath = ImagePathUtils.uriToSandboxPath(record.imagePaths[i])
-          if (!NowViewModel.safeAccessSync(recordPath)) {
+          if (!(await NowViewModel.safeAccess(recordPath))) {
             continue
           }
           uploadPath = recordPath
@@ -760,7 +760,7 @@ export class NowViewModel {
             if (compressedUri) {
               record.imagePaths[i] = compressedUri
               try {
-                fileIo.unlinkSync(uploadPath)
+                await fileIo.unlink(uploadPath)
               } catch (e) {
                 Logger.error('[NowViewModel] 删除老图大图失败: ' + JSON.stringify(e))
               }
@@ -769,7 +769,7 @@ export class NowViewModel {
           // 上传后删除本地原图副本（开关默认开；关闭则本地保留 pending 原图，双保险）
           if (isPendingFile && cos.deleteOriginalAfterUpload !== false) {
             try {
-              fileIo.unlinkSync(uploadPath)
+              await fileIo.unlink(uploadPath)
             } catch (e) {
               Logger.error('[NowViewModel] 删除已上传原图失败: ' + JSON.stringify(e))
             }
@@ -801,11 +801,11 @@ export class NowViewModel {
     }
   }
 
-  // 删除 pending 文件
-  private static deletePendingFile(path: string): void {
+  // 删除 pending 文件（异步 IO）
+  private static async deletePendingFile(path: string): Promise<void> {
     try {
-      if (fileIo.accessSync(path)) {
-        fileIo.unlinkSync(path)
+      if (await fileIo.access(path)) {
+        await fileIo.unlink(path)
       }
     } catch (error) {
       Logger.error('[NowViewModel] 删除 pending 文件失败: ' + JSON.stringify(error))

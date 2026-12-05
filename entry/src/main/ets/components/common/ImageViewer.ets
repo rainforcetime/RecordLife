@@ -189,14 +189,16 @@ export struct ImageViewer {
       const targetFile = await fs.open(targetUri, fs.OpenMode.READ_WRITE)
       
       // 3. 打开源文件并读取内容
-      const sourceFile = fs.openSync(imageUri, fs.OpenMode.READ_ONLY)
-      const stat = fs.statSync(imageUri)
-      const fileSize = stat.size
-      
-      // 4. 复制文件内容
-      const buffer = new ArrayBuffer(fileSize)
-      fs.readSync(sourceFile.fd, buffer)
-      fs.closeSync(sourceFile)
+      const sourceFile = await fs.open(imageUri, fs.OpenMode.READ_ONLY)
+      let buffer: ArrayBuffer = new ArrayBuffer(0)
+      try {
+        const stat = await fs.stat(imageUri)
+        buffer = new ArrayBuffer(stat.size)
+        // 4. 复制文件内容
+        await fs.read(sourceFile.fd, buffer)
+      } finally {
+        await fs.close(sourceFile)
+      }
       
       // 5. 写入目标文件
       await fs.write(targetFile.fd, buffer)
