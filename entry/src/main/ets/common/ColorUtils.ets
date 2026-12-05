@@ -93,6 +93,6 @@ export class ColorUtils {
       const clamped = v < 0 ? 0 : (v > 255 ? 255 : v)
       return clamped.toString(16).padStart(2, '0')
     }
-    return '#' + toHex(lr) + toHex(lg) + toHex(lb)
+    return ('#' + toHex(lr) + toHex(lg) + toHex(lb)).toUpperCase()
   }
 }

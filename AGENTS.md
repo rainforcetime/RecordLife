@@ -66,7 +66,8 @@ hdc shell "aa test -b com.mumudlin.recordlife -m entry_test -s unittest OpenHarm
 
 - 本地单测在 `entry/src/test/`，由 `List.test.ets` 注册（现有 15 个纯函数用例）。
 - ⚠️ host 测试运行时 `util.TextEncoder` 返回**空字节**：依赖它的 `HmacSha1` 无法在 host 验证，需走设备 `ohosTest`。
-- ⚠️ `ThemeConfig.test.ets` 有 2 个**既存失败**（`#ffffff` vs `#FFFFFF`），与本轮工作无关，勿误判为自己引入。
+- ✅ `ThemeConfig.test.ets`/`ColorUtils` 的 hex 大小写断言已修复（`ColorUtils` 统一输出大写）。
+- ⚠️ `StatisticsModel.test.ets` 仍有 4 个既存失败（测试日期未补零 + `days_30000`/`target` 顺序断言），与本轮无关。
 - `hvigorw test` 即使有用例失败也可能显示 `BUILD SUCCESSFUL`，要看日志中的 `Error in ...`。
 
 ---
