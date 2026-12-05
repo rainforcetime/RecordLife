@@ -1749,6 +1749,10 @@
       "value": "Keys are stored locally only, keep them safe"
     },
     {
+      "name": "cloud_secret_saved_hint",
+      "value": "Key is stored securely; leave blank to keep it"
+    },
+    {
       "name": "view_original",
       "value": "View original"
     },

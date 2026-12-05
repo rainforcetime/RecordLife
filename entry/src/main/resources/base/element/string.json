@@ -1749,6 +1749,10 @@
       "value": "密钥仅保存在本机，请妥善保管"
     },
     {
+      "name": "cloud_secret_saved_hint",
+      "value": "密钥已加密保存，留空表示不修改"
+    },
+    {
       "name": "view_original",
       "value": "查看原图"
     },

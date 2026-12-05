@@ -1,6 +1,7 @@
 # 04 · 安全与供应链 — 进度
 
-> 方案见 [`04-security-ci.md`](./04-security-ci.md) · 状态：**未开始**
+> 方案见 [`04-security-ci.md`](./04-security-ci.md) · 状态：**进行中（云密钥核心已完成）**
+> 最近更新：2026-12-05
 
 ---
 
@@ -8,10 +9,14 @@
 
 | 项 | 值 |
 |---|---|
-| 总体进度 | 0% |
-| 云密钥改造 | 未开始 |
-| 签名去敏 | 未开始 |
-| CI 供应链 | 未开始 |
+| 总体进度 | 60% |
+| 云密钥安全存储 | ✅ 完成 |
+| 存量明文迁移 | ✅ 完成（加载时自动） |
+| 备份/导出脱敏 | ✅ 完成 |
+| 密钥 UI 不回显 | ✅ 完成 |
+| 签名去敏 | 🟡 评估/暂缓（见 §4） |
+| CI 供应链 | 🟡 待迁移（见 §4） |
+| HmacSha1 设备侧测试 | 🟡 待补（host 不支持 TextEncoder） |
 
 ---
 
@@ -19,44 +24,79 @@
 
 | # | 任务 | 产出 | 状态 |
 |---|---|---|---|
-| 1 | 封装 `CosCredentialStore`（Asset Store Kit） | 新文件 | 未开始 |
-| 2 | `UserConfigModel` 去除明文字段 | 模型变更 | 未开始 |
-| 3 | `CosService` 改从 Asset 读取 | 签名改造 | 未开始 |
-| 4 | `CloudStoragePage` 密钥掩码/不回显 | UI 改造 | 未开始 |
-| 5 | 存量明文自动迁移 | 幂等迁移 | 未开始 |
-| 6 | 备份/导出脱敏 | BackupManager | 未开始 |
-| 7 | `HmacSha1` 单测（RFC 2202） | 测试 | 未开始 |
-| 8 | `build-profile.json5` 去敏为模板 | 配置 | 未开始 |
-| 9 | 验证 `sign-hap.ps1` 本地签名 | 回归 | 未开始 |
-| 10 | CI 切官方 CLI / 锁 digest | workflow | 未开始 |
-| 11 | 证书口令轮换评估 | 结论 | 未开始 |
-| 12 | 更新 technical-reference | 文档 | 未开始 |
+| 1 | 封装 `CosCredentialStore`（Asset Store Kit） | `service/CosCredentialStore.ets` | ✅ 完成 |
+| 2 | 持久化配置抹除明文密钥 | `ConfigManager.saveConfig` | ✅ 完成 |
+| 3 | 加载时迁移旧明文 / 从 Asset 回填 | `ConfigManager.adoptCosCredentials` | ✅ 完成 |
+| 4 | 保存时写安全存储（含失败回退） | `ConfigManager.persistCosCredentials` | ✅ 完成 |
+| 5 | 重置应用清除密钥 | `ConfigManager.resetToDefault` | ✅ 完成 |
+| 6 | 备份/导出脱敏 | `ConfigTransferService.exportConfig` | ✅ 完成 |
+| 7 | 密钥 UI 不回显、留空保持 | `CloudStoragePage` + 资源 | ✅ 完成 |
+| 8 | `HmacSha1` 黄金向量测试 | 设备 `ohosTest` | 🟡 待补 |
+| 9 | `build-profile.json5` 去敏为模板 | 配置 | 🟡 暂缓 |
+| 10 | CI 切官方 CLI / 锁 digest | workflow | 🟡 待迁移 |
+| 11 | 证书口令轮换评估 | 结论 | 🟡 待定 |
+| 12 | 更新 technical-reference | 文档 | ✅ 完成 |
 
 ---
 
-## 3. 验证记录
+## 3. 本次改动清单
+
+| 文件 | 变更 |
+|---|---|
+| `entry/src/main/ets/service/CosCredentialStore.ets` | 新增：Asset Store Kit 存取 SecretId/SecretKey（`asset.add/query/remove`） |
+| `entry/src/main/ets/config/ConfigManager.ets` | 保存时写安全存储并抹除明文；加载时迁移/回填；重置清除 |
+| `entry/src/main/ets/service/ConfigTransferService.ets` | 导出配置前抹除 COS 密钥 |
+| `entry/src/main/ets/pages/CloudStoragePage.ets` | SecretKey 不回显；已保存时留空保持；新增提示 |
+| `resources/base|en_US/element/string.json` | 新增 `cloud_secret_saved_hint` |
+
+---
+
+## 4. 评估结论（暂缓项）
+
+### 4.1 签名去敏
+- 根 `build-profile.json5` 当前被本地格式化并有签名材料；直接清空会破坏本地签名。
+- 仓库已有 `release-config.local.json` + `scripts/sign-hap.ps1` 机制，CI 构建前 `sed` 移除 signingConfigs。
+- 本轮不冒险改根配置；建议后续把 `build-profile.json5` 模板化并配合 skip-worktree 规范单独处理。
+
+### 4.2 CI 供应链
+- 现依赖第三方镜像 `zbwhandsome1937/harmonyos-command-line-tools:6.0.2.650-linux-x64-v1`，未锁 digest。
+- 切换官方 CLI 需网络与构建环境验证，本轮无网络/设备条件，留待 CI 专项。
+
+### 4.3 HmacSha1 测试
+- host 单测运行时 `util.TextEncoder` 返回空字节，无法验证；需设备 `ohosTest`。
+
+### 4.4 证书口令轮换
+- 需确认历史提交是否曾包含口令；若有，建议重新生成调试证书。
+
+---
+
+## 5. 验证记录
 
 | 场景 | 结果 | 日期 |
 |---|---|---|
-| 新用户配置云存储 | 待执行 | |
-| 旧明文用户升级迁移 | 待执行 | |
-| 备份导出不含密钥 | 待执行 | |
-| 本地签名包安装 | 待执行 | |
-| CI 分支构建 | 待执行 | |
+| `arkts_check`（4 个改动文件） | 无错误 | 2026-12-05 |
+| `devecocli build` | BUILD SUCCESSFUL | 2026-12-05 |
+| 新用户保存密钥 | 待真机验证（依赖 Asset Store Kit） | |
+| 旧明文用户升级迁移 | 待真机验证 | |
+| 备份导出不含密钥 | 待真机验证 | |
+
+> 说明：Asset Store Kit 与真实配置文件读写需真机/模拟器验证，本轮仅完成编译级验证。
 
 ---
 
-## 4. 风险登记
+## 6. 遗留风险
 
-| 风险 | 状态 | 处理 |
+| 风险 | 说明 | 建议 |
 |---|---|---|
-| 迁移失败丢密钥 | 未发生 | 保留明文 + 提示 |
-| CI 构建差异 | 未发生 | 分支先验证 |
+| Asset Store 不可用 | 保存失败时已回退保留明文（不丢凭据），但安全性未提升 | 真机确认 API 可用性；必要时提示用户 |
+| 导出脱敏不可逆 | 备份不含密钥，换机导入需重新填写 | 文案/文档说明 |
+| 签名/CI | 见 §4 | 单独专项 |
 
 ---
 
-## 5. 变更记录
+## 7. 变更记录
 
 | 日期 | 变更 | 作者 |
 |---|---|---|
 | 2026-12-05 | 建立方案与进度台账 | DevEco Code |
+| 2026-12-05 | 完成 COS 密钥 Asset Store 存储、明文迁移、导出脱敏、UI 不回显 | DevEco Code |

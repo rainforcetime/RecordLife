@@ -8,6 +8,7 @@ import { common } from '@kit.AbilityKit';
 import { UserConfig, CosConfig, createDefaultConfig, createDefaultConfigSync, validateConfig } from './UserConfig';
 import { DEFAULT_THEME_COLOR } from './ThemeConfig';
 import { ConfigRepository } from '../repository/ConfigRepository';
+import { CosCredentialStore, CosCredentials } from '../service/CosCredentialStore';
 import { TimeUtils } from '../common/utils/TimeUtils';
 import { Logger } from '../common/utils/Logger'
 
@@ -15,6 +16,8 @@ export class ConfigManager {
   private static instance: ConfigManager | null = null;
   private context: common.UIAbilityContext | null = null;
   private config: UserConfig | null = null;
+  // 已写入 Asset Store 的 SecretKey（用于避免重复写安全存储）
+  private savedCosSecretKey: string = '';
 
   private constructor() {}
 
@@ -97,6 +100,8 @@ export class ConfigManager {
           if (!this.config.settings.recordTemplates) {
             this.config.settings.recordTemplates = [];
           }
+          // 接管 COS 密钥：旧明文迁移到 Asset Store，或从 Asset Store 回填
+          await this.adoptCosCredentials();
         } else {
           Logger.warn('Invalid config, using default');
           this.config = await createDefaultConfig();
@@ -109,6 +114,52 @@ export class ConfigManager {
     } catch (error) {
       Logger.error('Load config failed: ' + JSON.stringify(error));
       this.config = await createDefaultConfig();
+    }
+  }
+
+  // 将内存态 COS 密钥写入 Asset Store（SecretKey 未变化则跳过重复写）
+  private async persistCosCredentials(): Promise<boolean> {
+    if (!this.config) {
+      return true;
+    }
+    const cos = this.config.settings.cosConfig;
+    if (!cos || cos.secretId.length === 0 || cos.secretKey.length === 0) {
+      return true;
+    }
+    if (cos.secretKey === this.savedCosSecretKey) {
+      return true;
+    }
+    const ok = await CosCredentialStore.save(cos.secretId, cos.secretKey);
+    if (ok) {
+      this.savedCosSecretKey = cos.secretKey;
+    }
+    return ok;
+  }
+
+  // 加载时接管密钥：旧明文迁移到 Asset Store，否则从 Asset Store 回填到内存态
+  private async adoptCosCredentials(): Promise<void> {
+    if (!this.config) {
+      return;
+    }
+    const cos = this.config.settings.cosConfig;
+    if (!cos) {
+      return;
+    }
+    // 旧版本明文密钥：迁移到安全存储后立即重存一次（saveConfig 会抹除持久化明文）
+    if (cos.secretId.length > 0 && cos.secretKey.length > 0) {
+      const ok = await CosCredentialStore.save(cos.secretId, cos.secretKey);
+      if (ok) {
+        this.savedCosSecretKey = cos.secretKey;
+        await this.saveConfig();
+      }
+      return;
+    }
+    // 新版本：持久化中已无明文，从 Asset Store 取回供运行时使用
+    const cred: CosCredentials | null = await CosCredentialStore.load();
+    if (cred) {
+      cos.secretId = cred.secretId;
+      cos.secretKey = cred.secretKey;
+      this.savedCosSecretKey = cred.secretKey;
     }
   }
 
@@ -126,8 +177,29 @@ export class ConfigManager {
     try {
       // 更新修改时间
       this.config.metadata.updatedAt = new Date().toISOString();
-      
-      const configStr = JSON.stringify(this.config);
+
+      // COS 密钥优先写入安全存储；写入成功才从持久化 JSON 中抹除明文（失败则回退保留，避免丢凭据）
+      const cos = this.config.settings.cosConfig;
+      let persisted = true;
+      if (cos) {
+        persisted = await this.persistCosCredentials();
+      }
+      const secretIdBackup = cos ? cos.secretId : '';
+      const secretKeyBackup = cos ? cos.secretKey : '';
+      if (cos && persisted) {
+        cos.secretId = '';
+        cos.secretKey = '';
+      }
+
+      let configStr = '';
+      try {
+        configStr = JSON.stringify(this.config);
+      } finally {
+        if (cos) {
+          cos.secretId = secretIdBackup;
+          cos.secretKey = secretKeyBackup;
+        }
+      }
       Logger.info('saveConfig: 配置字符串长度: ' + configStr.length)
       
       const success = await ConfigRepository.saveConfigString(this.context, configStr);
@@ -337,6 +409,8 @@ export class ConfigManager {
 
   // 重置为默认配置
   async resetToDefault(): Promise<boolean> {
+    await CosCredentialStore.clear();
+    this.savedCosSecretKey = '';
     this.config = await createDefaultConfig();
     const success = await this.saveConfig();
     if (success) {

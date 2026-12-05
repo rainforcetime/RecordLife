@@ -23,6 +23,7 @@ struct CloudStoragePage {
   @State bucket: string = ''
   @State secretId: string = ''
   @State secretKey: string = ''
+  @State hasSavedSecret: boolean = false
   @State customDomain: string = ''
   @State dedupeUpload: boolean = true
   @State deleteOriginalAfterUpload: boolean = true
@@ -43,7 +44,9 @@ struct CloudStoragePage {
       this.region = cos && cos.region.length > 0 ? cos.region : ''
       this.bucket = cos && cos.bucket.length > 0 ? cos.bucket : ''
       this.secretId = cos && cos.secretId.length > 0 ? cos.secretId : ''
-      this.secretKey = cos ? cos.secretKey : ''
+      // SecretKey 不回显：已保存时仅提示留空保持，用户重填才覆盖
+      this.hasSavedSecret = cos ? cos.secretKey.length > 0 : false
+      this.secretKey = ''
       this.customDomain = cos && cos.customDomain ? cos.customDomain : ''
       this.dedupeUpload = cos ? cos.dedupeUpload !== false : true
       this.deleteOriginalAfterUpload = cos ? cos.deleteOriginalAfterUpload !== false : true
@@ -53,19 +56,25 @@ struct CloudStoragePage {
     }
   }
 
-  // 表单是否完整
+  // 表单是否完整（已保存密钥时可留空）
   private isFormComplete(): boolean {
+    const keyReady = this.secretKey.length > 0 || this.hasSavedSecret
     return this.region.length > 0 && this.bucket.length > 0 &&
-      this.secretId.length > 0 && this.secretKey.length > 0
+      this.secretId.length > 0 && keyReady
   }
 
-  // 当前表单配置
+  // 当前表单配置（SecretKey 留空时沿用已保存密钥）
   private buildConfig(): CosConfig {
+    let secretKey = this.secretKey
+    if (secretKey.length === 0 && this.hasSavedSecret && this.configManager) {
+      const existing = this.configManager.getCosConfig()
+      secretKey = existing ? existing.secretKey : ''
+    }
     return {
       region: this.region,
       bucket: this.bucket,
       secretId: this.secretId,
-      secretKey: this.secretKey,
+      secretKey: secretKey,
       customDomain: this.customDomain.length > 0 ? this.customDomain : undefined,
       dedupeUpload: this.dedupeUpload,
       deleteOriginalAfterUpload: this.deleteOriginalAfterUpload,
@@ -214,6 +223,13 @@ struct CloudStoragePage {
           this.Field($r('app.string.cos_secret_key'), this.secretKey, true, (v: string) => {
             this.secretKey = v
           })
+          if (this.hasSavedSecret && this.secretKey.length === 0) {
+            Text($r('app.string.cloud_secret_saved_hint'))
+              .fontSize(11)
+              .fontColor(this.themeColors.textSecondary)
+              .width('100%')
+              .margin({ top: 4 })
+          }
           this.Field($r('app.string.cos_custom_domain'), this.customDomain, false, (v: string) => {
             this.customDomain = v
           })
