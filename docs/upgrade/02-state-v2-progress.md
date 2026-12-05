@@ -1,6 +1,6 @@
 # 02 · 状态管理 V1 → V2 — 进度
 
-> 方案见 [`02-state-v2.md`](./02-state-v2.md) · 状态：**进行中（试点完成，待人工回归）**
+> 方案见 [`02-state-v2.md`](./02-state-v2.md) · 状态：**基本完成（V2 可迁移范围全部完成，待人工回归）**
 > 最近更新：2026-12-05
 
 ---
@@ -74,7 +74,19 @@
 
 ---
 
-## 5. 风险/遗留
+## 5. 平台限制（保留 V1，非遗漏）
+
+以下为**平台 V1 专属 / 独立运行时**，不计入「未迁移」：
+
+| 对象 | 原因 | 后续建议 |
+|---|---|---|
+| `EditProfileDialog`、`ShareHomeDialog`、`ShareRecordDialog` | `@CustomDialog` 仅 V1 | 改为 `openCustomDialog` + `@ComponentV2` 内容 |
+| MorePage 内 `ExportProgressDialog`/`ExportOptionDialog`/`ImportOptionDialog` | 同上（`@CustomDialog`） | 同上，或改 `bindSheet` |
+| `widget/pages/QuickRecordCard` | 桌面卡片 Form 运行时，独立于页面 UI | 保持 V1；如需 V2 单独评估 Form V2 支持 |
+
+> 结论：常规组件与页面已 100% V2；上述弹窗/卡片属 V1 专属 API，需专门的弹窗调用重构后再迁。
+
+## 6. 风险/遗留
 
 | 项 | 说明 |
 |---|---|
@@ -84,7 +96,7 @@
 
 ---
 
-## 6. 变更记录
+## 7. 变更记录
 
 | 日期 | 变更 | 作者 |
 |---|---|---|
