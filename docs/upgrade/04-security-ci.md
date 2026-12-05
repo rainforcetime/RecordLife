@@ -12,7 +12,7 @@
 | 云存储密钥 | `model/UserConfigModel.ets:21-22`、`service/CosService.ets:233-238`、`CloudStoragePage.ets:24-25,45-46` | 用户 SecretId/SecretKey **明文**存于配置（Preferences JSON），签名时直接读取 |
 | 自实现 HMAC-SHA1 | `common/utils/HmacSha1.ets` | 纯 ArkTS 实现，供 COS V5 签名；SHA1 为 COS 约定算法 |
 | 签名材料 | `build-profile.json5:3-16` | 含本地证书绝对路径与口令；`git ls-files` 显示为普通跟踪文件（`H`），并非稳定 skip-worktree，存在误提交风险 |
-| CI 工具链 | `.github/workflows/build-hap.yml` | 依赖第三方镜像 `zbwhandsome1937/harmonyos-command-line-tools:6.0.2.650-linux-x64-v1`，未锁 digest |
+| CI 工具链 | `.github/workflows/build-hap.yml` | 已切换华为官方 Command Line Tools（通过 `HARMONY_CLT_URL` Secret 下载并校验），不再使用第三方 Docker 镜像 |
 | 备份/导入 | `service/BackupManager.ets` | 备份 JSON 可能包含云密钥字段，导出后明文外泄 |
 
 ---
@@ -88,11 +88,15 @@ await asset.add(attr);
 | B. 自建镜像并锁定 digest | 基于官方 CLI 构建，推私有 registry，`image@sha256:...` 固定 | ✅ 可选 |
 | C. 继续第三方镜像 | 现状 | ❌ |
 
-落地要点：
+已落地 A：workflow 不依赖任何第三方镜像。
 
-- 使用 `image: <repo>@sha256:<digest>` 固定，避免 `latest`/可变 tag。
-- workflow 增加工具链校验步骤（`hvigorw -v`、SDK 版本断言）。
-- 记录镜像/工具链来源与许可，避免合规问题。
+- 仓库 Secrets 配置：
+  - `HARMONY_CLT_URL`：华为官方 Command Line Tools Linux x64 `.tar.gz` 直链（下载中心需登录，需自行转存到可访问地址）。
+  - `HARMONY_CLT_SHA256`：压缩包 SHA256（可选但强烈建议）。
+- workflow 自动下载、校验、解压，并设置 `DEVECO_SDK_HOME`、`PATH`；失败会给出明确错误。
+- `actions/cache` 缓存 `~/harmony-clt`，避免重复下载。
+- 不再使用 `container:`/第三方 Docker 镜像；工具链来源为华为官方安装包。
+- 升级 CLT 时修改缓存 key（如 `harmony-clt-linux-x64-v2`）。
 
 ---
 
@@ -102,7 +106,7 @@ await asset.add(attr);
 2. 改造 `UserConfigModel`、`CosService`、`CloudStoragePage`。
 3. 备份/导出脱敏。
 4. `build-profile.json5` 去敏为模板；验证本地签名脚本与 CI 构建。
-5. CI 切换官方 CLI / 锁 digest。
+5. ✅ CI 已切换官方 Command Line Tools（Secret 提供安装包直链）。
 6. 轮换可能泄露的证书口令，更新 `docs/technical-reference.md`。
 
 ---
@@ -125,5 +129,5 @@ await asset.add(attr);
 - [ ] SecretKey 输入框不明文回显。
 - [ ] 备份文件不含云密钥字段。
 - [ ] 仓库 `build-profile.json5` 无证书路径/口令。
-- [ ] CI 使用官方或锁 digest 的镜像，构建成功。
+- [ ] CI 使用官方 Command Line Tools 构建成功（需先配置 `HARMONY_CLT_URL`）。
 - [ ] `devecocli build` 通过。

@@ -5,13 +5,16 @@
 #   - PR 到 master 分支
 #   - 仓库 Actions 页面手动点击 "Run workflow"
 #
+# 构建环境：ubuntu-latest + 华为官方 Command Line Tools（不使用第三方 Docker 镜像）。
+# 需要配置仓库 Secrets：
+#   - HARMONY_CLT_URL    ：华为官方 Command Line Tools 压缩包直链（Linux x64 .tar.gz）
+#   - HARMONY_CLT_SHA256 ：压缩包 SHA256（可选但强烈建议）
+#
 # 说明：
-#   - 构建环境：ubuntu-latest + Docker 容器镜像（内置 HarmonyOS Command Line Tools 6.0.2.650，
-#     与工程 hvigor modelVersion 6.0.2 / SDK 6.0.2(22) 匹配）。
-#   - 镜像 zbwhandsome1937/harmonyos-command-line-tools 为非官方个人维护镜像（Docker Hub 公开拉取），
-#     如后续要替换为官方 command-line-tools 直链方案，改本文件 container 段即可。
-#   - 产物为 unsigned HAP（未签名，不可直接安装到真机，仅用于存档/测试/后续签名）。
-#     之后如需 debug/release 签名包，再按需加 Secrets + hap-sign-tool 签名步骤。
+#   - 官方下载中心需要登录，CI 无法自动下载；请下载后上传到对象存储/私有地址，
+#     把直链配置到 HARMONY_CLT_URL。
+#   - 产物为 unsigned HAP（未签名，仅用于存档/测试/后续签名）。
+#   - 签名 release 包请本地用 scripts/sign-hap.ps1 + release-config.local.json 生成。
 
 name: Build HAP
 
@@ -26,38 +29,78 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: zbwhandsome1937/harmonyos-command-line-tools:6.0.2.650-linux-x64-v1
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 工具链自检：镜像内部结构以实际为准，先打印工具可用性，便于首次失败时定位
+      # 官方文档要求：纹理压缩依赖 libGL1
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev
+
+      # 缓存官方 CLT，避免每次重复下载/解压
+      - name: Restore official Command Line Tools
+        uses: actions/cache@v4
+        with:
+          path: ~/harmony-clt
+          key: harmony-clt-linux-x64-v1
+
+      - name: Setup official Command Line Tools
+        env:
+          CLT_URL: ${{ secrets.HARMONY_CLT_URL }}
+          CLT_SHA256: ${{ secrets.HARMONY_CLT_SHA256 }}
+        run: |
+          set -euo pipefail
+          CLT_ROOT="$HOME/harmony-clt"
+          TOOLS="$CLT_ROOT/command-line-tools"
+
+          if [ ! -x "$TOOLS/bin/hvigorw" ] && [ ! -x "$TOOLS/hvigor/bin/hvigorw" ]; then
+            if [ -z "${CLT_URL:-}" ]; then
+              echo "::error::未配置 HARMONY_CLT_URL。请下载华为官方 Command Line Tools，上传到可访问地址，并在仓库 Settings → Secrets 中配置直链。"
+              exit 1
+            fi
+            mkdir -p "$CLT_ROOT"
+            echo "Downloading official Command Line Tools..."
+            curl -fL --retry 3 --retry-delay 2 "$CLT_URL" -o /tmp/clt.tar.gz
+            if [ -n "${CLT_SHA256:-}" ]; then
+              echo "$CLT_SHA256  /tmp/clt.tar.gz" | sha256sum -c -
+            fi
+            tar -xzf /tmp/clt.tar.gz -C "$CLT_ROOT"
+            rm -f /tmp/clt.tar.gz
+          fi
+
+          if [ ! -d "$TOOLS" ]; then
+            TOOLS=$(find "$CLT_ROOT" -maxdepth 3 -type d \( -name 'command-line-tools' -o -name 'commandline-tools' \) | head -n 1)
+          fi
+          if [ -z "${TOOLS:-}" ] || [ ! -d "$TOOLS" ]; then
+            echo "::error::未找到官方 Command Line Tools 解压目录（command-line-tools）"
+            exit 1
+          fi
+
+          echo "Using Command Line Tools: $TOOLS"
+          echo "$TOOLS/bin" >> "$GITHUB_PATH"
+          echo "$TOOLS/tool/node/bin" >> "$GITHUB_PATH"
+          if [ -d "$TOOLS/hvigor/bin" ]; then echo "$TOOLS/hvigor/bin" >> "$GITHUB_PATH"; fi
+          if [ -d "$TOOLS/ohpm/bin" ]; then echo "$TOOLS/ohpm/bin" >> "$GITHUB_PATH"; fi
+          echo "DEVECO_SDK_HOME=$TOOLS/sdk" >> "$GITHUB_ENV"
+
+          "$TOOLS/bin/ohpm" -v || true
+          "$TOOLS/bin/hvigorw" -v || true
+
       - name: Show toolchain info
         run: |
           echo "node: $(node -v 2>/dev/null || echo MISSING)"
           echo "java: $(java -version 2>&1 | head -n 1)"
           echo "hvigorw: $(command -v hvigorw || echo MISSING)"
           echo "ohpm: $(command -v ohpm || echo MISSING)"
-
-      # 定位 SDK 并设置 DEVECO_SDK_HOME（hvigor 依赖此变量找 SDK；找不到则不覆盖）
-      - name: Locate SDK
-        run: |
-          for d in /harmonyos-tools/command-line-tools/sdk "$HOME/command-line-tools/sdk" /opt/command-line-tools/sdk /usr/local/command-line-tools/sdk; do
-            if [ -d "$d/default/openharmony" ]; then
-              echo "DEVECO_SDK_HOME=$d" >> "$GITHUB_ENV"
-              echo "Found SDK at: $d"
-              break
-            fi
-          done
+          echo "DEVECO_SDK_HOME=$DEVECO_SDK_HOME"
 
       - name: Install dependencies
         run: ohpm install --all
 
-      # CI 上没有本机 debug 签名证书（build-profile.json5 指向 Windows 绝对路径，
-      # 文件不在仓库内），构建 unsigned 包前临时移除签名配置，否则 SignHap 报错。
-      # 仅修改 runner 上的拷贝，不影响本地文件。
+      # CI 上没有本地 debug 签名证书，构建 unsigned 包前临时移除签名配置。
       - name: Strip signing config (unsigned build)
         run: |
           sed -i '/"signingConfigs": \[/,/^[[:space:]]*\],/d; /"signingConfig": "default",/d' build-profile.json5
@@ -85,7 +128,7 @@ jobs:
           path: entry/build/default/outputs/default/*.hap
           if-no-files-found: error
 
-  # 打 tag（v*，如 v3.0.66）时：将构建产物发布到 GitHub Release
+  # 打 tag（v*）时：将构建产物发布到 GitHub Release
   publish:
     needs: build
     runs-on: ubuntu-latest
