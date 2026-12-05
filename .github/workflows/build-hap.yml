@@ -99,6 +99,21 @@ jobs:
       contents: write
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 从 CHANGELOG 提取当前版本章节作为 Release 正文
+      - name: Extract release notes from CHANGELOG
+        run: |
+          VER=$(sed -n 's/.*"versionName": *"\([^"]*\)".*/\1/p' AppScope/app.json5 | head -1)
+          echo "Release version: $VER"
+          awk -v ver="## $VER" 'index($0,ver)==1{flag=1;print;next} flag&&/^## /{exit} flag{print}' docs/CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "RecordLife $VER" > release-notes.md
+          fi
+          echo "--- release-notes.md ---"
+          head -40 release-notes.md
+
       - name: Download HAP artifact
         uses: actions/download-artifact@v4
         with:
@@ -109,6 +124,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: RecordLife ${{ github.ref_name }}
+          body_path: release-notes.md
           files: hap/*.hap
         env:
           GITHUB_TOKEN: ${{ github.token }}
