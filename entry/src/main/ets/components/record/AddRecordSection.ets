@@ -109,7 +109,13 @@ export struct AddRecordSection {
         
         // 标签选择区域
         Column() {
-          TagSelector({ selectedTagIds: $selectedTags })
+          TagSelector({
+            selectedTagIds: this.selectedTags,
+            themeColors: this.themeColors,
+            onSelectedTagIdsChange: (ids: string[]) => {
+              this.selectedTags = ids
+            }
+          })
         }
         .width('100%')
         .margin({ top: 16 })

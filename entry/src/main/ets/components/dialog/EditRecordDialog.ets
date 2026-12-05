@@ -89,7 +89,13 @@ export struct EditRecordDialog {
         
         // 标签选择区域
         Column() {
-          TagSelector({ selectedTagIds: $editTags })
+          TagSelector({
+            selectedTagIds: this.editTags,
+            themeColors: this.themeColors,
+            onSelectedTagIdsChange: (ids: string[]) => {
+              this.editTags = ids
+            }
+          })
         }
         .width('100%')
         .margin({ top: 16 })

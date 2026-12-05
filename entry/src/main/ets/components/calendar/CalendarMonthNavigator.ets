@@ -6,33 +6,35 @@ import { ColorUtils } from '../../common/ColorUtils'
  * 月份导航组件
  * 用于切换月份和快速跳转到今天
  */
-@Component
+@ComponentV2
 export struct CalendarMonthNavigator {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  
-  // 当前年份和月份
-  @Link currentYear: number
-  @Link currentMonth: number
-  
-  // 选中的日期（用于"今天"按钮）
-  @Link selectedYear: number
-  @Link selectedMonth: number
-  @Link selectedDay: number
-  
-  // 月份变化回调
-  onMonthChange?: () => void
-  
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
+
+  // 当前年份和月份（父级持有）
+  @Param currentYear: number = 0
+  @Param currentMonth: number = 0
+
+  // 选中的日期（父级持有，用于"今天"按钮）
+  @Param selectedYear: number = 0
+  @Param selectedMonth: number = 0
+  @Param selectedDay: number = 0
+
+  // 年月变化回调
+  @Event onMonthChange: () => void = () => {}
+  @Event onCurrentYearMonthChange: (year: number, month: number) => void = () => {}
+  @Event onSelectedDateChange: (year: number, month: number, day: number) => void = () => {}
+
   build() {
     Row() {
       // 上一月按钮
       this.PrevMonthButton()
-      
+
       // 当前年月显示
       this.CurrentYearMonth()
-      
+
       // 下一月按钮
       this.NextMonthButton()
-      
+
       // 今天按钮
       this.TodayButton()
     }
@@ -40,7 +42,7 @@ export struct CalendarMonthNavigator {
     .height(64)
     .padding({ left: 16, right: 16 })
   }
-  
+
   // 上一月按钮
   @Builder
   PrevMonthButton() {
@@ -61,18 +63,19 @@ export struct CalendarMonthNavigator {
       offsetY: 1
     })
     .onClick(() => {
-      if (this.currentMonth === 1) {
-        this.currentMonth = 12
-        this.currentYear--
+      let year = this.currentYear
+      let month = this.currentMonth
+      if (month === 1) {
+        month = 12
+        year--
       } else {
-        this.currentMonth--
+        month--
       }
-      if (this.onMonthChange) {
-        this.onMonthChange()
-      }
+      this.onCurrentYearMonthChange(year, month)
+      this.onMonthChange()
     })
   }
-  
+
   // 当前年月显示
   @Builder
   CurrentYearMonth() {
@@ -81,7 +84,7 @@ export struct CalendarMonthNavigator {
         .fontSize(14)
         .fontColor(this.themeColors.textSecondary)
         .height(18)
-      
+
       Text($r('app.string.month_value', this.currentMonth))
         .fontSize(24)
         .fontWeight(FontWeight.Bold)
@@ -91,7 +94,7 @@ export struct CalendarMonthNavigator {
     .layoutWeight(1)
     .alignItems(HorizontalAlign.Center)
   }
-  
+
   // 下一月按钮
   @Builder
   NextMonthButton() {
@@ -112,18 +115,19 @@ export struct CalendarMonthNavigator {
       offsetY: 1
     })
     .onClick(() => {
-      if (this.currentMonth === 12) {
-        this.currentMonth = 1
-        this.currentYear++
+      let year = this.currentYear
+      let month = this.currentMonth
+      if (month === 12) {
+        month = 1
+        year++
       } else {
-        this.currentMonth++
+        month++
       }
-      if (this.onMonthChange) {
-        this.onMonthChange()
-      }
+      this.onCurrentYearMonthChange(year, month)
+      this.onMonthChange()
     })
   }
-  
+
   // 今天按钮
   @Builder
   TodayButton() {
@@ -132,7 +136,7 @@ export struct CalendarMonthNavigator {
         .fontSize(16)
         .fontColor([this.themeColors.primary])
         .margin({ right: 4 })
-      
+
       Text($r('app.string.today'))
         .fontSize(14)
         .fontColor(this.themeColors.primary)
@@ -145,14 +149,11 @@ export struct CalendarMonthNavigator {
     .margin({ left: 12 })
     .onClick(() => {
       const now = new Date()
-      this.currentYear = now.getFullYear()
-      this.currentMonth = now.getMonth() + 1
-      this.selectedYear = this.currentYear
-      this.selectedMonth = this.currentMonth
-      this.selectedDay = now.getDate()
-      if (this.onMonthChange) {
-        this.onMonthChange()
-      }
+      const year = now.getFullYear()
+      const month = now.getMonth() + 1
+      this.onCurrentYearMonthChange(year, month)
+      this.onSelectedDateChange(year, month, now.getDate())
+      this.onMonthChange()
     })
   }
 }

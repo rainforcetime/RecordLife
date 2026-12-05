@@ -6,18 +6,19 @@ import { TagService } from '../../service/TagService'
 import { common } from '@kit.AbilityKit'
 import { Logger } from '../../common/utils/Logger'
 
-@Component
+@ComponentV2
 export struct TagSelector {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  
-  // 已选中的标签ID列表（双向绑定）
-  @Link selectedTagIds: string[]
-  
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
+
+  // 已选中的标签ID列表（由父级持有，经事件回传）
+  @Param selectedTagIds: string[] = []
+  @Event onSelectedTagIdsChange: (ids: string[]) => void = () => {}
+
   // 可用的标签列表（内部动态加载）
-  @State availableTags: Tag[] = DEFAULT_TAGS
-  
+  @Local availableTags: Tag[] = DEFAULT_TAGS
+
   // 是否为编辑模式（紧凑显示）
-  @Prop isCompact: boolean = false
+  @Param isCompact: boolean = false
 
   // TagService
   private tagService: TagService | null = null
@@ -37,12 +38,12 @@ export struct TagSelector {
       this.availableTags = buildDisplayTags(customTags, this.getUIContext().getHostContext()?.resourceManager ?? null)
     }
   }
-  
+
   // 判断是否深色模式
   private isDarkMode(): boolean {
     return this.themeColors.textPrimary === '#FFFFFF'
   }
-  
+
   build() {
     Column() {
       // 标题
@@ -51,9 +52,9 @@ export struct TagSelector {
           Text($r('app.string.tag_label'))
             .fontSize(14)
             .fontColor(this.themeColors.textSecondary)
-          
+
           Blank()
-          
+
           if (this.selectedTagIds.length > 0) {
             Text($r('app.string.selected_tags', this.selectedTagIds.length))
               .fontSize(12)
@@ -63,7 +64,7 @@ export struct TagSelector {
         .width('100%')
         .margin({ bottom: 10 })
       }
-      
+
       // 标签列表
       Flex({ wrap: FlexWrap.Wrap, alignContent: FlexAlign.Start }) {
         ForEach(this.availableTags, (tag: Tag) => {
@@ -75,7 +76,7 @@ export struct TagSelector {
     .width('100%')
     .alignItems(HorizontalAlign.Start)
   }
-  
+
   // 将十六进制颜色转换为 rgba 格式
   private hexToRgba(hex: string, alpha: number): string {
     const r = parseInt(hex.slice(1, 3), 16)
@@ -83,7 +84,7 @@ export struct TagSelector {
     const b = parseInt(hex.slice(5, 7), 16)
     return `rgba(${r}, ${g}, ${b}, ${alpha})`
   }
-  
+
   // 获取标签背景色（深色模式适配）
   private getTagBackground(tagColor: string, isSelected: boolean): string {
     if (isSelected) {
@@ -97,7 +98,7 @@ export struct TagSelector {
       return this.hexToRgba(tagColor, 0.15)
     }
   }
-  
+
   // 单个标签项
   @Builder
   TagItem(tag: Tag) {
@@ -107,7 +108,7 @@ export struct TagSelector {
         Text(tag.icon)
           .fontSize(this.isCompact ? 12 : 14)
       }
-      
+
       // 名称
       Text(tag.name)
         .fontSize(this.isCompact ? 12 : 14)
@@ -115,11 +116,11 @@ export struct TagSelector {
         .fontWeight(this.isTagSelected(tag.id) ? FontWeight.Medium : FontWeight.Normal)
         .margin({ left: tag.icon ? 4 : 0 })
     }
-    .padding({ 
-      left: this.isCompact ? 8 : 10, 
-      right: this.isCompact ? 8 : 10, 
-      top: this.isCompact ? 4 : 6, 
-      bottom: this.isCompact ? 4 : 6 
+    .padding({
+      left: this.isCompact ? 8 : 10,
+      right: this.isCompact ? 8 : 10,
+      top: this.isCompact ? 4 : 6,
+      bottom: this.isCompact ? 4 : 6
     })
     .backgroundColor(this.getTagBackground(tag.color, this.isTagSelected(tag.id)))
     .borderRadius(this.isCompact ? 12 : 16)
@@ -128,37 +129,35 @@ export struct TagSelector {
       this.toggleTag(tag.id)
     })
   }
-  
+
   // 判断标签是否选中
   private isTagSelected(tagId: string): boolean {
     return this.selectedTagIds.includes(tagId)
   }
-  
-  // 切换标签选中状态
+
+  // 切换标签选中状态（回传新数组给父级）
   private toggleTag(tagId: string) {
     const index = this.selectedTagIds.indexOf(tagId)
     if (index === -1) {
-      // 选中标签
-      this.selectedTagIds = [...this.selectedTagIds, tagId]
+      this.onSelectedTagIdsChange([...this.selectedTagIds, tagId])
     } else {
-      // 取消选中
       const newTags = [...this.selectedTagIds]
       newTags.splice(index, 1)
-      this.selectedTagIds = newTags
+      this.onSelectedTagIdsChange(newTags)
     }
   }
 }
 
 // 标签显示组件（只读，用于 RecordCard）
-@Component
+@ComponentV2
 export struct TagDisplay {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
+
   // 标签ID列表
-  @Prop tagIds: string[] = []
-  
+  @Param tagIds: string[] = []
+
   // 可用的标签列表（内部动态加载）
-  @State availableTags: Tag[] = DEFAULT_TAGS
+  @Local availableTags: Tag[] = DEFAULT_TAGS
 
   // TagService
   private tagService: TagService | null = null
@@ -178,12 +177,12 @@ export struct TagDisplay {
       this.availableTags = buildDisplayTags(customTags, this.getUIContext().getHostContext()?.resourceManager ?? null)
     }
   }
-  
+
   // 判断是否深色模式
   private isDarkMode(): boolean {
     return this.themeColors.textPrimary === '#FFFFFF'
   }
-  
+
   // 将十六进制颜色转换为 rgba 格式
   private hexToRgba(hex: string, alpha: number): string {
     const r = parseInt(hex.slice(1, 3), 16)
@@ -191,7 +190,7 @@ export struct TagDisplay {
     const b = parseInt(hex.slice(5, 7), 16)
     return `rgba(${r}, ${g}, ${b}, ${alpha})`
   }
-  
+
   // 获取标签背景色（深色模式适配）
   private getTagBackground(tagColor: string): string {
     if (this.isDarkMode()) {
@@ -202,7 +201,7 @@ export struct TagDisplay {
       return this.hexToRgba(tagColor, 0.15)
     }
   }
-  
+
   build() {
     if (this.tagIds.length > 0) {
       Row() {
@@ -226,7 +225,7 @@ export struct TagDisplay {
       .width('100%')
     }
   }
-  
+
   // 根据ID获取标签对象
   private getTagsByIds(): Tag[] {
     const result: Tag[] = []

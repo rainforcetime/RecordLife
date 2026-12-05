@@ -105,7 +105,7 @@ export struct RecordCard {
 
         // 标签显示（如果有）
         if (this.record.tags && this.record.tags.length > 0) {
-          TagDisplay({ tagIds: this.record.tags })
+          TagDisplay({ tagIds: this.record.tags, themeColors: this.themeColors })
             .margin({ bottom: 8 })
         }
 

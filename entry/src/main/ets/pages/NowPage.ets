@@ -248,9 +248,16 @@ struct NowPage {
           // 搜索栏（仅时间线视图显示）
           if (this.viewMode === 'timeline') {
             SearchBar({
-              searchText: $searchText,
-              isSearching: $isSearching,
-              placeholder: $r('app.string.search_records')
+              searchText: this.searchText,
+              isSearching: this.isSearching,
+              themeColors: this.themeColors,
+              placeholder: $r('app.string.search_records'),
+              onSearchTextChange: (value: string) => {
+                this.searchText = value
+              },
+              onIsSearchingChange: (value: boolean) => {
+                this.isSearching = value
+              }
             })
             .margin({ bottom: 8 })
             
@@ -311,6 +318,7 @@ struct NowPage {
             // 日历视图
             CalendarView({
               timelineData: this.timelineData,
+              themeColors: this.themeColors,
               onRecordsClick: (records: LifeRecord[], dateStr: string) => {
                 // 点击查看全部记录时，切换到时间线视图
                 this.viewMode = 'timeline'
