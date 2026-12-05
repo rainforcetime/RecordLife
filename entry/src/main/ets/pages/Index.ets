@@ -2,13 +2,17 @@
 import { HomePage } from './HomePage'
 import { NowPage } from './NowPage'
 import { AccountPage } from './AccountPage'
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2, UiStateV2 } from '../config/GlobalStateV2'
 
 @Entry
-@Component
+@ComponentV2
 struct MainPage {
-  @State currentIndex: number = 0
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local currentIndex: number = 0
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
+  // 全局导航栈：Navigation 根容器 + 供导航栏内页面（如 AccountPage）push 子页
+  @Provider() appPathStack: NavPathStack = new NavPathStack()
 
   // 自定义TabBar图标组件
   @Builder
@@ -41,22 +45,26 @@ struct MainPage {
   // 页面离开（退后台/切页）：首页定时器应停止
   onPageHide() {
     AppStorage.setOrCreate('homeVisible', false)
+    UiStateV2.getInstance().homeVisible = false
   }
 
   aboutToAppear() {
     AppStorage.setOrCreate('homeVisible', this.currentIndex === 0)
+    UiStateV2.getInstance().homeVisible = this.currentIndex === 0
   }
 
   // 首页（Tab 0）可见与否 → AppStorage，HomePage @StorageLink 响应启停定时器
   private syncHomeVisible(): void {
     AppStorage.setOrCreate('homeVisible', this.currentIndex === 0)
+    UiStateV2.getInstance().homeVisible = this.currentIndex === 0
   }
 
   build() {
-    Tabs({
-      barPosition: BarPosition.End,
-      index: this.currentIndex
-    }) {
+    Navigation(this.appPathStack) {
+      Tabs({
+        barPosition: BarPosition.End,
+        index: this.currentIndex
+      }) {
       TabContent() {
         HomePage()
       }.tabBar(this.TabBarBuilder($r('app.string.tab_home'), $r('sys.symbol.house'), 0))
@@ -68,10 +76,15 @@ struct MainPage {
       TabContent() {
         AccountPage()
       }.tabBar(this.TabBarBuilder($r('app.string.tab_account'), $r('sys.symbol.person'), 2))
+      }
+      .onChange((index: number) => {
+        this.currentIndex = index
+        this.syncHomeVisible()
+      })
+      .barBackgroundColor(this.themeColors.cardBackground)
     }
-    .onChange((index: number) => {
-      this.currentIndex = index
-      this.syncHomeVisible()
-    })
+    .mode(NavigationMode.Stack)
+    .hideTitleBar(true)
+    .hideToolBar(true)
   }
 }

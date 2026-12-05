@@ -96,9 +96,12 @@ export class ShareUtils {
     
     // 写入文件
     try {
-      const file = fs.openSync(imagePath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE)
-      fs.writeSync(file.fd, imageBuffer)
-      fs.closeSync(file)
+      const file = await fs.open(imagePath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE)
+      try {
+        await fs.write(file.fd, imageBuffer)
+      } finally {
+        await fs.close(file)
+      }
     } catch (err) {
       Logger.error('[ShareUtils] 保存图片到沙箱失败: ' + JSON.stringify(err))
       throw err as Error
@@ -163,17 +166,17 @@ export class ShareUtils {
   ): Promise<void> {
     try {
       const now = Date.now()
-      const files = fs.listFileSync(context.cacheDir)
+      const files = await fs.listFile(context.cacheDir)
       
       for (const fileName of files) {
         // 只清理分享图片
         if (fileName.startsWith('share_') && fileName.endsWith('.jpg')) {
           const filePath = context.cacheDir + '/' + fileName
-          const stat = fs.statSync(filePath)
+          const stat = await fs.stat(filePath)
           
           // 如果文件超过最大保留时间，则删除
           if (now - stat.mtime * 1000 > maxAge) {
-            fs.unlinkSync(filePath)
+            await fs.unlink(filePath)
             Logger.info('[ShareUtils] 已清理过期分享图片: ' + fileName)
           }
         }

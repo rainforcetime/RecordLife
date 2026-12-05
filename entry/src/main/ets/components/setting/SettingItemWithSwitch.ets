@@ -2,29 +2,33 @@
 import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
 import { SettingIcon } from './SettingIcon'
 
-@Component
+@ComponentV2
 export struct SettingItemWithSwitch {
-  label: ResourceStr = ''
-  summary: ResourceStr = ''
-  icon: string = ''  // emoji
-  iconBg: string = ''  // 图标容器底色
-  @Prop isOn: boolean = false
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  onChange: (isOn: boolean) => void = () => {}
+  @Param label: ResourceStr = ''
+  @Param summary: ResourceStr = ''
+  @Param icon: string = ''  // emoji
+  @Param iconBg: string = ''  // 图标容器底色
+  @Param isOn: boolean = false
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Event onChange: (isOn: boolean) => void = () => {}
 
   build() {
     Row() {
-      SettingIcon({ icon: this.icon, iconBg: this.iconBg })
+      SettingIcon({ icon: this.icon, iconBg: this.iconBg, isDark: this.themeColors.isDark })
 
       Column() {
         Text(this.label)
           .fontSize(16)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.themeColors.textPrimary)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
         if (this.summary) {
           Text(this.summary)
             .fontSize(12)
             .fontColor(this.themeColors.textSecondary)
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
             .margin({ top: 3 })
         }
       }
@@ -38,6 +42,7 @@ export struct SettingItemWithSwitch {
         })
     }
     .padding({ top: 16, bottom: 16, left: 16, right: 16 })
+    .accessibilityGroup(true)
     .width('100%')
   }
 }

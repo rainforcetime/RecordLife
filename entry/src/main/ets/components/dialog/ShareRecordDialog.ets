@@ -1,6 +1,7 @@
 import { common } from '@kit.AbilityKit'
 import { LifeRecord } from '../../common/types'
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 import { ShareRecordCard } from '../share/ShareRecordCard'
 import { ShareUtils } from '../../common/utils/ShareUtils'
 import { ResourceUtils } from '../../common/utils/ResourceUtils'
@@ -10,15 +11,15 @@ import { Logger } from '../../common/utils/Logger'
  * 记录分享弹窗（更新计划五期：两处分享统一为 CustomDialog，居中缩放淡入动画）
  * 供截图组件 ShareRecordCard 展示 + 系统分享
  */
-@CustomDialog
+@ComponentV2
 export struct ShareRecordDialog {
-  controller: CustomDialogController
+  // 分享的记录（由调用方传入）
+  @Param record: LifeRecord = { id: '', timestamp: 0, content: '' }
 
-  // 分享的记录（由调用方传入；CustomDialog 输入属性需默认值）
-  record: LifeRecord = { id: '', timestamp: 0, content: '' }
-
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  @State isSharing: boolean = false
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
+  @Local isSharing: boolean = false
+  @Event onClose: () => void = () => {}
 
   build() {
     Column() {
@@ -47,7 +48,7 @@ export struct ShareRecordDialog {
           .borderRadius(22)
           .enabled(!this.isSharing)
           .onClick(() => {
-            this.controller.close()
+            this.onClose()
           })
 
         Button(this.isSharing ? $r('app.string.sharing_in_progress') : $r('app.string.share'))
@@ -65,7 +66,7 @@ export struct ShareRecordDialog {
       .width('100%')
       .padding({ left: 16, right: 16, bottom: 16 })
     }
-    .width(360)
+    .width('100%')
     .backgroundColor(this.themeColors.background)
     .borderRadius(4)
   }
@@ -92,7 +93,7 @@ export struct ShareRecordDialog {
         Logger.info('[ShareRecordDialog] 分享成功')
         // 延迟关闭弹窗，让用户看到分享成功
         setTimeout(() => {
-          this.controller.close()
+          this.onClose()
           this.isSharing = false
         }, 500)
       } else {

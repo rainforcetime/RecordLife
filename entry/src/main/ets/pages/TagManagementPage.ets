@@ -1,16 +1,18 @@
 // 个性化管理页面（标签/心情/模板，页面化替代弹窗，个性化管理 UI 优化）
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2 } from '../config/GlobalStateV2'
 import { TagListSection } from '../components/personalization/TagListSection'
 import { MoodManageSection } from '../components/personalization/MoodManageSection'
 import { TemplateManageSection } from '../components/personalization/TemplateManageSection'
 
-@Entry
-@Component
-struct TagManagementPage {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+@ComponentV2
+export struct TagManagementPage {
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
+  pathStack: NavPathStack = new NavPathStack()
 
   // 管理分页（0=标签 1=心情 2=模板）
-  @State private currentTab: number = 0
+  @Local private currentTab: number = 0
   private swiperController: SwiperController = new SwiperController()
 
   // 将十六进制颜色转换为 rgba 格式
@@ -22,7 +24,8 @@ struct TagManagementPage {
   }
 
   build() {
-    Column() {
+    NavDestination() {
+      Column() {
       // 标题栏
       Row() {
         // 返回按钮（44×44 点击区 + 图标 24，与其他子页一致）
@@ -34,8 +37,9 @@ struct TagManagementPage {
         .width(44)
         .height(44)
         .justifyContent(FlexAlign.Center)
+        .accessibilityText($r('app.string.a11y_back'))
         .onClick(() => {
-          this.getUIContext().getRouter().back()
+          this.pathStack.pop()
         })
 
         Text($r('app.string.personalization_management'))
@@ -110,6 +114,11 @@ struct TagManagementPage {
     .width('100%')
     .height('100%')
     .backgroundColor(this.themeColors.background)
+    }
+    .hideTitleBar(true)
+    .onReady((context: NavDestinationContext) => {
+      this.pathStack = context.pathStack
+    })
   }
 
   @Builder
@@ -119,7 +128,7 @@ struct TagManagementPage {
       .fontColor(this.currentTab === tabIndex ? this.themeColors.primary : this.themeColors.textSecondary)
       .fontWeight(this.currentTab === tabIndex ? FontWeight.Medium : FontWeight.Normal)
       .textAlign(TextAlign.Center)
-      .height(32)
+      .height(44)
       .layoutWeight(1)
       .borderRadius(8)
       .backgroundColor(this.currentTab === tabIndex ? this.hexToRgba(this.themeColors.primary, 0.12) : 'transparent')
@@ -128,4 +137,9 @@ struct TagManagementPage {
         this.swiperController.changeIndex(tabIndex)  // 点击分段同步 Swiper
       })
   }
+}
+
+@Builder
+export function TagManagementPageBuilder() {
+  TagManagementPage()
 }

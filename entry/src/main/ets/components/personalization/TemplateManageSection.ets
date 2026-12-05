@@ -1,22 +1,25 @@
 // 个性化管理 - 记录模板组件（页面化拆分，个性化管理 UI 优化）
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 import { TemplateService } from '../../service/TemplateService'
 import { RecordTemplate } from '../../model/UserConfigModel'
 import { common } from '@kit.AbilityKit'
 import { RefreshManager } from '../../common/managers/RefreshManager'
 import { Logger } from '../../common/utils/Logger'
+import { ColorContrast } from '../../common/utils/ColorContrast'
 
-@Component
+@ComponentV2
 export struct TemplateManageSection {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
 
   // 记录模板
-  @State private templates: RecordTemplate[] = []
-  @State private showTemplateForm: boolean = false
-  @State private isNewTemplate: boolean = true
-  @State private editingTemplate: RecordTemplate = { id: '', name: '', content: '' }
-  @State private editTemplateName: string = ''
-  @State private editTemplateContent: string = ''
+  @Local private templates: RecordTemplate[] = []
+  @Local private showTemplateForm: boolean = false
+  @Local private isNewTemplate: boolean = true
+  @Local private editingTemplate: RecordTemplate = { id: '', name: '', content: '' }
+  @Local private editTemplateName: string = ''
+  @Local private editTemplateContent: string = ''
   private templateService: TemplateService | null = null
 
   aboutToAppear() {
@@ -199,7 +202,7 @@ export struct TemplateManageSection {
               .layoutWeight(1)
               .height(36)
               .fontSize(14)
-              .fontColor('#FFFFFF')
+              .fontColor(ColorContrast.getOnColor(this.themeColors.primary))
               .backgroundColor(this.themeColors.primary)
               .borderRadius(8)
               .margin({ left: 10 })

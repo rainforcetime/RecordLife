@@ -1,5 +1,6 @@
 // 编辑记录对话框组件：components/EditRecordDialog.ets
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 import { LifeRecord, ImageInfo } from '../../common/types'
 import { ImagePickerUtils, ImagePickMode, ImagePickResult } from '../../common/utils/ImagePickerUtils'
 import { common } from '@kit.AbilityKit'
@@ -8,40 +9,45 @@ import { NowViewModel } from '../../viewmodel/NowViewModel'
 import { TagSelector } from '../common/TagSelector'
 import { MoodSelector } from '../record/MoodSelector'
 import { Logger } from '../../common/utils/Logger'
+import { ColorContrast } from '../../common/utils/ColorContrast'
 
-@Component
+@ComponentV2
 export struct EditRecordDialog {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   
   // 编辑的记录
-  @Prop record: LifeRecord | null = null
+  @Param record: LifeRecord | null = null
   
   // 编辑内容
-  @Link editContent: string
+  @Param editContent: string = ''
+  @Event onEditContentChange: (value: string) => void = () => {}
   
-  // 图片路径列表 - 使用 @Prop 接收初始值
-  @Prop editImagePaths: string[] = []
+  // 图片路径列表 - 接收初始值
+  @Param editImagePaths: string[] = []
   
   // 本地图片数组副本（用于 UI 渲染）
-  @State private localImagePaths: string[] = []
+  @Local private localImagePaths: string[] = []
   
   // 选中的标签
-  @Link editTags: string[]
+  @Param editTags: string[] = []
+  @Event onEditTagsChange: (ids: string[]) => void = () => {}
   
   // 选中的心情（更新计划二期；'' = 未选择）
-  @Link editMood: string
+  @Param editMood: string = ''
+  @Event onEditMoodChange: (mood: string) => void = () => {}
   
   // 图片路径更新回调
-  onImagePathsChange: ((paths: string[]) => void) | null = null
+  @Event onImagePathsChange: (paths: string[]) => void = () => {}
   
   // 保存回调
-  onSave: () => void = () => {}
+  @Event onSave: () => void = () => {}
   
   // 取消回调
-  onCancel: () => void = () => {}
+  @Event onCancel: () => void = () => {}
   
   // 保存图片到沙箱的回调（由父组件提供）
-  saveImageToSandbox: ((uri: string) => Promise<string | null>) | null = null
+  @Event saveImageToSandbox: (uri: string) => Promise<string | null> = async (uri: string): Promise<string | null> => null
   
   // PromptAction（用于显示 Toast）
   private promptAction: PromptAction | null = null
@@ -78,7 +84,7 @@ export struct EditRecordDialog {
           .margin({ bottom: 16 })
         
         // 文字内容输入
-        TextArea({ placeholder: $r('app.string.input_content'), text: $$this.editContent })
+        TextArea({ placeholder: $r('app.string.input_content'), text: this.editContent })
           .width('100%')
           .height(100)
           .backgroundColor(this.themeColors.background)
@@ -86,17 +92,31 @@ export struct EditRecordDialog {
           .border({ width: 1, color: this.themeColors.border })
           .fontColor(this.themeColors.textPrimary)
           .padding(12)
+          .onChange((value: string) => {
+            this.onEditContentChange(value)
+          })
         
         // 标签选择区域
         Column() {
-          TagSelector({ selectedTagIds: $editTags })
+          TagSelector({
+            selectedTagIds: this.editTags,
+            themeColors: this.themeColors,
+            onSelectedTagIdsChange: (ids: string[]) => {
+              this.onEditTagsChange(ids)
+            }
+          })
         }
         .width('100%')
         .margin({ top: 16 })
         
         // 心情选择区域（更新计划二期）
         Column() {
-          MoodSelector({ selectedMood: $editMood })
+          MoodSelector({
+            selectedMood: this.editMood,
+            onSelectedMoodChange: (value: string) => {
+              this.onEditMoodChange(value)
+            }
+          })
         }
         .width('100%')
         .margin({ top: 16 })
@@ -120,7 +140,7 @@ export struct EditRecordDialog {
             .layoutWeight(1)
             .height(44)
             .backgroundColor(this.themeColors.primary)
-            .fontColor('#FFFFFF')
+            .fontColor(ColorContrast.getOnColor(this.themeColors.primary))
             .borderRadius(12)
             .margin({ left: 12 })
             .onClick(() => {

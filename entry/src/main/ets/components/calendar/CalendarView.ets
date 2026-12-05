@@ -11,41 +11,42 @@ import { Logger } from '../../common/utils/Logger'
  * 日历视图组件
  * 提供日历展示和日期选择功能
  */
-@Component
+@ComponentV2
 export struct CalendarView {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  
-  // 时间线数据（使用 @Watch 监听变化）
-  @Prop @Watch('onTimelineDataChange') timelineData: TimelineData = { years: [] }
-  
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
+
+  // 时间线数据（使用 @Monitor 监听变化）
+  @Param timelineData: TimelineData = { years: [] }
+
   // 当前显示的年月
-  @State private currentYear: number = 0
-  @State private currentMonth: number = 0
-  
+  @Local private currentYear: number = 0
+  @Local private currentMonth: number = 0
+
   // 选中的日期
-  @State selectedYear: number = 0
-  @State selectedMonth: number = 0
-  @State selectedDay: number = 0
-  
+  @Local selectedYear: number = 0
+  @Local selectedMonth: number = 0
+  @Local selectedDay: number = 0
+
   // 日历数据
-  @State private calendarDays: CalendarDay[] = []
-  
+  @Local private calendarDays: CalendarDay[] = []
+
   // 缓存选中日期的记录（避免重复计算）
-  @State private selectedRecords: LifeRecord[] = []
-  
+  @Local private selectedRecords: LifeRecord[] = []
+
   // 记录点击回调（查看全部）
-  onRecordsClick?: (records: LifeRecord[], dateStr: string) => void
-  
+  @Event onRecordsClick: (records: LifeRecord[], dateStr: string) => void = () => {}
+
   // 单条记录点击回调
-  onRecordClick?: (record: LifeRecord) => void
-  
+  @Event onRecordClick: (record: LifeRecord) => void = () => {}
+
   // 监听 timelineData 变化
+  @Monitor('timelineData')
   onTimelineDataChange() {
     Logger.info('[CalendarView] timelineData 变化，重新构建日历')
     this.buildCalendarDays()
     this.updateSelectedRecords()
   }
-  
+
   aboutToAppear() {
     const now = new Date()
     this.currentYear = now.getFullYear()
@@ -53,11 +54,11 @@ export struct CalendarView {
     this.selectedYear = this.currentYear
     this.selectedMonth = this.currentMonth
     this.selectedDay = now.getDate()
-    
+
     this.buildCalendarDays()
     this.updateSelectedRecords()
   }
-  
+
   // 构建日历数据
   private buildCalendarDays() {
     this.calendarDays = CalendarUtils.buildCalendarDays(
@@ -66,7 +67,7 @@ export struct CalendarView {
       this.timelineData
     )
   }
-  
+
   // 更新选中日期的记录缓存
   private updateSelectedRecords() {
     const day = this.calendarDays.find(d =>
@@ -90,26 +91,36 @@ export struct CalendarView {
       return []
     }
   }
-  
+
   build() {
     Column() {
       // 月份导航
       CalendarMonthNavigator({
-        currentYear: $currentYear,
-        currentMonth: $currentMonth,
-        selectedYear: $selectedYear,
-        selectedMonth: $selectedMonth,
-        selectedDay: $selectedDay,
+        themeColors: this.themeColors,
+        currentYear: this.currentYear,
+        currentMonth: this.currentMonth,
+        selectedYear: this.selectedYear,
+        selectedMonth: this.selectedMonth,
+        selectedDay: this.selectedDay,
+        onCurrentYearMonthChange: (year: number, month: number) => {
+          this.currentYear = year
+          this.currentMonth = month
+        },
+        onSelectedDateChange: (year: number, month: number, day: number) => {
+          this.selectedYear = year
+          this.selectedMonth = month
+          this.selectedDay = day
+        },
         onMonthChange: () => {
           this.buildCalendarDays()
         }
       })
-      
+
       // 日历主体（带背景卡片）
       Column() {
         // 星期标题
         this.WeekdayHeader()
-        
+
         // 日历网格
         this.CalendarGrid()
       }
@@ -124,7 +135,7 @@ export struct CalendarView {
         offsetX: 0,
         offsetY: 2
       })
-      
+
       // 选中日期的记录预览
       if (this.selectedDay > 0) {
         CalendarSelectedRecords({
@@ -132,6 +143,7 @@ export struct CalendarView {
           selectedMonth: this.selectedMonth,
           selectedDay: this.selectedDay,
           selectedRecords: this.selectedRecords,
+          themeColors: this.themeColors,
           onRecordsClick: this.onRecordsClick,
           onRecordClick: this.onRecordClick
         })
@@ -139,7 +151,7 @@ export struct CalendarView {
     }
     .width('100%')
   }
-  
+
   // 星期标题
   @Builder
   WeekdayHeader() {
@@ -149,8 +161,8 @@ export struct CalendarView {
           .fontSize(13)
           .fontWeight(FontWeight.Medium)
           .fontColor(
-            index === 0 || index === 6 ? 
-            this.themeColors.primary : 
+            index === 0 || index === 6 ?
+            this.themeColors.primary :
             this.themeColors.textSecondary
           )
           .width('14.28%')
@@ -161,7 +173,7 @@ export struct CalendarView {
     .height(40)
     .padding({ top: 8, bottom: 8 })
   }
-  
+
   // 日历网格
   @Builder
   CalendarGrid() {
@@ -170,9 +182,10 @@ export struct CalendarView {
         CalendarDayItem({
           calendarDay: calendarDay,
           isCurrentMonth: calendarDay.isCurrentMonth,
-          selectedYear: $selectedYear,
-          selectedMonth: $selectedMonth,
-          selectedDay: $selectedDay,
+          themeColors: this.themeColors,
+          selectedYear: this.selectedYear,
+          selectedMonth: this.selectedMonth,
+          selectedDay: this.selectedDay,
           onDayClick: (year: number, month: number, day: number) => {
             this.selectedYear = year
             this.selectedMonth = month

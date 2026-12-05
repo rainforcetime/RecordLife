@@ -1,6 +1,7 @@
 // 记录卡片组件：components/RecordCard.ets
 import { LifeRecord } from '../../common/types'
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 import { NowViewModel } from '../../viewmodel/NowViewModel'
 import { ImageViewer } from '../common/ImageViewer'
 import { TagDisplay } from '../common/TagSelector'
@@ -11,6 +12,7 @@ import { Mood } from '../../model/RecordModel'
 import { common } from '@kit.AbilityKit'
 import { ColorUtils } from '../../common/ColorUtils'
 import { Logger } from '../../common/utils/Logger'
+import { BusinessError } from '@kit.BasicServicesKit'
 
 // 记录卡片操作回调
 interface RecordCardCallbacks {
@@ -24,46 +26,76 @@ interface TextSegment {
   isHighlight: boolean
 }
 
-@Component
+@ComponentV2
 export struct RecordCard {
-  @Prop record: LifeRecord = { id: '', timestamp: 0, content: '' }
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param record: LifeRecord = { id: '', timestamp: 0, content: '' }
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   
   // 是否显示日期（默认显示）
-  @Prop showDate: boolean = true
+  @Param showDate: boolean = true
   
   // 搜索关键词（用于高亮）
-  @Prop searchKeyword: string = ''
+  @Param searchKeyword: string = ''
 
-  // 全局字体缩放系数（更新计划一期；AppStorage fontScale 由字体大小设置写入）
-  @StorageProp('fontScale') fontScale: number = 1.0
 
   // 自定义心情（更新计划二期：展示自定义心情 emoji）
-  @State private customMoods: Mood[] = []
+  @Local private customMoods: Mood[] = []
   
   // 回调函数
-  onEdit?: (record: LifeRecord) => void
-  onDelete?: (record: LifeRecord) => void
-  onTogglePin?: (record: LifeRecord) => void
-  onComment?: (record: LifeRecord) => void
+  @Event onEdit: (record: LifeRecord) => void = () => {}
+  @Event onDelete: (record: LifeRecord) => void = () => {}
+  @Event onTogglePin: (record: LifeRecord) => void = () => {}
+  @Event onComment: (record: LifeRecord) => void = () => {}
   
   // ViewModel
   private viewModel: NowViewModel | null = null
   
   // 图片预览状态
-  @State private showImageViewer: boolean = false
-  @State private viewerImageUris: string[] = []
-  @State private viewerImageCloudKeys: string[] = []
-  @State private viewerCurrentIndex: number = 0
+  @Local private showImageViewer: boolean = false
+  @Local private viewerImageUris: string[] = []
+  @Local private viewerCurrentIndex: number = 0
   
-  // 分享弹窗控制器（更新计划五期：统一 CustomDialog，居中缩放淡入动画）
-  shareDialogController: CustomDialogController = new CustomDialogController({
-    builder: ShareRecordDialog({ record: this.record }),
-    autoCancel: true,
-    customStyle: true,
-    alignment: DialogAlignment.Center,
-    maskColor: 'rgba(0, 0, 0, 0.5)'
-  })
+  // 分享弹窗 ID（openCustomDialog）
+  @Local shareDialogId: number = -1
+
+  private openShareDialog() {
+    this.getUIContext().getPromptAction().openCustomDialog({
+      builder: () => {
+        this.ShareRecordDialogBuilder()
+      },
+      autoCancel: true,
+      alignment: DialogAlignment.Center,
+      width: '90%',
+      maskColor: 'rgba(0, 0, 0, 0.5)'
+    }).then((id: number) => {
+      this.shareDialogId = id
+    }).catch((error: BusinessError) => {
+      Logger.error('[RecordCard] 打开分享弹窗失败: ' + JSON.stringify(error))
+    })
+  }
+
+  private closeShareDialog() {
+    try {
+      if (this.shareDialogId >= 0) {
+        this.getUIContext().getPromptAction().closeCustomDialog(this.shareDialogId)
+      }
+    } catch (error) {
+      Logger.error('[RecordCard] 关闭分享弹窗失败: ' + JSON.stringify(error))
+    } finally {
+      this.shareDialogId = -1
+    }
+  }
+
+  @Builder
+  ShareRecordDialogBuilder() {
+    ShareRecordDialog({
+      record: this.record,
+      onClose: () => {
+        this.closeShareDialog()
+      }
+    })
+  }
   
   async aboutToAppear() {
     this.viewModel = await NowViewModel.getInstance(this.getUIContext().getHostContext() as common.UIAbilityContext)
@@ -105,7 +137,7 @@ export struct RecordCard {
 
         // 标签显示（如果有）
         if (this.record.tags && this.record.tags.length > 0) {
-          TagDisplay({ tagIds: this.record.tags })
+          TagDisplay({ tagIds: this.record.tags, themeColors: this.themeColors })
             .margin({ bottom: 8 })
         }
 
@@ -199,22 +231,22 @@ export struct RecordCard {
     if (keyword.length === 0) {
       // 无关键词，直接显示原文
       Text(text)
-        .fontSize(15 * this.fontScale)
+        .fontSize(15)
         .fontColor(this.themeColors.textPrimary)
         .width('100%')
-        .lineHeight(22 * this.fontScale)
+        .lineHeight(22)
     } else {
       // 有关键词，分段高亮显示
       Text() {
         ForEach(this.splitTextByKeyword(text, keyword), (segment: TextSegment) => {
           Span(segment.text)
-            .fontSize(15 * this.fontScale)
+            .fontSize(15)
             .fontColor(segment.isHighlight ? this.themeColors.primary : this.themeColors.textPrimary)
             .fontWeight(segment.isHighlight ? FontWeight.Bold : FontWeight.Normal)
         }, (segment: TextSegment, index: number) => `segment-${index}`)
       }
       .width('100%')
-      .lineHeight(22 * this.fontScale)
+      .lineHeight(22)
     }
   }
   
@@ -267,23 +299,15 @@ export struct RecordCard {
     Logger.info('[RecordCard] 不为空')
     
     const imageUris: string[] = []
-    const cloudKeys: string[] = []
     for (let i = 0; i < this.record.imagePaths.length; i++) {
       if (!this.viewModel || !this.record.imagePaths[i]) {
         Logger.info('[RecordCard] 没有viewModel 或 imagePaths[i]')
         continue
       }
       imageUris.push(this.viewModel.getImageUri(this.record.imagePaths[i]))
-      // 图片存储优化 M3：云端原图 key 对齐 imagePaths
-      if (this.record.imageCloudKeys && this.record.imageCloudKeys[i]) {
-        cloudKeys.push(this.record.imageCloudKeys[i])
-      } else {
-        cloudKeys.push('')
-      }
     }
     
     this.viewerImageUris = imageUris
-    this.viewerImageCloudKeys = cloudKeys
     this.viewerCurrentIndex = index
     this.showImageViewer = true
   }
@@ -301,8 +325,8 @@ export struct RecordCard {
   ImageViewerBuilder() {
     ImageViewer({
       imageUris: this.viewerImageUris,
-      imageCloudKeys: this.viewerImageCloudKeys,
       currentIndex: this.viewerCurrentIndex,
+      themeColors: this.themeColors,
       onClose: () => {
         this.showImageViewer = false
       }
@@ -329,7 +353,7 @@ export struct RecordCard {
         .height(20)
         .fillColor(this.themeColors.iconColor)
         .onClick(() => {
-          this.shareDialogController.open()
+          this.openShareDialog()
         })
 
       // 追加想法（评论）按钮：消息图标 + 条数（与操作条图标风格统一）

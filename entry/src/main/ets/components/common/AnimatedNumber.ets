@@ -1,42 +1,43 @@
 // 数字滚动动画组件：components/AnimatedNumber.ets
 import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
 
-@Component
+@ComponentV2
 export struct AnimatedNumber {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
   
   // 当前显示的数字
-  @Prop @Watch('onNumberChange') number: number = 0
+  @Param number: number = 0
   
   // 字体大小
-  @Prop fontSize: number = 28
+  @Param fontSize: number = 28
   
   // 字体颜色
-  @Prop fontColor: string = '#FF6B6B'
+  @Param fontColor: string = '#FF6B6B'
   
   // 字体粗细
-  @Prop fontWeight: FontWeight = FontWeight.Bold
+  @Param fontWeight: FontWeight = FontWeight.Bold
   
   // 动画时长（毫秒）
-  @Prop animationDuration: number = 300
+  @Param animationDuration: number = 300
   
   // 上一次的数字（用于动画）
-  @State private previousNumber: number = 0
+  @Local private previousNumber: number = 0
   
   // 是否需要动画
-  @State private needAnimation: boolean = false
+  @Local private needAnimation: boolean = false
   
   // 动画偏移量
-  @State private offsetY: number = 0
+  @Local private offsetY: number = 0
   
   // 透明度（重命名避免与内置属性冲突）
-  @State private opacityValue: number = 1
+  @Local private opacityValue: number = 1
   
   aboutToAppear() {
     this.previousNumber = this.number
   }
   
   // 数字变化时触发动画
+  @Monitor('number')
   private onNumberChange() {
     if (this.previousNumber !== this.number) {
       // 触发滚动动画
@@ -70,27 +71,27 @@ export struct AnimatedNumber {
 }
 
 // 带单位的时间卡片动画组件
-@Component
+@ComponentV2
 export struct AnimatedTimeValue {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
   
   // 数值
-  @Prop value: number = 0
+  @Param value: number = 0
   
   // 单位标签
-  @Prop label: ResourceStr = ''
+  @Param label: ResourceStr = ''
   
   // 描述文字
-  @Prop description: ResourceStr = ''
+  @Param description: ResourceStr = ''
   
   // 卡片背景色
-  @Prop cardColor: string = '#FFE8E8'
+  @Param cardColor: string = '#FFE8E8'
   
   // 数值颜色
-  @Prop valueColor: string = '#FF6B6B'
+  @Param valueColor: string = '#FF6B6B'
   
   // 数值字体大小
-  @Prop valueFontSize: number = 28
+  @Param valueFontSize: number = 28
   
   build() {
     Column() {
@@ -101,7 +102,8 @@ export struct AnimatedTimeValue {
           fontSize: this.valueFontSize,
           fontColor: this.valueColor,
           fontWeight: FontWeight.Bold,
-          animationDuration: 300
+          animationDuration: 300,
+          themeColors: this.themeColors
         })
         
         Text(this.label)

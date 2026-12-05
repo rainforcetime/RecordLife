@@ -2,22 +2,24 @@
 // 专门用于生成分享图片的组件，样式更简洁美观
 import { LifeRecord, DEFAULT_TAGS, Tag } from '../../common/types'
 import { buildDisplayTags } from '../../common/utils/TagDisplayUtils'
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 import { NowViewModel } from '../../viewmodel/NowViewModel'
 import { TagService } from '../../service/TagService'
 import { common } from '@kit.AbilityKit'
 import { Logger } from '../../common/utils/Logger'
 
-@Component
+@ComponentV2
 export struct ShareRecordCard {
-  @Prop record: LifeRecord = { id: '', timestamp: 0, content: '' }
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param record: LifeRecord = { id: '', timestamp: 0, content: '' }
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   
   // ViewModel
   private viewModel: NowViewModel | null = null
   
   // 全部标签（预设 + 自定义，动态加载）
-  @State private allTags: Tag[] = DEFAULT_TAGS
+  @Local private allTags: Tag[] = DEFAULT_TAGS
   
   async aboutToAppear() {
     this.viewModel = await NowViewModel.getInstance(this.getUIContext().getHostContext() as common.UIAbilityContext)

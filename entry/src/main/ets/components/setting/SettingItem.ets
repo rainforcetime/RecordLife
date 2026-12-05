@@ -2,28 +2,31 @@
 import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
 import { SettingIcon } from './SettingIcon'
 
-@Component
+@ComponentV2
 export struct SettingItem {
-  label: ResourceStr = ''
-  summary: ResourceStr = ''
-  icon: string = ''  // emoji 图标（可选，更新计划五期：设置分组图标化）
-  iconBg: string = ''  // 图标容器底色（我的页 UI 重构轮次1）
-  // 直接从 AppStorage 监听主题变化
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param label: ResourceStr = ''
+  @Param summary: ResourceStr = ''
+  @Param icon: string = ''  // emoji 图标（可选，更新计划五期：设置分组图标化）
+  @Param iconBg: string = ''  // 图标容器底色（我的页 UI 重构轮次1）
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
 
   build() {
     Row() {
-      SettingIcon({ icon: this.icon, iconBg: this.iconBg })
+      SettingIcon({ icon: this.icon, iconBg: this.iconBg, isDark: this.themeColors.isDark })
 
       Column() {
         Text(this.label)
           .fontSize(16)
           .fontWeight(FontWeight.Medium)
           .fontColor(this.themeColors.textPrimary)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
         if (this.summary) {
           Text(this.summary)
             .fontSize(12)
             .fontColor(this.themeColors.textSecondary)
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
             .margin({ top: 3 })
         }
       }
@@ -35,6 +38,7 @@ export struct SettingItem {
         .fontColor([this.themeColors.iconColor])
     }
     .padding({ top: 16, bottom: 16, left: 16, right: 16 })
+    .accessibilityGroup(true)
     .width('100%')
   }
 }

@@ -3,6 +3,8 @@ import { common } from '@kit.AbilityKit'
 import { ResourceUtils } from '../common/utils/ResourceUtils'
 import { promptAction, PromptAction } from '@kit.ArkUI'
 import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ThemeStateV2 } from '../config/GlobalStateV2'
+import { BusinessError } from '@kit.BasicServicesKit'
 import { SettingItem } from '../components/setting/SettingItem'
 import { SettingIcon } from '../components/setting/SettingIcon'
 import { SettingItemWithSelector } from '../components/setting/SettingItemWithSelector'
@@ -18,6 +20,7 @@ import { AccountUtils } from '../common/utils/AccountUtils'
 import { AppInfo } from '../config/UserConfig'
 import { RefreshManager } from '../common/managers/RefreshManager'
 import { Logger } from '../common/utils/Logger'
+import { ColorUtils } from '../common/ColorUtils'
 
 // 主题配色预设（主题配色功能：主色 → 名称资源 key）
 interface ThemeColorPreset {
@@ -36,13 +39,15 @@ const THEME_COLOR_PRESETS: ThemeColorPreset[] = [
   { color: '#4A4DE0', nameKey: 'theme_color_indigo' }
 ]
 
-@Component
+@ComponentV2
 export struct AccountPage {
   // 主题颜色配置（响应式）
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
+  @Consumer() appPathStack: NavPathStack = new NavPathStack()
   
   // 用户信息状态
-  @State userInfo: UserInfo = {
+  @Local userInfo: UserInfo = {
     userName: '',
     userBirthday: '1990-01-15',
     userGender: '',
@@ -52,15 +57,15 @@ export struct AccountPage {
   }
   
   // 设置项状态
-  @State currentTheme: string = ''
-  @State currentFontSize: string = 'medium'  // 字体大小（更新计划一期）
-  @State privacyMode: boolean = false  // 隐私模式（更新计划三期）
-  @State themeColor: string = DEFAULT_THEME_COLOR  // 主题主色（主题配色功能）
-  @State themeColorName: string = ''  // 主题主色名称（@State 缓存，选色实时更新）
-  @State showThemeColorPicker: boolean = false  // 主题配色色板展开
+  @Local currentTheme: string = ''
+  @Local currentFontSize: string = 'medium'  // 字体大小（更新计划一期）
+  @Local privacyMode: boolean = false  // 隐私模式（更新计划三期）
+  @Local themeColor: string = DEFAULT_THEME_COLOR  // 主题主色（主题配色功能）
+  @Local themeColorName: string = ''  // 主题主色名称（@State 缓存，选色实时更新）
+  @Local showThemeColorPicker: boolean = false  // 主题配色色板展开
   
   // 数据统计
-  @State statisticsInfo: AccountDataStatistics = {
+  @Local statisticsInfo: AccountDataStatistics = {
     usageDays: 0,
     dataVersion: 'v0.0.1',  // 初始值，会在loadAppInfo时更新为实际版本
     lastActiveTime: '',
@@ -68,7 +73,7 @@ export struct AccountPage {
   }
   
   // 应用信息
-  @State appInfo: AppInfo = {
+  @Local appInfo: AppInfo = {
     appName: '',
     appVersion: '0.0.1',
     buildNumber: '20260521',
@@ -89,22 +94,8 @@ export struct AccountPage {
   // 标记后台是否已通过 RefreshManager 刷新过数据
   private hasBackgroundRefresh: boolean = false
   
-  // 编辑资料弹窗控制器
-  private editProfileDialog: CustomDialogController = new CustomDialogController({
-    builder: EditProfileDialog({
-      userName: this.userInfo.userName,
-      userBirthday: this.userInfo.userBirthday,
-      userGender: this.userInfo.userGender,
-      userSignature: this.userInfo.userSignature,
-      themeColors: this.themeColors,
-      onSave: (name: string, birthday: string, gender: string, signature: string) => {
-        this.onSaveProfile(name, birthday, gender, signature)
-      }
-    }),
-    autoCancel: true,
-    alignment: DialogAlignment.Center,
-    customStyle: true
-  })
+  // 编辑资料弹窗 ID（openCustomDialog）
+  @Local editProfileDialogId: number = -1
   
   // 页面初始化
   async aboutToAppear() {
@@ -337,7 +328,47 @@ export struct AccountPage {
   // 编辑资料处理
   private onEditProfile() {
     Logger.info('编辑资料')
-    this.editProfileDialog.open()
+    this.getUIContext().getPromptAction().openCustomDialog({
+      builder: () => {
+        this.EditProfileDialogBuilder()
+      },
+      autoCancel: true,
+      alignment: DialogAlignment.Center,
+      width: '90%'
+    }).then((id: number) => {
+      this.editProfileDialogId = id
+    }).catch((error: BusinessError) => {
+      Logger.error('[AccountPage] 打开编辑资料弹窗失败: ' + JSON.stringify(error))
+    })
+  }
+
+  private closeEditProfileDialog() {
+    try {
+      if (this.editProfileDialogId >= 0) {
+        this.getUIContext().getPromptAction().closeCustomDialog(this.editProfileDialogId)
+      }
+    } catch (error) {
+      Logger.error('[AccountPage] 关闭编辑资料弹窗失败: ' + JSON.stringify(error))
+    } finally {
+      this.editProfileDialogId = -1
+    }
+  }
+
+  @Builder
+  EditProfileDialogBuilder() {
+    EditProfileDialog({
+      userName: this.userInfo.userName,
+      userBirthday: this.userInfo.userBirthday,
+      userGender: this.userInfo.userGender,
+      userSignature: this.userInfo.userSignature,
+      themeColors: this.themeColors,
+      onSave: (name: string, birthday: string, gender: string, signature: string) => {
+        this.onSaveProfile(name, birthday, gender, signature)
+      },
+      onClose: () => {
+        this.closeEditProfileDialog()
+      }
+    })
   }
   
   // 保存用户资料
@@ -389,9 +420,7 @@ export struct AccountPage {
   private onAboutApp() {
     Logger.info('关于应用')
     try {
-      this.getUIContext().getRouter().pushUrl({
-        url: 'pages/AboutPage'
-      })
+      this.appPathStack.pushPathByName('AboutPage', null)
     } catch (error) {
       Logger.error('打开关于页失败: ' + JSON.stringify(error))
     }
@@ -401,9 +430,7 @@ export struct AccountPage {
   private onPersonalizationClick() {
     Logger.info('个性化管理')
     try {
-      this.getUIContext().getRouter().pushUrl({
-        url: 'pages/TagManagementPage'
-      })
+      this.appPathStack.pushPathByName('TagManagementPage', null)
     } catch (error) {
       Logger.error('页面跳转失败: ' + JSON.stringify(error))
     }
@@ -413,9 +440,7 @@ export struct AccountPage {
   private onMoreSettings() {
     Logger.info('更多设置')
     try {
-      this.getUIContext().getRouter().pushUrl({
-        url: 'pages/MorePage'
-      })
+      this.appPathStack.pushPathByName('MorePage', null)
     } catch (error) {
       Logger.error('页面跳转失败: ' + JSON.stringify(error))
     }
@@ -425,9 +450,7 @@ export struct AccountPage {
   private onDashboardClick() {
     Logger.info('数据看板')
     try {
-      this.getUIContext().getRouter().pushUrl({
-        url: 'pages/DashboardPage'
-      })
+      this.appPathStack.pushPathByName('DashboardPage', null)
     } catch (error) {
       Logger.error('页面跳转失败: ' + JSON.stringify(error))
     }
@@ -437,9 +460,7 @@ export struct AccountPage {
   private onStorageClick() {
     Logger.info('存储空间')
     try {
-      this.getUIContext().getRouter().pushUrl({
-        url: 'pages/StorageImagePage'
-      })
+      this.appPathStack.pushPathByName('StorageImagePage', null)
     } catch (error) {
       Logger.error('页面跳转失败: ' + JSON.stringify(error))
     }
@@ -504,14 +525,15 @@ export struct AccountPage {
 
       // ===== 通用组（我的页 UI 重构：外观 → 通用，含隐私） =====
       this.GroupTitle($r('app.string.settings_group_general'))
-      SettingsGroupCard() {
+      SettingsGroupCard({ themeColors: this.themeColors }) {
         // 深色模式（选择器；🌙 月亮图标更贴切）
         SettingItemWithSelector({
           label: $r('app.string.dark_mode'),
           currentValue: this.currentTheme,
           options: this.getThemeOptions(),
           icon: '🌙',
-          iconBg: '#E3E8F7',
+          iconBg: ColorUtils.iconBackground('#E3E8F7', this.themeColors.isDark),
+          themeColors: this.themeColors,
           onSelect: (value: string) => {
             this.onThemeChange(value)
           }
@@ -528,7 +550,8 @@ export struct AccountPage {
           currentValue: this.currentFontSize,
           options: this.getFontSizeOptions(),
           icon: '🔠',
-          iconBg: '#E3F2FD',
+          iconBg: ColorUtils.iconBackground('#E3F2FD', this.themeColors.isDark),
+          themeColors: this.themeColors,
           onSelect: (value: string) => {
             this.onFontSizeChange(value)
           }
@@ -537,13 +560,14 @@ export struct AccountPage {
 
       // ===== 数据组 =====
       this.GroupTitle($r('app.string.settings_group_data'))
-      SettingsGroupCard() {
+      SettingsGroupCard({ themeColors: this.themeColors }) {
         // 数据看板（更新计划五期）
         SettingItem({
           label: $r('app.string.dashboard_title'),
           summary: $r('app.string.dashboard_summary'),
           icon: '📊',
-          iconBg: '#E3F2FD'
+          iconBg: ColorUtils.iconBackground('#E3F2FD', this.themeColors.isDark),
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.onDashboardClick()
@@ -559,7 +583,8 @@ export struct AccountPage {
           label: $r('app.string.storage_space'),
           info: this.statisticsInfo.storageSize,
           icon: '💾',
-          iconBg: '#E8F5E9'
+          iconBg: ColorUtils.iconBackground('#E8F5E9', this.themeColors.isDark),
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.onStorageClick()
@@ -573,10 +598,10 @@ export struct AccountPage {
 
       // ===== 个性化组 =====
       this.GroupTitle($r('app.string.settings_group_personal'))
-      SettingsGroupCard() {
+      SettingsGroupCard({ themeColors: this.themeColors }) {
         // 主题配色（内联实现：SettingItem 的 summary 为普通参数不随 @State 刷新，改由本页状态直接驱动）
         Row() {
-          SettingIcon({ icon: '🎨', iconBg: '#F3E5F5' })
+          SettingIcon({ icon: '🎨', iconBg: ColorUtils.iconBackground('#F3E5F5', this.themeColors.isDark), isDark: this.themeColors.isDark })
 
           Column() {
             Text($r('app.string.theme_color'))
@@ -594,8 +619,11 @@ export struct AccountPage {
           .layoutWeight(1)
 
           // 当前主色色块
-          Circle({ width: 16, height: 16 })
-            .fill(this.themeColor)
+          Column()
+            .width(16)
+            .height(16)
+            .borderRadius(8)
+            .backgroundColor(this.themeColor)
             .margin({ right: 8 })
 
           SymbolGlyph($r('sys.symbol.chevron_right'))
@@ -618,10 +646,12 @@ export struct AccountPage {
           Flex({ wrap: FlexWrap.Wrap, alignContent: FlexAlign.Start }) {
             ForEach(THEME_COLOR_PRESETS, (item: ThemeColorPreset) => {
               Column() {
-                Circle({ width: 28, height: 28 })
-                  .fill(item.color)
-                  .stroke(this.themeColor === item.color ? '#FFFFFF' : 'transparent')
-                  .strokeWidth(2)
+                Column()
+                  .width(28)
+                  .height(28)
+                  .borderRadius(14)
+                  .backgroundColor(item.color)
+                  .border({ width: this.themeColor === item.color ? 2 : 0, color: this.themeColors.textPrimary })
               }
               .width(36)
               .height(36)
@@ -649,7 +679,8 @@ export struct AccountPage {
           label: $r('app.string.personalization_management'),
           summary: $r('app.string.personalization_summary'),
           icon: '🧩',
-          iconBg: '#FCE4EC'
+          iconBg: ColorUtils.iconBackground('#FCE4EC', this.themeColors.isDark),
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.onPersonalizationClick()
@@ -658,13 +689,14 @@ export struct AccountPage {
 
       // ===== 关于组（更多 → 关于） =====
       this.GroupTitle($r('app.string.settings_group_about'))
-      SettingsGroupCard() {
+      SettingsGroupCard({ themeColors: this.themeColors }) {
         // 更多设置
         SettingItem({
           label: $r('app.string.more'),
           summary: $r('app.string.import_export_config'),
           icon: '⚙️',
-          iconBg: '#F5F5F5'
+          iconBg: ColorUtils.iconBackground('#F5F5F5', this.themeColors.isDark),
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.onMoreSettings()
@@ -680,7 +712,8 @@ export struct AccountPage {
           label: $r('app.string.privacy_mode'),
           summary: $r('app.string.privacy_mode_summary'),
           icon: '🔒',
-          iconBg: '#FFF3E0',
+          iconBg: ColorUtils.iconBackground('#FFF3E0', this.themeColors.isDark),
+          themeColors: this.themeColors,
           isOn: this.privacyMode,
           onChange: (isOn: boolean) => {
             this.onPrivacyModeChange(isOn)
@@ -697,7 +730,8 @@ export struct AccountPage {
           label: $r('app.string.about_app'),
           info: $r('app.string.version_value', this.appInfo.appVersion),
           icon: 'ℹ️',
-          iconBg: '#E0F7FA'
+          iconBg: ColorUtils.iconBackground('#E0F7FA', this.themeColors.isDark),
+          themeColors: this.themeColors
         })
         .onClick(() => {
           this.onAboutApp()

@@ -5,9 +5,11 @@
  */
 
 import { common } from '@kit.AbilityKit';
-import { UserConfig, CosConfig, createDefaultConfig, createDefaultConfigSync, validateConfig } from './UserConfig';
+import { UserConfig, createDefaultConfig, createDefaultConfigSync, validateConfig } from './UserConfig';
 import { DEFAULT_THEME_COLOR } from './ThemeConfig';
 import { ConfigRepository } from '../repository/ConfigRepository';
+import { UiStateV2 } from './GlobalStateV2';
+import { FontScaleUtils } from '../common/utils/FontScaleUtils';
 import { TimeUtils } from '../common/utils/TimeUtils';
 import { Logger } from '../common/utils/Logger'
 
@@ -18,7 +20,7 @@ export class ConfigManager {
 
   private constructor() {}
 
-  // 获取单例实例（支持显式注入 context，A5 构造器注入；未传时回退 AppStorage）
+  // 获取单例实例（显式注入 context，A5 构造器注入）
   static async getInstance(context?: common.UIAbilityContext): Promise<ConfigManager> {
     if (!ConfigManager.instance) {
       ConfigManager.instance = new ConfigManager();
@@ -31,16 +33,17 @@ export class ConfigManager {
     return ConfigManager.instance;
   }
 
-  // 初始化配置管理器（context 显式注入优先，否则回退 AppStorage）
+  // 暴露 context，供 service 层复用（替代旧的 AppStorage 全局 context）
+  getContext(): common.UIAbilityContext | null {
+    return this.context;
+  }
+
+  // 初始化配置管理器（必须显式注入 context）
   private async init(context?: common.UIAbilityContext): Promise<void> {
     Logger.info('ConfigManager.init 开始')
     
     try {
-      // 优先使用显式注入的 context（A5），否则从 AppStorage 获取
-      let uiContext = context;
-      if (!uiContext) {
-        uiContext = AppStorage.get('uiContext') as common.UIAbilityContext;
-      }
+      const uiContext = context;
       Logger.info('ConfigManager.init: uiContext - ' + (uiContext ? '存在' : '不存在'))
       
       if (!uiContext) {
@@ -61,8 +64,10 @@ export class ConfigManager {
       
       // 同步字体缩放系数到 AppStorage（更新计划一期；供全局文本缩放，避免重启后丢失）
       AppStorage.setOrCreate('fontScale', this.getFontScale(this.getFontSize()));
+      UiStateV2.getInstance().fontScale = this.getFontScale(this.getFontSize());
       // 同步隐私模式到 AppStorage（供记录页亚克力模糊遮罩等响应）
       AppStorage.setOrCreate('privacyMode', this.getPrivacyMode());
+      UiStateV2.getInstance().privacyMode = this.getPrivacyMode();
     } catch (error) {
       Logger.error('ConfigManager init failed: ' + JSON.stringify(error));
       // 使用默认配置
@@ -126,7 +131,7 @@ export class ConfigManager {
     try {
       // 更新修改时间
       this.config.metadata.updatedAt = new Date().toISOString();
-      
+
       const configStr = JSON.stringify(this.config);
       Logger.info('saveConfig: 配置字符串长度: ' + configStr.length)
       
@@ -192,21 +197,6 @@ export class ConfigManager {
   getThemeColor(): string {
     const config = this.getConfig();
     return config.settings.themeColor || DEFAULT_THEME_COLOR;
-  }
-
-  // 获取云存储配置（图片存储优化 M2；未配置返回 null）
-  getCosConfig(): CosConfig | null {
-    const config = this.getConfig();
-    return config.settings.cosConfig || null;
-  }
-
-  // 设置云存储配置并保存（图片存储优化 M2）
-  async setCosConfig(cosConfig: CosConfig): Promise<boolean> {
-    if (!this.config) {
-      return false;
-    }
-    this.config.settings.cosConfig = cosConfig;
-    return await this.saveConfig();
   }
 
   // 设置主题主色并保存（主题配色）
@@ -299,7 +289,12 @@ export class ConfigManager {
     this.config.settings.fontSize = fontSize;
     const success = await this.saveConfig();
     if (success) {
-      AppStorage.setOrCreate('fontScale', this.getFontScale(fontSize));
+      const scale = this.getFontScale(fontSize);
+      AppStorage.setOrCreate('fontScale', scale);
+      UiStateV2.getInstance().fontScale = scale;
+      if (this.context) {
+        FontScaleUtils.apply(this.context, scale);
+      }
     }
     return success;
   }
@@ -331,6 +326,7 @@ export class ConfigManager {
     if (success) {
       // 同步 AppStorage，驱动记录页隐私模糊遮罩实时生效
       AppStorage.setOrCreate('privacyMode', enabled);
+      UiStateV2.getInstance().privacyMode = enabled;
     }
     return success;
   }
@@ -342,6 +338,7 @@ export class ConfigManager {
     if (success) {
       // 同步 AppStorage（重置后隐私模式等全局状态即时复位；复查 nit）
       AppStorage.setOrCreate('privacyMode', false);
+      UiStateV2.getInstance().privacyMode = false;
     }
     return success;
   }

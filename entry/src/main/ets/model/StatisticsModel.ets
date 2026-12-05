@@ -147,6 +147,7 @@ export class StatisticsUtils {
    */
   static getLifeMilestones(birthDate: Date, targetAge: number, now?: Date): LifeMilestone[] {
     const safeTarget = targetAge > 0 ? targetAge : 80
+    const targetDays = safeTarget * 365
     const livedDays = TimeUtils.getDayOfLife(birthDate, now)
     const base = birthDate.getTime()
 
@@ -161,13 +162,16 @@ export class StatisticsUtils {
       ['age_50', 50 * 365],
       ['three_quarters_target', Math.floor(safeTarget * 3 / 4) * 365],
       ['days_30000', 30000],
-      ['target', safeTarget * 365]
+      ['target', targetDays]
     ]
 
-    // 按天数去重（同日保留先出现者）并升序
+    // 超出目标年龄的里程碑无意义（target 除外），按天数去重（同日保留先出现者）并升序
     const seen = new Set<number>()
     const sorted: Array<[string, number]> = []
     for (const candidate of candidates) {
+      if (candidate[0] !== 'target' && candidate[1] >= targetDays) {
+        continue
+      }
       if (!seen.has(candidate[1])) {
         seen.add(candidate[1])
         sorted.push(candidate)

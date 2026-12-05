@@ -50,6 +50,15 @@ export class ColorUtils {
   }
 
   /**
+   * 图标容器底色：浅色模式用传入的浅色，深色模式用同色调半透明，避免浅色块刺眼
+   * @param lightColor 浅色模式底色（如 '#E3F2FD'）
+   * @param isDark 是否深色模式
+   */
+  static iconBackground(lightColor: string, isDark: boolean): string {
+    return isDark ? ColorUtils.withAlpha(lightColor, 60) : lightColor
+  }
+
+  /**
    * 调亮颜色（向白色靠拢）
    * @param hexColor 十六进制颜色，如 '#007DFF'
    * @param ratio 调亮比例 0-1（如 0.2 = 调亮 20%）
@@ -84,6 +93,6 @@ export class ColorUtils {
       const clamped = v < 0 ? 0 : (v > 255 ? 255 : v)
       return clamped.toString(16).padStart(2, '0')
     }
-    return '#' + toHex(lr) + toHex(lg) + toHex(lb)
+    return ('#' + toHex(lr) + toHex(lg) + toHex(lb)).toUpperCase()
   }
 }

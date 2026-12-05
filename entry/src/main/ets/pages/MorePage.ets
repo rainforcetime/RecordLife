@@ -1,6 +1,7 @@
 // 更多设置页面：pages/MorePage.ets
 import { common } from '@kit.AbilityKit'
 import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ThemeStateV2, UiStateV2 } from '../config/GlobalStateV2'
 import { SettingItemWithAction } from '../components/setting/SettingItemWithAction'
 import { SettingItemWithSwitch } from '../components/setting/SettingItemWithSwitch'
 import { SettingItem } from '../components/setting/SettingItem'
@@ -10,17 +11,18 @@ import { promptAction, PromptAction } from '@kit.ArkUI'
 import { BackupManager } from '../service/BackupManager'
 import { MorePageBackupHandler } from '../common/handlers/MorePageBackupHandler'
 import { MorePageConfigHandler } from '../common/handlers/MorePageConfigHandler'
-import { CosConfig } from '../model/UserConfigModel'
 import { Logger } from '../common/utils/Logger'
+import { ColorUtils } from '../common/ColorUtils'
 import { ResourceUtils } from '../common/utils/ResourceUtils'
 
-// 导出进度弹窗（AppStorage 驱动进度与消息）
-@CustomDialog
+// 导出进度弹窗（UiStateV2 驱动进度与消息）
+@ComponentV2
 struct ExportProgressDialog {
-  controller: CustomDialogController
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  @StorageLink('exportProgress') progress: number = 0
-  @StorageLink('exportProgressMsg') message: string = ''
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
+  @Local uiState: UiStateV2 = UiStateV2.getInstance()
+  private get progress(): number { return this.uiState.exportProgress }
+  private get message(): string { return this.uiState.exportProgressMsg }
 
   build() {
     Column() {
@@ -38,7 +40,7 @@ struct ExportProgressDialog {
         .backgroundColor(this.themeColors.divider)
         .borderRadius(3)
     }
-    .width('72%')
+    .width('100%')
     .padding(20)
     .backgroundColor(this.themeColors.cardBackground)
     .borderRadius(16)
@@ -46,13 +48,14 @@ struct ExportProgressDialog {
 }
 
 // 导出选项弹窗
-@CustomDialog
+@ComponentV2
 struct ExportOptionDialog {
-  controller: CustomDialogController
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  onExportConfig: () => void = () => {}
-  onExportBackup: () => void = () => {}
-  onExportAll: () => void = () => {}
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
+  @Event onExportConfig: () => void = () => {}
+  @Event onExportBackup: () => void = () => {}
+  @Event onExportAll: () => void = () => {}
+  @Event onClose: () => void = () => {}
 
   build() {
     Column() {
@@ -68,10 +71,11 @@ struct ExportOptionDialog {
           label: $r('app.string.user_config'),
           summary: $r('app.string.option_config_summary'),
           icon: '⚙️',
-          iconBg: '#F5F5F5'
+          iconBg: ColorUtils.iconBackground('#F5F5F5', this.themeColors.isDark),
+          themeColors: this.themeColors
         })
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
           this.onExportConfig()
         })
 
@@ -84,10 +88,11 @@ struct ExportOptionDialog {
           label: $r('app.string.now_record_backup'),
           summary: $r('app.string.option_backup_summary'),
           icon: '📦',
-          iconBg: '#E3F2FD'
+          iconBg: ColorUtils.iconBackground('#E3F2FD', this.themeColors.isDark),
+          themeColors: this.themeColors
         })
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
           this.onExportBackup()
         })
 
@@ -100,10 +105,11 @@ struct ExportOptionDialog {
           label: $r('app.string.all'),
           summary: $r('app.string.option_all_summary'),
           icon: '🗂️',
-          iconBg: '#E8F5E9'
+          iconBg: ColorUtils.iconBackground('#E8F5E9', this.themeColors.isDark),
+          themeColors: this.themeColors
         })
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
           this.onExportAll()
         })
       }
@@ -121,10 +127,10 @@ struct ExportOptionDialog {
         .fontColor(this.themeColors.textSecondary)
         .borderRadius(22)
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
         })
     }
-    .width('82%')
+    .width('100%')
     .padding(20)
     .backgroundColor(this.themeColors.cardBackground)
     .borderRadius(16)
@@ -132,13 +138,14 @@ struct ExportOptionDialog {
 }
 
 // 导入选项弹窗
-@CustomDialog
+@ComponentV2
 struct ImportOptionDialog {
-  controller: CustomDialogController
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  onImportConfig: () => void = () => {}
-  onImportBackup: () => void = () => {}
-  onImportAll: () => void = () => {}
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
+  @Event onImportConfig: () => void = () => {}
+  @Event onImportBackup: () => void = () => {}
+  @Event onImportAll: () => void = () => {}
+  @Event onClose: () => void = () => {}
 
   build() {
     Column() {
@@ -154,10 +161,11 @@ struct ImportOptionDialog {
           label: $r('app.string.user_config'),
           summary: $r('app.string.option_config_summary'),
           icon: '⚙️',
-          iconBg: '#F5F5F5'
+          iconBg: ColorUtils.iconBackground('#F5F5F5', this.themeColors.isDark),
+          themeColors: this.themeColors
         })
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
           this.onImportConfig()
         })
 
@@ -170,10 +178,11 @@ struct ImportOptionDialog {
           label: $r('app.string.now_record_backup'),
           summary: $r('app.string.option_backup_summary'),
           icon: '📥',
-          iconBg: '#E3F2FD'
+          iconBg: ColorUtils.iconBackground('#E3F2FD', this.themeColors.isDark),
+          themeColors: this.themeColors
         })
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
           this.onImportBackup()
         })
 
@@ -186,10 +195,11 @@ struct ImportOptionDialog {
           label: $r('app.string.all'),
           summary: $r('app.string.option_all_summary'),
           icon: '🗂️',
-          iconBg: '#E0F7FA'
+          iconBg: ColorUtils.iconBackground('#E0F7FA', this.themeColors.isDark),
+          themeColors: this.themeColors
         })
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
           this.onImportAll()
         })
       }
@@ -207,30 +217,133 @@ struct ImportOptionDialog {
         .fontColor(this.themeColors.textSecondary)
         .borderRadius(22)
         .onClick(() => {
-          this.controller.close()
+          this.onClose()
         })
     }
-    .width('82%')
+    .width('100%')
     .padding(20)
     .backgroundColor(this.themeColors.cardBackground)
     .borderRadius(16)
   }
 }
 
-@Entry
-@Component
-struct MorePage {
+@ComponentV2
+export struct MorePage {
+  pathStack: NavPathStack = new NavPathStack()
   // 主题颜色配置（响应式）
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   
   private context: common.UIAbilityContext | null = null
   private configManager: ConfigManager | null = null
   private backupManager: BackupManager | null = null
   private promptAction: PromptAction = this.getUIContext().getPromptAction()
   
-  // 导出弹窗控制器
-  private exportDialogController: CustomDialogController = new CustomDialogController({
-    builder: ExportOptionDialog({
+  // 导出弹窗 ID（openCustomDialog）
+  @Local exportDialogId: number = -1
+  
+  // 导入弹窗 ID（openCustomDialog）
+  @Local importDialogId: number = -1
+
+  // 导出进度弹窗 ID（openCustomDialog）
+  @Local exportProgressDialogId: number = -1
+
+  private openExportDialog() {
+    try {
+      this.getUIContext().getPromptAction().openCustomDialog({
+        builder: () => {
+          this.ExportOptionDialogBuilder()
+        },
+        autoCancel: true,
+        alignment: DialogAlignment.Center,
+        width: '90%'
+      }).then((id: number) => {
+        this.exportDialogId = id
+      }).catch(() => {
+        this.exportDialogId = -1
+      })
+    } catch (error) {
+      Logger.error('openExportDialog failed: ' + JSON.stringify(error))
+    }
+  }
+
+  private closeExportDialog() {
+    try {
+      if (this.exportDialogId >= 0) {
+        this.getUIContext().getPromptAction().closeCustomDialog(this.exportDialogId)
+      }
+    } catch (error) {
+      Logger.error('closeExportDialog failed: ' + JSON.stringify(error))
+    } finally {
+      this.exportDialogId = -1
+    }
+  }
+
+  private openImportDialog() {
+    try {
+      this.getUIContext().getPromptAction().openCustomDialog({
+        builder: () => {
+          this.ImportOptionDialogBuilder()
+        },
+        autoCancel: true,
+        alignment: DialogAlignment.Center,
+        width: '90%'
+      }).then((id: number) => {
+        this.importDialogId = id
+      }).catch(() => {
+        this.importDialogId = -1
+      })
+    } catch (error) {
+      Logger.error('openImportDialog failed: ' + JSON.stringify(error))
+    }
+  }
+
+  private closeImportDialog() {
+    try {
+      if (this.importDialogId >= 0) {
+        this.getUIContext().getPromptAction().closeCustomDialog(this.importDialogId)
+      }
+    } catch (error) {
+      Logger.error('closeImportDialog failed: ' + JSON.stringify(error))
+    } finally {
+      this.importDialogId = -1
+    }
+  }
+
+  private openExportProgressDialog() {
+    try {
+      this.getUIContext().getPromptAction().openCustomDialog({
+        builder: () => {
+          this.ExportProgressDialogBuilder()
+        },
+        autoCancel: false,
+        alignment: DialogAlignment.Center,
+        width: '72%'
+      }).then((id: number) => {
+        this.exportProgressDialogId = id
+      }).catch(() => {
+        this.exportProgressDialogId = -1
+      })
+    } catch (error) {
+      Logger.error('openExportProgressDialog failed: ' + JSON.stringify(error))
+    }
+  }
+
+  private closeExportProgressDialog() {
+    try {
+      if (this.exportProgressDialogId >= 0) {
+        this.getUIContext().getPromptAction().closeCustomDialog(this.exportProgressDialogId)
+      }
+    } catch (error) {
+      Logger.error('closeExportProgressDialog failed: ' + JSON.stringify(error))
+    } finally {
+      this.exportProgressDialogId = -1
+    }
+  }
+
+  @Builder
+  ExportOptionDialogBuilder() {
+    ExportOptionDialog({
       onExportConfig: () => {
         this.onExportConfig()
       },
@@ -239,15 +352,16 @@ struct MorePage {
       },
       onExportAll: () => {
         this.onExportAll()
+      },
+      onClose: () => {
+        this.closeExportDialog()
       }
-    }),
-    autoCancel: true,
-    customStyle: true
-  })
-  
-  // 导入弹窗控制器
-  private importDialogController: CustomDialogController = new CustomDialogController({
-    builder: ImportOptionDialog({
+    })
+  }
+
+  @Builder
+  ImportOptionDialogBuilder() {
+    ImportOptionDialog({
       onImportConfig: () => {
         this.onImportConfig()
       },
@@ -256,24 +370,17 @@ struct MorePage {
       },
       onImportAll: () => {
         this.onImportAll()
+      },
+      onClose: () => {
+        this.closeImportDialog()
       }
-    }),
-    autoCancel: true,
-    customStyle: true
-  })
+    })
+  }
 
-  // 当前云存储配置（初始化时读取；声明在弹窗控制器之前，避免字段初始化顺序问题）
-  @State cosConfig: CosConfig | null = null
-
-  // 云存储总开关状态（读取自 cosConfig.enabled，默认关闭展示）
-  @State cloudEnabled: boolean = false
-
-  // 导出进度弹窗控制器（导出全部时展示打包进度）
-  private exportProgressDialogController: CustomDialogController = new CustomDialogController({
-    builder: ExportProgressDialog({}),
-    autoCancel: false,
-    customStyle: true
-  })
+  @Builder
+  ExportProgressDialogBuilder() {
+    ExportProgressDialog()
+  }
 
   // 页面初始化
   async aboutToAppear() {
@@ -289,19 +396,14 @@ struct MorePage {
       // 初始化备份管理器
       this.backupManager = await BackupManager.getInstance(this.context)
       Logger.info('MorePage: backupManager 已初始化 - ' + (this.backupManager ? '成功' : '失败'))
-
-      // 读取云存储配置（图片存储优化 M2）
-      this.cosConfig = this.configManager.getCosConfig()
-      this.cloudEnabled = this.cosConfig ? this.cosConfig.enabled !== false : false
-      Logger.info('MorePage: cosConfig - ' + (this.cosConfig ? '已配置' : '未配置') +
-        ' enabled=' + this.cloudEnabled)
     } catch (error) {
       Logger.error('MorePage 初始化失败: ' + JSON.stringify(error))
     }
   }
   
   build() {
-    Column() {
+    NavDestination() {
+      Column() {
       // 页面标题
       Row() {
         // 返回按钮
@@ -314,6 +416,7 @@ struct MorePage {
         .width(44)
         .height(44)
         .justifyContent(FlexAlign.Center)
+        .accessibilityText($r('app.string.a11y_back'))
         .onClick(() => {
           this.goBack()
         })
@@ -347,6 +450,11 @@ struct MorePage {
     .width('100%')
     .height('100%')
     .backgroundColor(this.themeColors.background)
+    }
+    .hideTitleBar(true)
+    .onReady((context: NavDestinationContext) => {
+      this.pathStack = context.pathStack
+    })
   }
   
   // 功能列表组件（分组 + 图标容器，更多页 UI 统一，与其他页面一致）
@@ -355,13 +463,14 @@ struct MorePage {
     Column() {
       // 分组：数据管理
       this.GroupTitle($r('app.string.settings_group_data'))
-      SettingsGroupCard() {
+      SettingsGroupCard({ themeColors: this.themeColors }) {
         // 导出
         SettingItemWithAction({
           label: $r('app.string.export'),
           summary: $r('app.string.export_summary'),
           icon: '📤',
-          iconBg: '#E3F2FD',
+          iconBg: ColorUtils.iconBackground('#E3F2FD', this.themeColors.isDark),
+          themeColors: this.themeColors,
           onAction: () => {
             this.showExportDialog()
           }
@@ -376,42 +485,26 @@ struct MorePage {
           label: $r('app.string.import'),
           summary: $r('app.string.import_summary'),
           icon: '📥',
-          iconBg: '#E8F5E9',
+          iconBg: ColorUtils.iconBackground('#E8F5E9', this.themeColors.isDark),
+          themeColors: this.themeColors,
           onAction: () => {
             this.showImportDialog()
           }
         })
 
-        Divider()
-          .color(this.themeColors.divider)
-          .height(0.5)
-
-        // 云存储（图片存储优化 M2：本地压缩 + 云端原图；行右侧总开关，点击行打开配置）
-        SettingItemWithSwitch({
-          label: $r('app.string.cloud_storage'),
-          summary: $r('app.string.cloud_storage_summary'),
-          icon: '☁️',
-          iconBg: '#E1F5FE',
-          isOn: this.cloudEnabled,
-          onChange: (isOn: boolean) => {
-            this.onCloudSwitchChange(isOn)
-          }
-        })
-        .onClick(() => {
-          this.showCloudDialog()
-        })
       }
 
       // 分组：危险操作
       this.GroupTitle($r('app.string.settings_group_danger'))
-      SettingsGroupCard() {
+      SettingsGroupCard({ themeColors: this.themeColors }) {
         // 重置应用
         SettingItemWithAction({
           label: $r('app.string.reset_app'),
           summary: $r('app.string.reset_summary'),
           isDestructive: true,
           icon: '🗑️',
-          iconBg: '#FFEBEE',
+          iconBg: ColorUtils.iconBackground('#FFEBEE', this.themeColors.isDark),
+          themeColors: this.themeColors,
           onAction: () => {
             this.onResetApp()
           }
@@ -434,41 +527,17 @@ struct MorePage {
   
   // 显示导出选择对话框
   private showExportDialog() {
-    this.exportDialogController.open()
+    this.openExportDialog()
   }
   
   // 显示导入选择对话框
   private showImportDialog() {
-    this.importDialogController.open()
-  }
-
-  // 打开云存储设置页面（图片存储优化：弹窗改为独立可滚动页面）
-  private showCloudDialog() {
-    try {
-      this.getUIContext().getRouter().pushUrl({
-        url: 'pages/CloudStoragePage'
-      })
-    } catch (error) {
-      Logger.error('页面跳转失败: ' + JSON.stringify(error))
-    }
-  }
-
-  // 云存储总开关切换（配置保留，仅启停）
-  private async onCloudSwitchChange(isOn: boolean) {
-    this.cloudEnabled = isOn
-    if (!this.configManager) {
-      return
-    }
-    const cur: CosConfig = this.cosConfig ? this.cosConfig :
-      { region: '', bucket: '', secretId: '', secretKey: '' }
-    cur.enabled = isOn
-    this.cosConfig = cur
-    await this.configManager.setCosConfig(cur)
+    this.openImportDialog()
   }
 
   // 返回处理
   private goBack() {
-    this.getUIContext().getRouter().back()
+    this.pathStack.pop()
   }
   
   // 导出配置处理
@@ -539,9 +608,9 @@ struct MorePage {
     }
     
     // 显示导出进度弹窗
-    AppStorage.setOrCreate('exportProgress', 5)
-    AppStorage.setOrCreate('exportProgressMsg', ResourceUtils.getString(this.context.resourceManager, 'export_progress_config'))
-    this.exportProgressDialogController.open()
+    UiStateV2.getInstance().exportProgress = 5
+    UiStateV2.getInstance().exportProgressMsg = ResourceUtils.getString(this.context.resourceManager, 'export_progress_config')
+    this.openExportProgressDialog()
     
     try {
       await MorePageBackupHandler.exportAll(
@@ -549,15 +618,15 @@ struct MorePage {
         this.configManager,
         this.promptAction,
         (percent: number, message: string) => {
-          AppStorage.setOrCreate('exportProgress', percent)
-          AppStorage.setOrCreate('exportProgressMsg', message)
+          UiStateV2.getInstance().exportProgress = percent
+          UiStateV2.getInstance().exportProgressMsg = message
         }
       )
     } finally {
       // 无论成功失败都关闭进度弹窗
-      this.exportProgressDialogController.close()
-      AppStorage.setOrCreate('exportProgress', 0)
-      AppStorage.setOrCreate('exportProgressMsg', '')
+      this.closeExportProgressDialog()
+      UiStateV2.getInstance().exportProgress = 0
+      UiStateV2.getInstance().exportProgressMsg = ''
     }
   }
   
@@ -593,4 +662,9 @@ struct MorePage {
       this.getUIContext()
     )
   }
+}
+
+@Builder
+export function MorePageBuilder() {
+  MorePage()
 }

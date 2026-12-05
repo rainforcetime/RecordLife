@@ -3,29 +3,27 @@ import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
 import { ResourceUtils } from '../../common/utils/ResourceUtils'
 import { Logger } from '../../common/utils/Logger'
 
-@CustomDialog
+@ComponentV2
 export struct EditProfileDialog {
   // 编辑字段状态
-  @State editName: string = ''
-  @State editBirthday: string = ''
-  @State editGender: string = ''
-  @State selectedGenderIndex: number = 0
-  @State editSignature: string = ''
+  @Local editName: string = ''
+  @Local editBirthday: string = ''
+  @Local editGender: string = ''
+  @Local selectedGenderIndex: number = 0
+  @Local editSignature: string = ''
 
   // 回调函数
-  onSave: (name: string, birthday: string, gender: string, signature: string) => void = () => {}
-
-  // 弹窗控制器
-  controller: CustomDialogController
+  @Event onSave: (name: string, birthday: string, gender: string, signature: string) => void = () => {}
+  @Event onClose: () => void = () => {}
 
   // 接收父组件传递的数据
-  @Prop userName: string = ''
-  @Prop userBirthday: string = ''
-  @Prop userGender: string = ''
-  @Prop userSignature: string = ''
+  @Param userName: string = ''
+  @Param userBirthday: string = ''
+  @Param userGender: string = ''
+  @Param userSignature: string = ''
   
   // 主题颜色配置
-  @Prop themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
 
   aboutToAppear() {
     // 初始化编辑字段
@@ -187,7 +185,7 @@ export struct EditProfileDialog {
           .width(100)
           .height(40)
           .onClick(() => {
-            this.controller.close()
+            this.onClose()
           })
 
         Blank().width(20)
@@ -209,14 +207,14 @@ export struct EditProfileDialog {
             this.onSave(this.editName.trim(), this.editBirthday, this.editGender, this.editSignature.trim())
 
             // 关闭弹窗
-            this.controller.close()
+            this.onClose()
           })
       }
       .width('100%')
       .justifyContent(FlexAlign.Center)
       .margin({ top: 10, bottom: 20 })
     }
-    .width(320)
+    .width('100%')
     .backgroundColor(this.themeColors.cardBackground)
     .borderRadius(15)
     .padding({ left: 20, right: 20 })

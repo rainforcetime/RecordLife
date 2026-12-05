@@ -41,6 +41,9 @@ export interface ThemeColors {
   avatarBorder: string;         // 头像边框色
   iconColor: string;            // 图标颜色
   overlay: string;              // 遮罩层颜色
+
+  // 模式标识（避免通过 textPrimary 比较判断深浅色）
+  isDark: boolean;
 }
 
 // 浅色模式配色方案
@@ -73,7 +76,8 @@ export const LightTheme: ThemeColors = {
   // 特殊元素
   avatarBorder: '#E0E0E0',
   iconColor: '#666666',
-  overlay: 'rgba(0, 0, 0, 0.4)'
+  overlay: 'rgba(0, 0, 0, 0.4)',
+  isDark: false
 }
 
 // 深色模式配色方案
@@ -106,7 +110,8 @@ export const DarkTheme: ThemeColors = {
   // 特殊元素
   avatarBorder: '#4D4D4D',
   iconColor: '#B3B3B3',
-  overlay: 'rgba(0, 0, 0, 0.6)'
+  overlay: 'rgba(0, 0, 0, 0.6)',
+  isDark: true
 }
 
 // 主题类型
@@ -141,7 +146,8 @@ export class ThemeConfig {
       shadow: base.shadow,
       avatarBorder: base.avatarBorder,
       iconColor: base.iconColor,
-      overlay: base.overlay
+      overlay: base.overlay,
+      isDark: base.isDark
     }
     return colors
   }

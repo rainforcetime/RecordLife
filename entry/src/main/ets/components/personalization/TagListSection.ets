@@ -1,10 +1,12 @@
 // 个性化管理 - 标签管理组件（页面化拆分，个性化管理 UI 优化）
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 import { Tag } from '../../common/types'
 import { TagService } from '../../service/TagService'
 import { common } from '@kit.AbilityKit'
 import { RefreshManager } from '../../common/managers/RefreshManager'
 import { Logger } from '../../common/utils/Logger'
+import { ColorContrast } from '../../common/utils/ColorContrast'
 
 // 预设可选颜色
 const PRESET_COLORS: string[] = [
@@ -21,22 +23,23 @@ const PRESET_ICONS: string[] = [
   '📷', '🐱', '🌸', '☕', '🎂', '🚗', '💻', '📱'
 ]
 
-@Component
+@ComponentV2
 export struct TagListSection {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
 
   // 自定义标签列表
-  @State private customTags: Tag[] = []
+  @Local private customTags: Tag[] = []
 
   // 编辑/新增状态
-  @State private isEditing: boolean = false
-  @State private editingTag: Tag = { id: '', name: '', color: '#4A90D9', icon: '' }
-  @State private editTagName: string = ''
-  @State private isNewTag: boolean = true
+  @Local private isEditing: boolean = false
+  @Local private editingTag: Tag = { id: '', name: '', color: '#4A90D9', icon: '' }
+  @Local private editTagName: string = ''
+  @Local private isNewTag: boolean = true
 
   // 颜色/图标选择器展开
-  @State private showColorPicker: boolean = false
-  @State private showIconPicker: boolean = false
+  @Local private showColorPicker: boolean = false
+  @Local private showIconPicker: boolean = false
 
   private tagService: TagService | null = null
 
@@ -224,8 +227,11 @@ export struct TagListSection {
             ListItem() {
               Row() {
                 // 颜色圆点
-                Circle({ width: 12, height: 12 })
-                  .fill(tag.color)
+                Column()
+                  .width(12)
+                  .height(12)
+                  .borderRadius(6)
+                  .backgroundColor(tag.color)
                   .margin({ right: 10 })
 
                 // 图标
@@ -304,6 +310,7 @@ export struct TagListSection {
         SymbolGlyph($r('sys.symbol.chevron_left'))
           .fontSize(20)
           .fontColor([this.themeColors.iconColor])
+          .accessibilityText($r('app.string.a11y_back'))
           .onClick(() => {
             this.cancelEdit()
           })
@@ -356,8 +363,11 @@ export struct TagListSection {
 
       // 当前颜色预览
       Row() {
-        Circle({ width: 24, height: 24 })
-          .fill(this.editingTag.color)
+        Column()
+          .width(24)
+          .height(24)
+          .borderRadius(12)
+          .backgroundColor(this.editingTag.color)
 
         Text(this.editingTag.color)
           .fontSize(14)
@@ -385,10 +395,12 @@ export struct TagListSection {
         Flex({ wrap: FlexWrap.Wrap, alignContent: FlexAlign.Start }) {
           ForEach(PRESET_COLORS, (color: string) => {
             Column() {
-              Circle({ width: 28, height: 28 })
-                .fill(color)
-                .stroke(this.editingTag.color === color ? '#FFFFFF' : 'transparent')
-                .strokeWidth(2)
+              Column()
+                .width(28)
+                .height(28)
+                .borderRadius(14)
+                .backgroundColor(color)
+                .border({ width: this.editingTag.color === color ? 2 : 0, color: this.themeColors.textPrimary })
             }
             .width(36)
             .height(36)
@@ -497,7 +509,9 @@ export struct TagListSection {
 
         Text(this.editTagName ? this.editTagName : $r('app.string.tag_preview'))
           .fontSize(14)
-          .fontColor(this.editTagName ? '#FFFFFF' : this.themeColors.textTertiary)
+          .fontColor(this.editTagName
+            ? ColorContrast.getOnColor(this.editingTag.color)
+            : this.themeColors.textTertiary)
           .margin({ left: this.editingTag.icon ? 4 : 0 })
       }
       .padding({ left: 12, right: 12, top: 6, bottom: 6 })

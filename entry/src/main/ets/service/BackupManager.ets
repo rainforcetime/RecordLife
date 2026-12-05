@@ -27,7 +27,7 @@ export class BackupManager {
   
   private constructor() {}
   
-  // 获取单例实例（支持显式注入 context，A5；未传时回退 AppStorage）
+  // 获取单例实例（显式注入 context，A5）
   static async getInstance(context?: common.UIAbilityContext): Promise<BackupManager> {
     if (!BackupManager.instance) {
       BackupManager.instance = new BackupManager()
@@ -38,21 +38,13 @@ export class BackupManager {
     return BackupManager.instance
   }
   
-  // 初始化（context 显式注入优先，否则回退 AppStorage）
+  // 初始化（必须显式注入 context）
   private async init(context?: common.UIAbilityContext): Promise<void> {
     Logger.info('[BackupManager] init 开始')
     
-    // 获取上下文（注入优先，A5）
-    let uiContext = context
+    const uiContext = context
     if (!uiContext) {
-      uiContext = AppStorage.get('uiContext') as common.UIAbilityContext
-    }
-    if (!uiContext) {
-      uiContext = AppStorage.get('context') as common.UIAbilityContext
-    }
-    
-    if (!uiContext) {
-      Logger.error('[BackupManager] uiContext 获取失败')
+      Logger.error('[BackupManager] context 未注入，初始化终止')
       return
     }
     
@@ -72,8 +64,8 @@ export class BackupManager {
       
       // 1. 创建临时目录
       const tempDir = `${this.context.cacheDir}/${this.TEMP_DIR}`
-      if (!fileIo.accessSync(tempDir)) {
-        fileIo.mkdirSync(tempDir)
+      if (!(await fileIo.access(tempDir))) {
+        await fileIo.mkdir(tempDir)
       }
       
       // 2. 获取所有记录（直接读存储层，避免 service → viewmodel 反向依赖，P3）
@@ -102,16 +94,19 @@ export class BackupManager {
       // 4. 写入元数据文件
       const metadataPath = `${tempDir}/${this.METADATA_FILE}`
       const metadataStr = JSON.stringify(metadata, null, 2)
-      const metadataFile = fileIo.openSync(metadataPath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE)
-      fileIo.writeSync(metadataFile.fd, metadataStr)
-      fileIo.closeSync(metadataFile)
+      const metadataFile = await fileIo.open(metadataPath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE)
+      try {
+        await fileIo.write(metadataFile.fd, metadataStr)
+      } finally {
+        await fileIo.close(metadataFile)
+      }
       
       Logger.info('[BackupManager] 元数据文件已创建')
       
       // 5. 复制图片文件到临时目录
       const recordsDir = `${tempDir}/${this.RECORDS_DIR}`
-      if (!fileIo.accessSync(recordsDir)) {
-        fileIo.mkdirSync(recordsDir)
+      if (!(await fileIo.access(recordsDir))) {
+        await fileIo.mkdir(recordsDir)
       }
       
       let imageCount = 0
@@ -122,13 +117,13 @@ export class BackupManager {
             const sandboxPath = ImagePathUtils.uriToSandboxPath(imagePath)
             
             // 检查图片文件是否存在
-            if (fileIo.accessSync(sandboxPath)) {
+            if (await fileIo.access(sandboxPath)) {
               // 获取文件名
               const fileName = sandboxPath.split('/').pop() || `image_${record.id}_${imageCount}.jpg`
               const destPath = `${recordsDir}/${fileName}`
               
-              // 复制文件
-              fileIo.copyFileSync(sandboxPath, destPath)
+              // 复制文件（异步 IO）
+              await fileIo.copyFile(sandboxPath, destPath)
               imageCount++
             }
           }
@@ -152,7 +147,7 @@ export class BackupManager {
       Logger.info(`[BackupManager] 备份文件已创建: ${zipPath}`)
       
       // 7. 清理临时目录
-      this.deleteDirectory(tempDir)
+      await this.deleteDirectory(tempDir)
       
       return zipPath
     } catch (error) {
@@ -173,8 +168,8 @@ export class BackupManager {
       
       // 1. 创建临时解压目录
       const tempDir = `${this.context.cacheDir}/${this.TEMP_DIR}_restore`
-      if (!fileIo.accessSync(tempDir)) {
-        fileIo.mkdirSync(tempDir)
+      if (!(await fileIo.access(tempDir))) {
+        await fileIo.mkdir(tempDir)
       }
       
       // 2. 解压 zip 文件
@@ -187,17 +182,21 @@ export class BackupManager {
       
       // 3. 读取元数据
       const metadataPath = `${tempDir}/${this.METADATA_FILE}`
-      if (!fileIo.accessSync(metadataPath)) {
+      if (!(await fileIo.access(metadataPath))) {
         Logger.error('[BackupManager] 元数据文件不存在')
-        this.deleteDirectory(tempDir)
+        await this.deleteDirectory(tempDir)
         return false
       }
       
-      const metadataFile = fileIo.openSync(metadataPath, fileIo.OpenMode.READ_ONLY)
-      const stat = fileIo.statSync(metadataFile.fd)
-      const buffer = new ArrayBuffer(stat.size)
-      fileIo.readSync(metadataFile.fd, buffer)
-      fileIo.closeSync(metadataFile)
+      const metadataFile = await fileIo.open(metadataPath, fileIo.OpenMode.READ_ONLY)
+      let buffer: ArrayBuffer = new ArrayBuffer(0)
+      try {
+        const stat = await fileIo.stat(metadataFile.fd)
+        buffer = new ArrayBuffer(stat.size)
+        await fileIo.read(metadataFile.fd, buffer)
+      } finally {
+        await fileIo.close(metadataFile)
+      }
       
       // 使用 TextDecoder 将 ArrayBuffer 转换为字符串
       const decoder: util.TextDecoder = util.TextDecoder.create('utf-8')
@@ -211,18 +210,18 @@ export class BackupManager {
       const destRecordsDir = `${this.context.filesDir}/records`
       
       // 确保目标目录存在
-      if (!fileIo.accessSync(destRecordsDir)) {
-        fileIo.mkdirSync(destRecordsDir)
+      if (!(await fileIo.access(destRecordsDir))) {
+        await fileIo.mkdir(destRecordsDir)
       }
       
-      // 复制图片文件并更新记录中的路径
-      const updatedRecords: LifeRecord[] = metadata.records.map(record => {
+      // 复制图片文件并更新记录中的路径（异步 IO；逐条处理避免 map 内 await）
+      const updatedRecords: LifeRecord[] = []
+      for (const record of metadata.records) {
         const updatedRecord: LifeRecord = {
           id: record.id,
           timestamp: record.timestamp,
           content: record.content,
           imagePaths: undefined,
-          imageCloudKeys: record.imageCloudKeys,  // 透传云端原图 key（图片存储优化 M3，与本地路径无关）
           tags: record.tags,
           isPinned: record.isPinned,
           mood: record.mood,  // 修复：透传心情（此前恢复会丢 mood）
@@ -243,8 +242,8 @@ export class BackupManager {
               const destPath = `${destRecordsDir}/${fileName}`
               
               // 如果备份中有这个图片文件，复制并更新路径
-              if (fileIo.accessSync(srcPath)) {
-                fileIo.copyFileSync(srcPath, destPath)
+              if (await fileIo.access(srcPath)) {
+                await fileIo.copyFile(srcPath, destPath)
                 // 转换为 URI 格式
                 const newUri = ImagePathUtils.sandboxPathToUri(destPath)
                 newImagePaths.push(newUri)
@@ -257,8 +256,8 @@ export class BackupManager {
           }
         }
         
-        return updatedRecord
-      })
+        updatedRecords.push(updatedRecord)
+      }
       
       Logger.info(`[BackupManager] 图片文件已恢复，记录路径已更新`)
       
@@ -272,7 +271,7 @@ export class BackupManager {
       }
       
       // 6. 清理临时目录
-      this.deleteDirectory(tempDir)
+      await this.deleteDirectory(tempDir)
       
       return success
     } catch (error) {
@@ -299,21 +298,21 @@ export class BackupManager {
     }
   }
   
-  // 删除目录
-  private deleteDirectory(dirPath: string): void {
+  // 删除目录（异步 IO）
+  private async deleteDirectory(dirPath: string): Promise<void> {
     try {
-      if (fileIo.accessSync(dirPath)) {
-        const files = fileIo.listFileSync(dirPath)
+      if (await fileIo.access(dirPath)) {
+        const files = await fileIo.listFile(dirPath)
         for (const fileName of files) {
           const filePath = `${dirPath}/${fileName}`
-          const stat = fileIo.statSync(filePath)
+          const stat = await fileIo.stat(filePath)
           if (stat.isDirectory()) {
-            this.deleteDirectory(filePath)
+            await this.deleteDirectory(filePath)
           } else {
-            fileIo.unlinkSync(filePath)
+            await fileIo.unlink(filePath)
           }
         }
-        fileIo.rmdirSync(dirPath)
+        await fileIo.rmdir(dirPath)
       }
     } catch (error) {
       Logger.error('[BackupManager] 删除目录失败: ' + JSON.stringify(error))

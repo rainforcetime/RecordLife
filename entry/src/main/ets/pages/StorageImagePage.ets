@@ -2,7 +2,8 @@
 import { common } from '@kit.AbilityKit'
 import { fileIo as fs, fileUri, storageStatistics } from '@kit.CoreFileKit'
 import { promptAction, PromptAction } from '@kit.ArkUI'
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2 } from '../config/GlobalStateV2'
 import { RefreshManager } from '../common/managers/RefreshManager'
 import { Logger } from '../common/utils/Logger'
 import { StorageService } from '../service/StorageService'
@@ -18,38 +19,37 @@ interface ImageInfo {
   size: string           // 文件大小（格式化后）
   sizeBytes: number      // 文件大小（字节）
   path: string           // 文件路径
-  cloudKey: string       // 云端原图 key（图片存储优化 M3；无则空串）
 }
 
-@Entry
-@Component
-struct StorageImagePage {
+@ComponentV2
+export struct StorageImagePage {
+  pathStack: NavPathStack = new NavPathStack()
   // 主题颜色配置（响应式）
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   
   // 图片列表
-  @State imageList: ImageInfo[] = []
+  @Local imageList: ImageInfo[] = []
   
   // 加载状态
-  @State isLoading: boolean = true
+  @Local isLoading: boolean = true
 
   // 防重入标志（aboutToAppear 与 onPageShow 并发时只加载一次，避免图片列表重复）
   private loading: boolean = false
   
   // 图片总大小（字节）
-  @State totalImageSize: number = 0
+  @Local totalImageSize: number = 0
   
   // 设备可用存储空间（字节）
-  @State freeStorageSize: number = 0
+  @Local freeStorageSize: number = 0
   
   // 应用上下文
   private context: common.UIAbilityContext | null = null
 
   // 图片预览状态（点击查看大图）
-  @State private showImageViewer: boolean = false
-  @State private viewerUris: string[] = []
-  @State private viewerCloudKeys: string[] = []
-  @State private viewerIndex: number = 0
+  @Local private showImageViewer: boolean = false
+  @Local private viewerUris: string[] = []
+  @Local private viewerIndex: number = 0
   
   // 页面初始化
   async aboutToAppear() {
@@ -109,27 +109,8 @@ struct StorageImagePage {
       const recordsPath = `${this.context.filesDir}/records`
       Logger.info('[StorageImagePage] 记录图片目录路径: ' + recordsPath)
 
-      // 图片存储优化 M3：构建 文件名 → 云端原图 key 映射（供查看原图）
-      const cloudKeyMap = new Map<string, string>()
-      try {
-        const records = await RecordRepository.getRecords(this.context)
-        for (const record of records) {
-          if (!record.imagePaths || !record.imageCloudKeys) {
-            continue
-          }
-          for (let i = 0; i < record.imagePaths.length && i < record.imageCloudKeys.length; i++) {
-            const name = record.imagePaths[i].split('/').pop()
-            if (name && name.length > 0 && record.imageCloudKeys[i]) {
-              cloudKeyMap.set(name, record.imageCloudKeys[i])
-            }
-          }
-        }
-      } catch (error) {
-        Logger.error('[StorageImagePage] 构建云端key映射失败: ' + JSON.stringify(error))
-      }
-      
       // 检查目录是否存在
-      if (!fs.accessSync(recordsPath)) {
+      if (!(await fs.access(recordsPath))) {
         Logger.info('[StorageImagePage] 记录图片目录不存在')
         this.isLoading = false
         this.loading = false
@@ -139,7 +120,7 @@ struct StorageImagePage {
       }
       
       // 获取目录下的所有文件
-      const filenames = fs.listFileSync(recordsPath)
+      const filenames = await fs.listFile(recordsPath)
       Logger.info('[StorageImagePage] 找到文件数量: ' + filenames.length)
       
       // 过滤出图片文件（支持常见图片格式；排除 pending 原图副本 record_*_orig.jpg，防重复显示）
@@ -160,7 +141,7 @@ struct StorageImagePage {
           const fullPath = recordsPath + '/' + filename
           
           // 获取文件信息
-          const stat = fs.statSync(fullPath)
+          const stat = await fs.stat(fullPath)
           
           // 转换为URI
           const uri = fileUri.getUriFromPath(fullPath)
@@ -174,8 +155,7 @@ struct StorageImagePage {
             uri: uri,
             size: sizeStr,
             sizeBytes: stat.size,
-            path: fullPath,
-            cloudKey: cloudKeyMap.get(filename) ? cloudKeyMap.get(filename)! : ''
+            path: fullPath
           })
           
           // 累加图片总大小
@@ -246,7 +226,8 @@ struct StorageImagePage {
   }
   
   build() {
-    Column() {
+    NavDestination() {
+      Column() {
       // 页面标题区域
       Row() {
         // 返回按钮（44×44 点击区，与其他子页一致）
@@ -258,8 +239,9 @@ struct StorageImagePage {
         .width(44)
         .height(44)
         .justifyContent(FlexAlign.Center)
+        .accessibilityText($r('app.string.a11y_back'))
         .onClick(() => {
-          this.getUIContext().getRouter().back()
+          this.pathStack.pop()
         })
 
         SymbolGlyph($r('sys.symbol.folder_fill'))
@@ -357,7 +339,7 @@ struct StorageImagePage {
           .columnsTemplate('1fr 1fr 1fr')
           .rowsGap(12)
           .columnsGap(12)
-          .width('95%')
+          .width('90%')
           .padding({ bottom: 20 })
         }
         .width('100%')
@@ -384,6 +366,11 @@ struct StorageImagePage {
     .backgroundColor(this.themeColors.background)
     .bindContentCover($$this.showImageViewer, this.ImageViewerBuilder(), {
       modalTransition: ModalTransition.NONE
+    })
+    }
+    .hideTitleBar(true)
+    .onReady((context: NavDestinationContext) => {
+      this.pathStack = context.pathStack
     })
   }
   
@@ -449,8 +436,6 @@ struct StorageImagePage {
   // 打开图片全屏预览
   private openViewer(index: number) {
     this.viewerUris = this.imageList.map((item: ImageInfo) => item.uri)
-    // 图片存储优化 M3：云端原图 key 对齐图片列表
-    this.viewerCloudKeys = this.imageList.map((item: ImageInfo) => item.cloudKey ? item.cloudKey : '')
     this.viewerIndex = index
     this.showImageViewer = true
   }
@@ -460,11 +445,16 @@ struct StorageImagePage {
   ImageViewerBuilder() {
     ImageViewer({
       imageUris: this.viewerUris,
-      imageCloudKeys: this.viewerCloudKeys,
       currentIndex: this.viewerIndex,
+      themeColors: this.themeColors,
       onClose: () => {
         this.showImageViewer = false
       }
     })
   }
+}
+
+@Builder
+export function StorageImagePageBuilder() {
+  StorageImagePage()
 }

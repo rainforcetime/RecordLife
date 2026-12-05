@@ -1705,126 +1705,6 @@
       "value": "目标年龄 3/4"
     },
     {
-      "name": "cloud_storage",
-      "value": "云存储"
-    },
-    {
-      "name": "cloud_storage_summary",
-      "value": "原图存云端，本地只存压缩图"
-    },
-    {
-      "name": "cos_region",
-      "value": "地域"
-    },
-    {
-      "name": "cos_bucket",
-      "value": "Bucket"
-    },
-    {
-      "name": "cos_secret_id",
-      "value": "SecretId"
-    },
-    {
-      "name": "cos_secret_key",
-      "value": "SecretKey"
-    },
-    {
-      "name": "cloud_test",
-      "value": "测试连接"
-    },
-    {
-      "name": "cloud_test_success",
-      "value": "连接成功"
-    },
-    {
-      "name": "cloud_test_failed",
-      "value": "连接失败，请检查配置"
-    },
-    {
-      "name": "cloud_saved",
-      "value": "云存储配置已保存"
-    },
-    {
-      "name": "cloud_secret_warning",
-      "value": "密钥仅保存在本机，请妥善保管"
-    },
-    {
-      "name": "view_original",
-      "value": "查看原图"
-    },
-    {
-      "name": "cos_custom_domain",
-      "value": "自定义访问域名（可选）"
-    },
-    {
-      "name": "cos_domain_hint",
-      "value": "留空使用默认域名；中国大陆 bucket 建议在 COS 控制台配置自定义域名后填写"
-    },
-    {
-      "name": "cloud_upload_all",
-      "value": "上传全部图片"
-    },
-    {
-      "name": "cloud_upload_all_done",
-      "value": "已上传 %d 张图片"
-    },
-    {
-      "name": "cloud_upload_all_none",
-      "value": "没有待上传的图片"
-    },
-    {
-      "name": "cloud_upload_all_failed",
-      "value": "上传失败，请检查配置"
-    },
-    {
-      "name": "cloud_upload_all_partial",
-      "value": "已上传 %d 张，失败 %d 张"
-    },
-    {
-      "name": "cloud_dedupe_upload",
-      "value": "上传前去重"
-    },
-    {
-      "name": "cloud_dedupe_summary",
-      "value": "云端已有则跳过，节省流量"
-    },
-    {
-      "name": "cloud_upload_all_skipped",
-      "value": "已跳过 %d 张（云端已有）"
-    },
-    {
-      "name": "cloud_uploading",
-      "value": "正在上传"
-    },
-    {
-      "name": "cloud_delete_original",
-      "value": "上传后删除原图"
-    },
-    {
-      "name": "cloud_delete_original_summary",
-      "value": "云端已存原图后清理本地副本，节省空间；关闭则本地保留"
-    },
-    {
-      "name": "cloud_compress_quality",
-      "value": "压缩画质"
-    },
-    {
-      "name": "cloud_compress_quality_summary",
-      "value": "本地图片压缩比例（云端始终存原图）"
-    },
-    {
-      "name": "cloud_compress_high",
-      "value": "高清"
-    },
-    {
-      "name": "cloud_compress_balanced",
-      "value": "均衡"
-    },
-    {
-      "name": "cloud_compress_compact",
-      "value": "省空间"
-    },
-    {
       "name": "confirm_delete",
       "value": "确认删除"
     },
@@ -1914,7 +1794,7 @@
     },
     {
       "name": "privacy_body",
-      "value": "本应用记录数据默认仅存储于本机；开启云存储后，原图会经你配置的腾讯云 COS 上传至你的私有存储桶。记录与备份仅在你主动操作时导入导出。你随时可在「我的」中清除缓存、重置或备份数据。"
+      "value": "本应用记录数据仅存储于本机；记录与备份仅在你主动操作时导入导出。你随时可在「我的」中清除缓存、重置或备份数据。"
     },
     {
       "name": "license_title",
@@ -1923,6 +1803,26 @@
     {
       "name": "license_body",
       "value": "本项目基于 MIT License 开源。\nMIT License\n\nCopyright (c) 2026 rainforcetime\n\n特此免费授予任何获得本软件副本及相关文档文件（以下合称“软件”）的人不受限制地处置本软件的权利，包括但不限于使用、复制、修改、合并、发布、分发、再许可和/或销售本软件副本，并允许向其提供本软件的人这样做，但须符合以下条件：\n\n上述版权声明和本许可声明应包含在本软件的所有副本或实质性部分中。\n\n本软件按“原样”提供，不作任何明示或暗示的保证，包括但不限于适销性、特定用途适用性和非侵权性的保证。"
+    },
+    {
+      "name": "a11y_back",
+      "value": "返回"
+    },
+    {
+      "name": "a11y_previous_month",
+      "value": "上个月"
+    },
+    {
+      "name": "a11y_next_month",
+      "value": "下个月"
+    },
+    {
+      "name": "a11y_timeline_view",
+      "value": "时间线视图"
+    },
+    {
+      "name": "a11y_calendar_view",
+      "value": "日历视图"
     }
   ]
 }

@@ -1,6 +1,7 @@
 import { common } from '@kit.AbilityKit'
 import { TimeData } from '../../common/types'
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 import { ShareHomeCard } from '../share/ShareHomeCard'
 import { ShareUtils } from '../../common/utils/ShareUtils'
 import { ResourceUtils } from '../../common/utils/ResourceUtils'
@@ -10,19 +11,19 @@ import { Logger } from '../../common/utils/Logger'
  * 首页分享弹窗（更新计划五期：两处分享统一为 CustomDialog，居中缩放淡入动画）
  * 供截图组件 ShareHomeCard 展示 + 系统分享
  */
-@CustomDialog
+@ComponentV2
 export struct ShareHomeDialog {
-  controller: CustomDialogController
+  // 分享数据（由调用方传入）
+  @Param birthDate: Date = new Date()
+  @Param targetAge: number = 80
+  @Param timeData: TimeData = { years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0 }
+  @Param isRemainingMode: boolean = false
+  @Param isAccumulatedMode: boolean = false
 
-  // 分享数据（由调用方传入；CustomDialog 输入属性需默认值）
-  birthDate: Date = new Date()
-  targetAge: number = 80
-  timeData: TimeData = { years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0 }
-  isRemainingMode: boolean = false
-  isAccumulatedMode: boolean = false
-
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  @State isSharing: boolean = false
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
+  @Local isSharing: boolean = false
+  @Event onClose: () => void = () => {}
 
   build() {
     Column() {
@@ -57,7 +58,7 @@ export struct ShareHomeDialog {
           .borderRadius(22)
           .enabled(!this.isSharing)
           .onClick(() => {
-            this.controller.close()
+            this.onClose()
           })
 
         Button(this.isSharing ? $r('app.string.sharing_in_progress') : $r('app.string.share'))
@@ -75,7 +76,7 @@ export struct ShareHomeDialog {
       .width('100%')
       .padding({ left: 20, right: 20, top: 16, bottom: 20 })
     }
-    .width('90%')
+    .width('100%')
     .backgroundColor(this.themeColors.cardBackground)
     .borderRadius(4)
   }
@@ -103,7 +104,7 @@ export struct ShareHomeDialog {
       if (success) {
         Logger.info('[ShareHomeDialog] 分享成功')
         setTimeout(() => {
-          this.controller.close()
+          this.onClose()
           this.isSharing = false
         }, 500)
       } else {

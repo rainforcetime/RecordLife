@@ -1,14 +1,16 @@
 // 分享首页卡片组件：components/share/ShareHomeCard.ets
 // 专门用于生成首页分享图片的组件
 import { TimeData } from '../../common/types'
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 
-@Component
+@ComponentV2
 export struct ShareHomeCard {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
-  @Prop birthDate: Date = new Date('1990-01-01T00:00:00Z')
-  @Prop targetAge: number = 80
-  @Prop timeData: TimeData = {
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
+  @Param birthDate: Date = new Date('1990-01-01T00:00:00Z')
+  @Param targetAge: number = 80
+  @Param timeData: TimeData = {
     years: 0,
     months: 0,
     days: 0,
@@ -16,8 +18,8 @@ export struct ShareHomeCard {
     minutes: 0,
     seconds: 0
   }
-  @Prop isRemainingMode: boolean = false
-  @Prop isAccumulatedMode: boolean = true
+  @Param isRemainingMode: boolean = false
+  @Param isAccumulatedMode: boolean = true
   
   // 计算数值的显示权重（基于数值位数）
   private getValueWeight(value: number): number {

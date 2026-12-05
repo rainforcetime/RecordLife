@@ -1,28 +1,31 @@
 // 时间卡片组件：components/TimeCard.ets
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 
-@Component
+@ComponentV2
 export struct TimeCard {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   
-  @Prop @Watch('onValueChange') value: number = 0
-  @Prop label: ResourceStr = ''
-  @Prop description: ResourceStr = ''
-  @Prop cardColor: string = ''
-  @Prop valueColor: string = ''
-  @Prop labelColor: string = ''
-  @Prop valueFontSize: number = 36
+  @Param value: number = 0
+  @Param label: ResourceStr = ''
+  @Param description: ResourceStr = ''
+  @Param cardColor: string = ''
+  @Param valueColor: string = ''
+  @Param labelColor: string = ''
+  @Param valueFontSize: number = 36
   
   // 动画状态
-  @State private displayValue: number = 0
-  @State private scaleValue: number = 1
-  @State private opacityValue: number = 1
+  @Local private displayValue: number = 0
+  @Local private scaleValue: number = 1
+  @Local private opacityValue: number = 1
   
   aboutToAppear() {
     this.displayValue = this.value
   }
   
   // 值变化时触发动画
+  @Monitor('value')
   private onValueChange() {
     if (this.displayValue !== this.value) {
       // 缩放动画效果
@@ -68,7 +71,7 @@ export struct TimeCard {
         .maxLines(1)
     }
     .width('100%')
-    .height(110)
+    .constraintSize({ minHeight: 110 })
     .justifyContent(FlexAlign.Center)
     .backgroundColor(this.cardColor || this.themeColors.cardBackground)
     .borderRadius(16)

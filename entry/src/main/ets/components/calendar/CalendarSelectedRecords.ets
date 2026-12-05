@@ -9,23 +9,23 @@ import { ColorUtils } from '../../common/ColorUtils'
  * 选中日期记录预览组件
  * 显示选中日期的记录列表预览
  */
-@Component
+@ComponentV2
 export struct CalendarSelectedRecords {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
   
   // 选中的日期
-  @Prop selectedYear: number = 0
-  @Prop selectedMonth: number = 0
-  @Prop selectedDay: number = 0
+  @Param selectedYear: number = 0
+  @Param selectedMonth: number = 0
+  @Param selectedDay: number = 0
   
   // 选中的记录
-  @Prop selectedRecords: LifeRecord[] = []
+  @Param selectedRecords: LifeRecord[] = []
   
   // 记录点击回调（查看全部）
-  onRecordsClick?: (records: LifeRecord[], dateStr: string) => void
+  @Event onRecordsClick: (records: LifeRecord[], dateStr: string) => void = () => {}
   
   // 单条记录点击回调
-  onRecordClick?: (record: LifeRecord) => void
+  @Event onRecordClick: (record: LifeRecord) => void = () => {}
   
   build() {
     Column() {

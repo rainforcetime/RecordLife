@@ -1,9 +1,11 @@
 // 引导页：pages/GuidePage.ets（更新计划四期）
 // 首次安装启动展示，滑动介绍应用功能，看完标记后进入主页
 import { common } from '@kit.AbilityKit'
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2 } from '../config/GlobalStateV2'
 import { GuideRepository } from '../repository/GuideRepository'
 import { Logger } from '../common/utils/Logger'
+import { ColorContrast } from '../common/utils/ColorContrast'
 
 // 引导项
 interface GuideItem {
@@ -13,12 +15,13 @@ interface GuideItem {
 }
 
 @Entry
-@Component
+@ComponentV2
 struct GuidePage {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
 
   // 当前滑动页索引
-  @State currentIndex: number = 0
+  @Local currentIndex: number = 0
 
   // 引导内容（4 页）
   private guideItems: GuideItem[] = [
@@ -101,7 +104,7 @@ struct GuidePage {
           .width('70%')
           .height(46)
           .fontSize(16)
-          .fontColor('#FFFFFF')
+          .fontColor(ColorContrast.getOnColor(this.themeColors.primary))
           .backgroundColor(this.themeColors.primary)
           .borderRadius(23)
           .margin({ bottom: 40 })
@@ -112,7 +115,9 @@ struct GuidePage {
         Text($r('app.string.guide_skip'))
           .fontSize(15)
           .fontColor(this.themeColors.textSecondary)
-          .padding({ left: 24, right: 24, top: 10, bottom: 10 })
+          .textAlign(TextAlign.Center)
+          .constraintSize({ minHeight: 44 })
+          .padding({ left: 24, right: 24 })
           .margin({ bottom: 40 })
           .onClick(() => {
             this.startUsing()

@@ -2,7 +2,8 @@
 // 合并标签筛选 + 心情筛选（更新计划二期）：单行横向滚动，视觉统一
 // 交互：心情单选（再点取消）、标签单选（再点取消）、"全部"清除所有筛选；心情与标签可叠加过滤
 // 说明：chip 为独立组件 FilterChip（@Prop isSelected 响应式）——@Builder 按值传参不随状态刷新，故不用 @Builder
-import { ThemeColors, ThemeConfig } from '../../config/ThemeConfig'
+import { ThemeColors } from '../../config/ThemeConfig'
+import { ThemeStateV2 } from '../../config/GlobalStateV2'
 import { ResourceUtils } from '../../common/utils/ResourceUtils'
 import { Tag, DEFAULT_TAGS } from '../../common/types'
 import { buildDisplayTags } from '../../common/utils/TagDisplayUtils'
@@ -15,20 +16,22 @@ import { display } from '@kit.ArkUI'
 import { ColorUtils } from '../../common/ColorUtils'
 import { AccountUtils } from '../../common/utils/AccountUtils'
 import { Logger } from '../../common/utils/Logger'
+import { ColorContrast } from '../../common/utils/ColorContrast'
 
 // 筛选 chip（独立组件：@Prop isSelected 随父状态响应式更新）
-@Component
+@ComponentV2
 export struct FilterChip {
-  label: ResourceStr = ''
-  color: string = '#909399'
-  @Prop isSelected: boolean = false
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param label: ResourceStr = ''
+  @Param color: string = '#909399'
+  @Param isSelected: boolean = false
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   // 注意：不能命名为 onClick（与组件基类事件属性冲突，ArkTS 编译错误）
-  onChipClick?: () => void
+  @Event onChipClick: () => void = () => {}
 
   // 判断是否深色模式
   private isDarkMode(): boolean {
-    return this.themeColors.textPrimary === '#FFFFFF'
+    return this.themeColors.isDark
   }
 
   // 将十六进制颜色转换为 rgba 格式
@@ -50,17 +53,20 @@ export struct FilterChip {
   build() {
     Text(this.label)
       .fontSize(12)
-      .fontColor(this.isSelected ? '#FFFFFF' : this.color)
+      .fontColor(this.isSelected
+        ? ColorContrast.getOnColor(this.color)
+        : ColorContrast.readableText(this.color, this.themeColors.background))
       .fontWeight(this.isSelected ? FontWeight.Bold : FontWeight.Normal)
       .maxLines(1)
       .textOverflow({ overflow: TextOverflow.Ellipsis })
-      .padding({ left: 10, right: 10, top: 5, bottom: 5 })
+      .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+      .constraintSize({ minHeight: 44 })
       .backgroundColor(this.isSelected ? this.color : this.getUnselectedBackground())
       .borderRadius(14)
       // 选中态：白色描边 + 阴影（emoji 无法通过 fontColor 变色，靠描边/背景明确选中）
       .border({
         width: 1.5,
-        color: this.isSelected ? '#FFFFFF' : '#00000000'
+        color: this.isSelected ? ColorContrast.getOnColor(this.color) : '#00000000'
       })
       .shadow({
         radius: 4,
@@ -77,31 +83,33 @@ export struct FilterChip {
   }
 }
 
-@Component
+@ComponentV2
 export struct FilterBar {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
 
-  // 已选中的标签ID列表（双向绑定，单选）
-  @Link selectedTagIds: string[]
+  // 已选中的标签ID列表（由父级持有，单选）
+  @Param selectedTagIds: string[] = []
+  @Event onSelectedTagIdsChange: (ids: string[]) => void = () => {}
 
-  // 选中的心情（双向绑定，'' = 全部；更新计划二期）
-  @Link filterMood: string
+  // 选中的心情（由父级持有，'' = 全部；更新计划二期）
+  @Param filterMood: string = ''
+  @Event onFilterMoodChange: (mood: string) => void = () => {}
 
   // 筛选变化回调
-  onChange?: () => void
+  @Event onChange: () => void = () => {}
 
   // 筛选气泡开关（更新计划五期：紧贴按钮向下弹出）
-  @State private showFilterPopup: boolean = false
+  @Local private showFilterPopup: boolean = false
 
   // 可用标签（内部动态加载）
-  @State availableTags: Tag[] = DEFAULT_TAGS
+  @Local availableTags: Tag[] = DEFAULT_TAGS
 
   // 全部心情（预置 + 自定义，更新计划二期）
-  @State private moods: Mood[] = MoodUtils.getAllMoods()
+  @Local private moods: Mood[] = MoodUtils.getAllMoods()
 
   // 标签版本号（由父组件传入，变化时重新加载）
-  @Watch('onTagVersionChange')
-  @Prop tagVersion: number = 0
+  @Param tagVersion: number = 0
 
   // TagService
   private tagService: TagService | null = null
@@ -126,6 +134,7 @@ export struct FilterBar {
     }
   }
 
+  @Monitor('tagVersion')
   private onTagVersionChange() {
     Logger.info('[FilterBar] tagVersion 改变，重新加载标签与心情')
     this.loadTags()
@@ -155,11 +164,11 @@ export struct FilterBar {
   private toggleTag(tagId: string) {
     // 如果点击的是当前已选中的标签，取消选择（回到"全部"状态）
     if (this.isTagSelected(tagId)) {
-      this.selectedTagIds = []
+      this.onSelectedTagIdsChange([])
       AccountUtils.showToastSafely(this.getUIContext().getPromptAction(), $r('app.string.filter_cancelled'), 1500)
     } else {
       // 否则替换为新选择的标签（单选）
-      this.selectedTagIds = [tagId]
+      this.onSelectedTagIdsChange([tagId])
       const tag = this.availableTags.find(t => t.id === tagId)
       const tagName = tag ? tag.name : tagId
       AccountUtils.showToastSafely(this.getUIContext().getPromptAction(), $r('app.string.tag_selected', tagName), 1500)
@@ -176,11 +185,11 @@ export struct FilterBar {
   private toggleMood(moodId: string) {
     if (this.filterMood === moodId) {
       // 取消选择
-      this.filterMood = ''
+      this.onFilterMoodChange('')
       AccountUtils.showToastSafely(this.getUIContext().getPromptAction(), $r('app.string.filter_cancelled'), 1500)
     } else {
       // 选中
-      this.filterMood = moodId
+      this.onFilterMoodChange(moodId)
       const emoji = MoodUtils.getMoodEmoji(moodId, this.moods)
       AccountUtils.showToastSafely(this.getUIContext().getPromptAction(), $r('app.string.mood_selected', emoji), 1500)
     }
@@ -194,8 +203,8 @@ export struct FilterBar {
   // 清除所有筛选（标签 + 心情；关闭气泡）
   private clearAll() {
     if (this.selectedTagIds.length > 0 || this.filterMood.length > 0) {
-      this.selectedTagIds = []
-      this.filterMood = ''
+      this.onSelectedTagIdsChange([])
+      this.onFilterMoodChange('')
       this.showFilterPopup = false
       if (this.onChange) {
         this.onChange()
@@ -220,7 +229,7 @@ export struct FilterBar {
       if (this.getFilterCount() > 0) {
         Text(this.getFilterCount().toString())
           .fontSize(11)
-          .fontColor('#FFFFFF')
+          .fontColor(ColorContrast.getOnColor(this.themeColors.primary))
           .textAlign(TextAlign.Center)
           .width(18)
           .height(18)
@@ -236,7 +245,7 @@ export struct FilterBar {
       // 手动 toggle 开关气泡
       this.showFilterPopup = !this.showFilterPopup
     })
-    .bindPopup($$this.showFilterPopup, {
+    .bindPopup(this.showFilterPopup, {
       builder: () => {
         this.FilterSheetBuilder()
       },

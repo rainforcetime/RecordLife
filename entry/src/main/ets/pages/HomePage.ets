@@ -5,13 +5,16 @@ import { TimeUtils } from '../common/utils/TimeUtils';
 import { TimeData, DateDifference } from '../common/types';
 import { TimeCard } from '../components/record/TimeCard';
 import { BirthDateSelector } from '../components/user/BirthDateSelector';
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig';
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2, UiStateV2 } from '../config/GlobalStateV2'
+import { BusinessError } from '@kit.BasicServicesKit';
 import { ShareHomeDialog } from '../components/dialog/ShareHomeDialog';
 import { AccumulatedModeToggle } from '../components/home/AccumulatedModeToggle';
 import { StatisticsUtils } from '../model/StatisticsModel';
 import { common } from '@kit.AbilityKit';
 import { RefreshManager } from '../common/managers/RefreshManager';
 import { Logger } from '../common/utils/Logger'
+import { ColorContrast } from '../common/utils/ColorContrast'
 
 // 卡片颜色配置接口
 interface CardColors {
@@ -20,14 +23,17 @@ interface CardColors {
 }
 
 // 首页组件
-@Component
+@ComponentV2
 export struct HomePage {
   // 主题颜色配置（响应式）
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
   // 首页可见性（Index 首页 Tab + 应用前台）：不可见时停止每秒定时器（云测功耗修复）
-  @StorageLink('homeVisible') @Watch('onHomeVisibleChange') homeVisible: boolean = true
+  @Local uiState: UiStateV2 = UiStateV2.getInstance()
+  private get homeVisible(): boolean { return this.uiState.homeVisible }
+  private get privacyMode(): boolean { return this.uiState.privacyMode }
   
-  @State timeData: TimeData = {
+  @Local timeData: TimeData = {
     years: 0,
     months: 0,
     days: 0,
@@ -35,38 +41,25 @@ export struct HomePage {
     minutes: 0,
     seconds: 0
   };
-  @State @Watch('onBirthDateChanged') birthDate: Date = new Date('1990-01-01T00:00:00Z');
-  @State @Watch('onTargetAgeChanged') targetAge: number = 80; // 目标年龄，默认80岁
-  @State privacyMode: boolean = false; // 隐私模式（更新计划三期）
-  @State lifePercent: number = 0; // 生命进度百分比（更新计划五期）
+  @Local birthDate: Date = new Date('1990-01-01T00:00:00Z');
+  @Local targetAge: number = 80; // 目标年龄，默认80岁
+  @Local lifePercent: number = 0; // 生命进度百分比（更新计划五期）
   // 秒卡显示值（独立高频字段：每秒仅刷秒卡；其余时间卡/环形分钟级刷新——云测功耗优化）
   // 语义随模式：累计=总秒大数（存活+1/剩余-1）；非累计=0-59 秒位
-  @State secondCardValue: number = 0
+  @Local secondCardValue: number = 0
   private lastMinuteKey: string = ''; // 分钟级整表刷新去重 key（yyyy-M-d-h-m）
-  @State userConfig: UserConfig | null = null;
-  @State isAccumulatedMode: boolean = true; // true: 累计模式, false: 非累计模式
-  @State isRemainingMode: boolean = false; // true: 剩余模式, false: 已存活模式
-  // 分享弹窗控制器（更新计划五期：统一 CustomDialog，居中缩放淡入动画）
-  shareDialogController: CustomDialogController = new CustomDialogController({
-    builder: ShareHomeDialog({
-      birthDate: this.birthDate,
-      targetAge: this.targetAge,
-      timeData: this.timeData,
-      isRemainingMode: this.isRemainingMode,
-      isAccumulatedMode: this.isAccumulatedMode
-    }),
-    autoCancel: true,
-    customStyle: true,
-    alignment: DialogAlignment.Center,
-    maskColor: 'rgba(0, 0, 0, 0.5)'
-  })
+  @Local userConfig: UserConfig | null = null;
+  @Local isAccumulatedMode: boolean = true; // true: 累计模式, false: 非累计模式
+  @Local isRemainingMode: boolean = false; // true: 剩余模式, false: 已存活模式
+  // 分享弹窗 ID（openCustomDialog）
+  @Local shareDialogId: number = -1
   
   private configManager: ConfigManager | null = null;
   private intervalId: number = -1;
   
   // 判断是否为深色模式
   private isDarkMode(): boolean {
-    return this.themeColors.textPrimary === '#FFFFFF'
+    return this.themeColors.isDark
   }
   
   // 获取已过模式颜色（红色系）
@@ -90,12 +83,12 @@ export struct HomePage {
     if (this.isRemainingMode) {
       return {
         cardColor: this.getCardBgColor('#E8F5E9'),
-        valueColor: this.getRemainingColor()
+        valueColor: this.isDarkMode() ? '#26C6DA' : '#00796B'
       }
     } else {
       return {
         cardColor: this.getCardBgColor('#FFE8E8'),
-        valueColor: this.getPassedColor()
+        valueColor: this.isDarkMode() ? '#FF6B6B' : '#C62828'
       }
     }
   }
@@ -104,7 +97,7 @@ export struct HomePage {
   private getMonthCardColors(): CardColors {
     return {
       cardColor: this.getCardBgColor('#FFF3E0'),
-      valueColor: this.isDarkMode() ? '#FFB74D' : '#FFA726'
+      valueColor: this.isDarkMode() ? '#FFB74D' : '#BF360C'
     }
   }
   
@@ -112,7 +105,7 @@ export struct HomePage {
   private getDayCardColors(): CardColors {
     return {
       cardColor: this.getCardBgColor('#E8F5E9'),
-      valueColor: this.isDarkMode() ? '#4DD0E1' : '#66BB6A'
+      valueColor: this.isDarkMode() ? '#4DD0E1' : '#2E7D32'
     }
   }
   
@@ -120,7 +113,7 @@ export struct HomePage {
   private getHourCardColors(): CardColors {
     return {
       cardColor: this.getCardBgColor('#E3F2FD'),
-      valueColor: this.isDarkMode() ? '#64B5F6' : '#42A5F5'
+      valueColor: this.isDarkMode() ? '#64B5F6' : '#1565C0'
     }
   }
   
@@ -128,7 +121,7 @@ export struct HomePage {
   private getMinuteCardColors(): CardColors {
     return {
       cardColor: this.getCardBgColor('#F3E5F5'),
-      valueColor: this.isDarkMode() ? '#BA68C8' : '#AB47BC'
+      valueColor: this.isDarkMode() ? '#CE93D8' : '#7B1FA2'
     }
   }
   
@@ -136,7 +129,7 @@ export struct HomePage {
   private getSecondCardColors(): CardColors {
     return {
       cardColor: this.getCardBgColor('#FFFDE7'),
-      valueColor: this.isDarkMode() ? '#FFD54F' : '#FFEE58'
+      valueColor: this.isDarkMode() ? '#FFD54F' : '#6D4C41'
     }
   }
 
@@ -146,7 +139,7 @@ export struct HomePage {
     this.userConfig = this.configManager.getConfig();
     
     // 加载隐私模式（更新计划三期）
-    this.privacyMode = this.configManager.getPrivacyMode();
+    UiStateV2.getInstance().privacyMode = this.configManager.getPrivacyMode();
     
     // 加载出生日期
     this.birthDate = this.configManager.getBirthDate();
@@ -174,12 +167,13 @@ export struct HomePage {
           this.birthDate = newBirthDate
         }
         // 同步刷新隐私模式（我的页切换后）
-        this.privacyMode = this.configManager.getPrivacyMode()
+        UiStateV2.getInstance().privacyMode = this.configManager.getPrivacyMode()
       }
     })
   }
 
   // 首页可见性变化：可见启动秒表，不可见立即停止（云测功耗：不可见动效不使用资源）
+  @Monitor('uiState.homeVisible')
   onHomeVisibleChange() {
     if (this.homeVisible) {
       if (this.intervalId === -1) {
@@ -264,15 +258,55 @@ export struct HomePage {
   // 处理分享操作
   private handleShare() {
     Logger.info('[HomePage] 分享按钮被点击');
-    this.shareDialogController.open();
+    this.getUIContext().getPromptAction().openCustomDialog({
+      builder: () => {
+        this.ShareHomeDialogBuilder()
+      },
+      autoCancel: true,
+      alignment: DialogAlignment.Center,
+      width: '90%',
+      maskColor: 'rgba(0, 0, 0, 0.5)'
+    }).then((id: number) => {
+      this.shareDialogId = id
+    }).catch((error: BusinessError) => {
+      Logger.error('[HomePage] 打开分享弹窗失败: ' + JSON.stringify(error))
+    })
+  }
+
+  private closeShareDialog() {
+    try {
+      if (this.shareDialogId >= 0) {
+        this.getUIContext().getPromptAction().closeCustomDialog(this.shareDialogId)
+      }
+    } catch (error) {
+      Logger.error('[HomePage] 关闭分享弹窗失败: ' + JSON.stringify(error))
+    } finally {
+      this.shareDialogId = -1
+    }
+  }
+
+  @Builder
+  ShareHomeDialogBuilder() {
+    ShareHomeDialog({
+      birthDate: this.birthDate,
+      targetAge: this.targetAge,
+      timeData: this.timeData,
+      isRemainingMode: this.isRemainingMode,
+      isAccumulatedMode: this.isAccumulatedMode,
+      onClose: () => {
+        this.closeShareDialog()
+      }
+    })
   }
 
   // 出生日期变更时立即重新计算时间
+  @Monitor('birthDate')
   private onBirthDateChanged(): void {
     this.calculateTime();
   }
 
   // 目标年龄变更时立即重新计算时间
+  @Monitor('targetAge')
   private onTargetAgeChanged(): void {
     this.calculateTime();
   }
@@ -428,10 +462,14 @@ export struct HomePage {
                   .fontWeight(FontWeight.Bold)
                   .fontColor(this.themeColors.textPrimary)
                   .letterSpacing(2)
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
 
                 Text($r('app.string.app_desc'))
                   .fontSize(14)
                   .fontColor(this.themeColors.textSecondary)
+                  .maxLines(2)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
                   .margin({ top: 6 })
               }
               .alignItems(HorizontalAlign.Start)
@@ -476,7 +514,17 @@ export struct HomePage {
           .backgroundColor(this.themeColors.cardBackground)
           .borderRadius(16)
         } else {
-          BirthDateSelector({ birthDate: $birthDate, targetAge: $targetAge, themeColors: this.themeColors })
+          BirthDateSelector({
+            birthDate: this.birthDate,
+            targetAge: this.targetAge,
+            themeColors: this.themeColors,
+            onBirthDateChange: (date: Date) => {
+              this.birthDate = date
+            },
+            onTargetAgeChange: (age: number) => {
+              this.targetAge = age
+            }
+          })
         }
 
         // 时间卡片组（弹性布局，自动换行）
@@ -505,10 +553,12 @@ export struct HomePage {
             Button({ type: ButtonType.Circle }) {
               Text('📤')
                 .fontSize(16)
+                .maxFontScale(1.5)
             }
-            .width(32)
-            .height(32)
+            .width(44)
+            .height(44)
             .backgroundColor(this.themeColors.background)
+            .accessibilityText($r('app.string.share'))
             .onClick(() => {
               Logger.info('[HomePage] 分享按钮被点击');
               this.handleShare();
@@ -521,7 +571,7 @@ export struct HomePage {
             Row() {
               Text($r('app.string.already_alive'))
                 .fontSize(12)
-                .fontColor(!this.isRemainingMode ? '#FFFFFF' : this.themeColors.textSecondary)
+                .fontColor(!this.isRemainingMode ? ColorContrast.getOnColor(this.getPassedColor()) : this.themeColors.textSecondary)
                 .fontWeight(!this.isRemainingMode ? FontWeight.Medium : FontWeight.Normal)
                 .padding({ left: 12, right: 12, top: 6, bottom: 6 })
                 .backgroundColor(!this.isRemainingMode ? this.getPassedColor() : 'transparent')
@@ -539,7 +589,7 @@ export struct HomePage {
               
               Text($r('app.string.remaining_mode'))
                 .fontSize(12)
-                .fontColor(this.isRemainingMode ? '#FFFFFF' : this.themeColors.textSecondary)
+                .fontColor(this.isRemainingMode ? ColorContrast.getOnColor(this.getRemainingColor()) : this.themeColors.textSecondary)
                 .fontWeight(this.isRemainingMode ? FontWeight.Medium : FontWeight.Normal)
                 .padding({ left: 12, right: 12, top: 6, bottom: 6 })
                 .backgroundColor(this.isRemainingMode ? this.getRemainingColor() : 'transparent')
@@ -564,8 +614,11 @@ export struct HomePage {
 
           // 累计模式切换栏（P5 抽为独立组件）
           AccumulatedModeToggle({
-            isAccumulatedMode: $isAccumulatedMode,
+            isAccumulatedMode: this.isAccumulatedMode,
             isRemainingMode: this.isRemainingMode,
+            onIsAccumulatedModeChange: (value: boolean) => {
+              this.isAccumulatedMode = value
+            },
             onModeChange: () => {
               this.saveModeSettings()
               this.calculateTime()
@@ -690,7 +743,7 @@ export struct HomePage {
         }
         .width('100%')
         .backgroundColor(this.themeColors.background)
-        .padding({ left: 16, right: 16, bottom: 16 })
+        .padding({ left: 16, right: 16, bottom: 24 })
       }
       .width('100%')
       .height('100%')

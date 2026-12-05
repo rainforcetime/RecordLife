@@ -70,13 +70,13 @@ export class MorePageBackupHandler {
       
       if (saved) {
         // 删除临时备份文件
-        fileIo.unlinkSync(zipPath)
+        await fileIo.unlink(zipPath)
         
         Logger.info('[MorePageBackupHandler] 备份导出成功')
         promptAction.showToast({ message: $r('app.string.backup_export_success') })
       } else {
         // 用户取消，删除临时备份文件
-        fileIo.unlinkSync(zipPath)
+        await fileIo.unlink(zipPath)
         Logger.info('[MorePageBackupHandler] 用户取消导出')
       }
     } catch (error) {
@@ -109,7 +109,7 @@ export class MorePageBackupHandler {
         const success = await backupManager.restoreBackup(tempZipPath)
         
         // 删除临时文件
-        fileIo.unlinkSync(tempZipPath)
+        await fileIo.unlink(tempZipPath)
         
         if (success) {
           Logger.info('[MorePageBackupHandler] 备份导入成功')
@@ -150,10 +150,10 @@ export class MorePageBackupHandler {
     try {
       // 1. 创建临时目录
       const tempDir = `${context.cacheDir}/export_all_temp`
-      if (fileIo.accessSync(tempDir)) {
-        MorePageHelper.deleteDirectory(tempDir)
+      if (await fileIo.access(tempDir)) {
+        await MorePageHelper.deleteDirectory(tempDir)
       }
-      fileIo.mkdirSync(tempDir)
+      await fileIo.mkdir(tempDir)
       
       // 2. 导出用户配置
       if (onProgress) {
@@ -161,9 +161,12 @@ export class MorePageBackupHandler {
       }
       const configStr = await ConfigTransferService.exportConfig(configManager)
       const configPath = `${tempDir}/config.json`
-      const configFile = fileIo.openSync(configPath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE)
-      fileIo.writeSync(configFile.fd, configStr)
-      fileIo.closeSync(configFile)
+      const configFile = await fileIo.open(configPath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE)
+      try {
+        await fileIo.write(configFile.fd, configStr)
+      } finally {
+        await fileIo.close(configFile)
+      }
       Logger.info('[MorePageBackupHandler] 用户配置已导出')
       
       // 3. 导出此刻记录
@@ -189,9 +192,12 @@ export class MorePageBackupHandler {
       
       const metadataPath = `${tempDir}/records_metadata.json`
       const metadataStr = JSON.stringify(recordsMetadata, null, 2)
-      const metadataFile = fileIo.openSync(metadataPath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE)
-      fileIo.writeSync(metadataFile.fd, metadataStr)
-      fileIo.closeSync(metadataFile)
+      const metadataFile = await fileIo.open(metadataPath, fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE)
+      try {
+        await fileIo.write(metadataFile.fd, metadataStr)
+      } finally {
+        await fileIo.close(metadataFile)
+      }
       Logger.info('[MorePageBackupHandler] 记录元数据已导出')
       if (onProgress) {
         onProgress(25, ResourceUtils.getString(context.resourceManager, 'export_progress_records'))
@@ -199,7 +205,7 @@ export class MorePageBackupHandler {
       
       // 4. 复制图片文件（先统计总数，按张数报告进度）
       const recordsDir = `${tempDir}/records`
-      fileIo.mkdirSync(recordsDir)
+      await fileIo.mkdir(recordsDir)
       
       // 统计图片总数
       let totalImages = 0
@@ -207,7 +213,7 @@ export class MorePageBackupHandler {
         if (record.imagePaths && record.imagePaths.length > 0) {
           for (const imagePath of record.imagePaths) {
             const sandboxPath = MorePageHelper.uriToSandboxPath(imagePath)
-            if (fileIo.accessSync(sandboxPath)) {
+            if (await fileIo.access(sandboxPath)) {
               totalImages++
             }
           }
@@ -221,10 +227,10 @@ export class MorePageBackupHandler {
             // 将 URI 转换为沙箱路径
             const sandboxPath = MorePageHelper.uriToSandboxPath(imagePath)
             
-            if (fileIo.accessSync(sandboxPath)) {
+            if (await fileIo.access(sandboxPath)) {
               const fileName = sandboxPath.split('/').pop() || `image_${record.id}_${imageCount}.jpg`
               const destPath = `${recordsDir}/${fileName}`
-              fileIo.copyFileSync(sandboxPath, destPath)
+              await fileIo.copyFile(sandboxPath, destPath)
               imageCount++
               // 图片复制进度：25% → 85%（无图片时直接跳到 85%）
               if (onProgress && totalImages > 0) {
@@ -268,9 +274,9 @@ export class MorePageBackupHandler {
       }
       
       // 8. 清理临时文件
-      MorePageHelper.deleteDirectory(tempDir)
-      if (fileIo.accessSync(zipPath)) {
-        fileIo.unlinkSync(zipPath)
+      await MorePageHelper.deleteDirectory(tempDir)
+      if (await fileIo.access(zipPath)) {
+        await fileIo.unlink(zipPath)
       }
       
     } catch (error) {
@@ -305,10 +311,10 @@ export class MorePageBackupHandler {
       
       // 3. 解压 zip 文件
       const tempDir = `${context.cacheDir}/import_all_temp`
-      if (fileIo.accessSync(tempDir)) {
-        MorePageHelper.deleteDirectory(tempDir)
+      if (await fileIo.access(tempDir)) {
+        await MorePageHelper.deleteDirectory(tempDir)
       }
-      fileIo.mkdirSync(tempDir)
+      await fileIo.mkdir(tempDir)
       
       const options: zlib.Options = {
         level: zlib.CompressLevel.COMPRESS_LEVEL_DEFAULT_COMPRESSION
@@ -320,12 +326,16 @@ export class MorePageBackupHandler {
       // 4. 导入用户配置
       const configPath = `${tempDir}/config.json`
       let configImported = false
-      if (fileIo.accessSync(configPath)) {
-        const configFile = fileIo.openSync(configPath, fileIo.OpenMode.READ_ONLY)
-        const configStat = fileIo.statSync(configFile.fd)
-        const configBuffer = new ArrayBuffer(configStat.size)
-        fileIo.readSync(configFile.fd, configBuffer)
-        fileIo.closeSync(configFile)
+      if (await fileIo.access(configPath)) {
+        const configFile = await fileIo.open(configPath, fileIo.OpenMode.READ_ONLY)
+        let configBuffer: ArrayBuffer = new ArrayBuffer(0)
+        try {
+          const configStat = await fileIo.stat(configFile.fd)
+          configBuffer = new ArrayBuffer(configStat.size)
+          await fileIo.read(configFile.fd, configBuffer)
+        } finally {
+          await fileIo.close(configFile)
+        }
         
         const decoder: util.TextDecoder = util.TextDecoder.create('utf-8')
         const configStr = decoder.decodeToString(new Uint8Array(configBuffer))
@@ -337,12 +347,16 @@ export class MorePageBackupHandler {
       // 5. 导入此刻记录
       const metadataPath = `${tempDir}/records_metadata.json`
       let recordsImported = false
-      if (fileIo.accessSync(metadataPath)) {
-        const metadataFile = fileIo.openSync(metadataPath, fileIo.OpenMode.READ_ONLY)
-        const metadataStat = fileIo.statSync(metadataFile.fd)
-        const metadataBuffer = new ArrayBuffer(metadataStat.size)
-        fileIo.readSync(metadataFile.fd, metadataBuffer)
-        fileIo.closeSync(metadataFile)
+      if (await fileIo.access(metadataPath)) {
+        const metadataFile = await fileIo.open(metadataPath, fileIo.OpenMode.READ_ONLY)
+        let metadataBuffer: ArrayBuffer = new ArrayBuffer(0)
+        try {
+          const metadataStat = await fileIo.stat(metadataFile.fd)
+          metadataBuffer = new ArrayBuffer(metadataStat.size)
+          await fileIo.read(metadataFile.fd, metadataBuffer)
+        } finally {
+          await fileIo.close(metadataFile)
+        }
         
         const decoder: util.TextDecoder = util.TextDecoder.create('utf-8')
         const metadataStr = decoder.decodeToString(new Uint8Array(metadataBuffer))
@@ -352,18 +366,18 @@ export class MorePageBackupHandler {
         const recordsDir = `${tempDir}/records`
         const destRecordsDir = `${context.filesDir}/records`
         
-        if (!fileIo.accessSync(destRecordsDir)) {
-          fileIo.mkdirSync(destRecordsDir)
+        if (!(await fileIo.access(destRecordsDir))) {
+          await fileIo.mkdir(destRecordsDir)
         }
         
-        // 复制图片文件并更新记录中的路径
-        const updatedRecords: LifeRecord[] = metadata.records.map(record => {
+        // 复制图片文件并更新记录中的路径（异步 IO；逐条处理避免 map 内 await）
+        const updatedRecords: LifeRecord[] = []
+        for (const record of metadata.records) {
           const updatedRecord: LifeRecord = {
             id: record.id,
             timestamp: record.timestamp,
             content: record.content,
             imagePaths: undefined,
-            imageCloudKeys: record.imageCloudKeys,  // 透传云端原图 key
             tags: record.tags,
             isPinned: record.isPinned,
             mood: record.mood,           // 透传心情
@@ -384,8 +398,8 @@ export class MorePageBackupHandler {
                 const destPath = `${destRecordsDir}/${fileName}`
                 
                 // 如果备份中有这个图片文件，复制并更新路径
-                if (fileIo.accessSync(srcPath)) {
-                  fileIo.copyFileSync(srcPath, destPath)
+                if (await fileIo.access(srcPath)) {
+                  await fileIo.copyFile(srcPath, destPath)
                   // 转换为 URI 格式
                   const newUri = `file://${destPath}`
                   newImagePaths.push(newUri)
@@ -398,8 +412,8 @@ export class MorePageBackupHandler {
             }
           }
           
-          return updatedRecord
-        })
+          updatedRecords.push(updatedRecord)
+        }
         
         Logger.info(`[MorePageBackupHandler] 图片文件已恢复，记录路径已更新`)
         
@@ -409,8 +423,8 @@ export class MorePageBackupHandler {
       }
       
       // 6. 清理临时文件
-      fileIo.unlinkSync(tempZipPath)
-      MorePageHelper.deleteDirectory(tempDir)
+      await fileIo.unlink(tempZipPath)
+      await MorePageHelper.deleteDirectory(tempDir)
       
       // 7. 显示结果
       if (configImported || recordsImported) {

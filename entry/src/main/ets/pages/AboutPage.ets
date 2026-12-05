@@ -1,31 +1,34 @@
 // 关于应用页（AboutAppDialog 升级为完整页面，按业内标准：头部/版本/统计/链接/版权）
 import { common } from '@kit.AbilityKit'
 import { Logger } from '../common/utils/Logger'
-import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
+import { ColorUtils } from '../common/ColorUtils'
+import { ThemeColors } from '../config/ThemeConfig'
+import { ThemeStateV2 } from '../config/GlobalStateV2'
 import { AppInfoManager } from '../config/AppInfoConfig'
 import { ConfigManager } from '../config/ConfigManager'
 import { RecordRepository } from '../repository/RecordRepository'
 import { StorageService } from '../service/StorageService'
 import { BusinessError } from '@kit.BasicServicesKit'
 
-@Entry
-@Component
-struct AboutPage {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+@ComponentV2
+export struct AboutPage {
+  pathStack: NavPathStack = new NavPathStack()
+  @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
+  private get themeColors(): ThemeColors { return this.themeState.colors }
 
   // 应用信息（AppInfoManager 提供）
-  @State private appName: string = ''
-  @State private appVersion: string = ''
-  @State private buildNumber: string = ''
-  @State private appDesc: string = ''
+  @Local private appName: string = ''
+  @Local private appVersion: string = ''
+  @Local private buildNumber: string = ''
+  @Local private appDesc: string = ''
 
   // 使用统计
-  @State private usageDays: number = 0
-  @State private recordCount: number = 0
+  @Local private usageDays: number = 0
+  @Local private recordCount: number = 0
 
   // 信息弹层（隐私/许可共用单 bindSheet，避免多 bindSheet 覆盖）
-  @State private showInfoSheet: boolean = false
-  @State private infoMode: string = 'privacy' // 'privacy' | 'license'
+  @Local private showInfoSheet: boolean = false
+  @Local private infoMode: string = 'privacy' // 'privacy' | 'license'
 
   private context: common.UIAbilityContext | null = null
 
@@ -89,7 +92,8 @@ struct AboutPage {
   }
 
   build() {
-    Column() {
+    NavDestination() {
+      Column() {
       // 标题栏：返回 + 标题
       Row() {
         Column() {
@@ -100,8 +104,9 @@ struct AboutPage {
         .width(44)
         .height(44)
         .justifyContent(FlexAlign.Center)
+        .accessibilityText($r('app.string.a11y_back'))
         .onClick(() => {
-          this.getUIContext().getRouter().back()
+          this.pathStack.pop()
         })
 
         Text($r('app.string.about_app'))
@@ -193,27 +198,27 @@ struct AboutPage {
 
           // ③ 链接列表卡
           Column() {
-            this.LinkRow('📄', '#E3F2FD', $r('app.string.about_update_log'), () => {
+            this.LinkRow('📄', ColorUtils.iconBackground('#E3F2FD', this.themeColors.isDark), $r('app.string.about_update_log'), () => {
               this.openLink(this.RELEASES_URL)
             })
             Divider().color(this.themeColors.divider).margin({ left: 56 })
 
-            this.LinkRow('💻', '#E8F5E9', $r('app.string.about_source'), () => {
+            this.LinkRow('💻', ColorUtils.iconBackground('#E8F5E9', this.themeColors.isDark), $r('app.string.about_source'), () => {
               this.openLink(this.REPO_URL)
             })
             Divider().color(this.themeColors.divider).margin({ left: 56 })
 
-            this.LinkRow('💬', '#FFF3E0', $r('app.string.about_feedback'), () => {
+            this.LinkRow('💬', ColorUtils.iconBackground('#FFF3E0', this.themeColors.isDark), $r('app.string.about_feedback'), () => {
               this.openLink(this.ISSUES_URL)
             })
             Divider().color(this.themeColors.divider).margin({ left: 56 })
 
-            this.LinkRow('🔒', '#EDE7F6', $r('app.string.about_privacy'), () => {
+            this.LinkRow('🔒', ColorUtils.iconBackground('#EDE7F6', this.themeColors.isDark), $r('app.string.about_privacy'), () => {
               this.openInfoSheet('privacy')
             })
             Divider().color(this.themeColors.divider).margin({ left: 56 })
 
-            this.LinkRow('📜', '#FCE4EC', $r('app.string.about_license'), () => {
+            this.LinkRow('📜', ColorUtils.iconBackground('#FCE4EC', this.themeColors.isDark), $r('app.string.about_license'), () => {
               this.openInfoSheet('license')
             })
           }
@@ -248,6 +253,11 @@ struct AboutPage {
     .width('100%')
     .height('100%')
     .backgroundColor(this.themeColors.background)
+    }
+    .hideTitleBar(true)
+    .onReady((context: NavDestinationContext) => {
+      this.pathStack = context.pathStack
+    })
   }
 
   // 链接行
@@ -256,6 +266,7 @@ struct AboutPage {
     Row() {
       Text(icon)
         .fontSize(22)
+        .maxFontScale(1.5)
         .width(36)
         .height(36)
         .textAlign(TextAlign.Center)
@@ -315,4 +326,9 @@ struct AboutPage {
     .height('100%')
     .backgroundColor(this.themeColors.cardBackground)
   }
+}
+
+@Builder
+export function AboutPageBuilder() {
+  AboutPage()
 }

@@ -146,16 +146,20 @@ interface DateDifference { years; months; days }
 
 ## 4. 持久化与文件存储（数据存放位置速查）
 
-### 4.1 Preferences（两个 store，两个 key）
+### 4.1 持久化（配置走 Preferences，记录走 RelationalStore）
 
-> **P2 重构后**：所有 Preferences 访问已收敛至 `repository/` 层，业务层不再直接 `import preferences`。
+> 访问已收敛至 `repository/` 层，业务层不直接 `import preferences` / `relationalStore`。
 
-| Store 名 | Key | Repository 方法 | 调用方 | 内容 |
+| 存储 | 名称 / Key | Repository 方法 | 调用方 | 内容 |
 | --- | --- | --- | --- | --- |
-| `record_life_config` | `user_config` | `ConfigRepository.getConfigString()` / `saveConfigString()` | `ConfigManager.loadConfig()` / `saveConfig()` | 整个 `UserConfig` 的 JSON 字符串 |
-| `now_page_records` | `life_records` | `RecordRepository.getRecords()` / `saveRecords()` / `clearRecords()` | `NowViewModel.loadRecords()` / `saveRecords()`；备份恢复：`BackupManager.restoreRecordsToPreferences` / `MorePageBackupHandler.restoreRecordsToPreferences`；清空：`MorePageConfigHandler.deleteAllRecords` | `LifeRecord[]` 的 JSON 字符串 |
+| Preferences | `record_life_config / user_config` | `ConfigRepository.getConfigString()` / `saveConfigString()` | `ConfigManager.loadConfig()` / `saveConfig()` | 整个 `UserConfig` 的 JSON 字符串 |
+| RelationalStore | `recordlife.db`（表 `records` + `comments`） | `RecordRepository.getRecords()` / `saveRecords()` / `clearRecords()` | `NowViewModel`、备份恢复、清空 | `LifeRecord[]`（评论存子表） |
+| Preferences（兼容/回退） | `now_page_records / life_records` | `RecordRepository` 内部迁移与失败回退 | 仅 `RecordRepository` | 旧版 `LifeRecord[]` JSON；`rdb_migrated_v1` 迁移标记 |
 
-> 重构 Repository 时**必须保持上述 store/key 与 JSON 结构不变**（refactoring-plan §7 风险 1）。store/key 常量定义：`ConfigRepository.ets:12-13`、`RecordRepository.ets:13-14`。
+- 记录首次读取时自动把旧 `life_records` 迁入 `recordlife.db`，旧键保留但不再读取（迁移标记 `rdb_migrated_v1` 防止回流）。
+- RDB 打开/读写异常时运行期回退 Preferences 读取/写入（`forcePrefs`），保证不丢数据。
+- 示例数据标记仍存 Preferences（小数据，沿用 `sample_data_initialized`）。
+- store/key 常量定义：`ConfigRepository.ets`、`RecordRepository.ets` 顶部。
 
 ### 4.2 Repository 层（P2 新增）
 
@@ -164,10 +168,11 @@ interface DateDifference { years; months; days }
 | 文件 | 类 | 职责 | 方法 |
 | --- | --- | --- | --- |
 | `repository/ConfigRepository.ets` | `ConfigRepository`（全静态） | 封装 `record_life_config` store 读写 | `getConfigString(ctx): Promise<string>`、`saveConfigString(ctx, str): Promise<boolean>` |
-| `repository/RecordRepository.ets` | `RecordRepository`（全静态） | 封装 `now_page_records` store 读写 + 清空 + 示例标记（更新计划） | `getRecords(ctx): Promise<LifeRecord[]>`、`saveRecords(ctx, records): Promise<boolean>`、`clearRecords(ctx): Promise<boolean>`、`isSampleDataInitialized`/`markSampleDataInitialized`/`clearSampleDataFlag` |
+| `repository/RecordRepository.ets` | `RecordRepository`（全静态） | 封装 `recordlife.db` 记录读写 + 旧 Preferences 迁移/回退 + 清空 + 示例标记 | `getRecords(ctx): Promise<LifeRecord[]>`、`saveRecords(ctx, records): Promise<boolean>`、`clearRecords(ctx): Promise<boolean>`、`isSampleDataInitialized`/`markSampleDataInitialized`/`clearSampleDataFlag` |
 
-- **设计原则**：无状态静态方法，每次调用内部 `preferences.getPreferences()` 获取缓存实例；不持有 `Preferences` 引用。
-- **`RecordRepository.getRecords()`** 内部完成 `JSON.parse`，返回 `LifeRecord[]`（空数据或异常返回 `[]`）；排序等业务逻辑仍由 `NowViewModel` 处理。
+- **设计原则**：无状态静态方法；RDB store 以 `storePromise` 缓存单例，`openStore` 内建表并执行一次性迁移。
+- **`RecordRepository.getRecords()`** 读取 `records` + `comments` 并组装为 `LifeRecord[]`（异常回退 Preferences）；排序等业务逻辑仍由 `NowViewModel` 处理。
+- **`saveRecords()`** 在事务内全量替换（首版；后续可优化为增量 upsert），失败回退 Preferences。
 - **`ConfigRepository`** 仅做字符串读写，`JSON.parse` / `validateConfig` / `metadata.updatedAt` 更新等业务逻辑仍由 `ConfigManager` 处理。
 - **迁移前**：5 个文件直接 `import preferences`，store/key 常量散落 4 处（ConfigManager、NowViewModel、BackupManager、MorePageBackupHandler、MorePageConfigHandler）。
 - **迁移后**：仅 `repository/` 下 2 个文件 `import preferences`，store/key 常量集中定义。
@@ -189,6 +194,7 @@ interface DateDifference { years; months; days }
 - **新写入**统一为 **URI**：`saveImageToSandbox` 返回 `fileUri.getUriFromPath(sandboxPath)`（NowViewModel.ets:441）。
 - **旧数据**可能是裸沙箱路径：读取显示走 `NowViewModel.getImageUri(path)`（`file://` 开头直接返回，否则转 URI，实现已下沉至 `service/ImageFileService.getImageUri`）；文件操作走统一工具 `ImagePathUtils.uriToSandboxPath(uri)`（`common/utils/ImagePathUtils.ets:11`，去 `file://` 前缀后取第一个 `/` 之后的路径；原 NowViewModel/BackupManager/MorePageHelper 三处重复实现已收敛）。
 - ⚠️ 示例数据（NowViewModel.ets:146/153）的 `imagePaths` 写的是**沙箱路径**（非 URI），依赖 getImageUri 兼容。
+- **文件 IO 约定**：统一使用 `fileIo` 异步 API（`open/read/write/copyFile/unlink/listFile/stat/access/mkdir/rmdir`）配合 `try/finally` 关闭句柄；**禁止 `*Sync`**（避免阻塞主线程）。全工程同步调用已于升级主题 05 清零。
 
 ---
 
@@ -296,24 +302,26 @@ RecordLife_all_<ts>.zip（zlib 压缩，compressFile(tempDir, zipPath)）
 
 ## 7. 页面层
 
-### 7.1 路由与 Tab 关系
+### 7.1 路由与 Tab 关系（Navigation + 系统路由表）
 
-- `main_pages.json` 注册 3 页：`pages/Index`、`pages/MorePage`、`pages/StorageImagePage`（resources/base/profile/main_pages.json；`NowPage` 已移除——P5 修正，Tab 内容页不需注册路由）。
-- `Index`（@Entry，struct `MainPage`）是唯一桌面入口，含 3 个 TabContent：
-  - Tab0 `HomePage()`（图标 `sys.symbol.house`）
+- `main_pages.json` 只注册 2 个独立入口：`pages/Index`、`pages/GuidePage`。
+- `router_map.json`（`resources/base/profile/router_map.json`，`module.json5` 的 `routerMap` 引用）注册 5 个 `NavDestination` 子页：AboutPage / DashboardPage / TagManagementPage / StorageImagePage / MorePage，各自导出 `@Builder XxxBuilder()`。
+- `Index`（@Entry，struct `MainPage`）是唯一主入口：`Navigation(this.pathStack)` 包裹 3 个 TabContent：
+  - Tab0 `HomePage()`（`sys.symbol.house`）
   - Tab1 `NowPage()`（`sys.symbol.clock`）
   - Tab2 `AccountPage()`（`sys.symbol.person`）
-  - `@State currentIndex` 控制，`@Builder TabBarBuilder` 自定义底部栏，激活色 `themeColors.primary`（Index.ets:10-50）。
-- **路由跳转**（无参数、无 replaceUrl）：`AccountPage` → `pushUrl('pages/MorePage')`（:284）、`pushUrl('pages/StorageImagePage')`（:296）；`MorePage` → `getRouter().back()`（:328）。
+  - `.mode(NavigationMode.Stack).hideTitleBar(true).hideToolBar(true)`；`pathStack` 以 `@Provide('appPathStack')` 暴露给导航栏内容页。
+- **跳转**：`AccountPage` 用 `@Consume('appPathStack')` 拿栈，`pushPathByName('XxxPage', null)`；`MorePage` 等子页在 `NavDestination.onReady` 取 `context.pathStack`，返回用 `pathStack.pop()`。
+- **子页结构**：`@Component export struct Xxx` + `build()` 根节点 `NavDestination()`（`.hideTitleBar(true)`，页内自带返回栏）+ 文件末尾 `@Builder export function XxxBuilder() { Xxx() }`。
+- `GuidePage` 仍为独立 `@Entry`，完成后 `router.replaceUrl('pages/Index')`。
 
-### 7.2 ⚠️ `@Entry` 标注问题（重构 A4）
+### 7.2 `@Entry` 标注约定
 
 | 文件 | 标注 | 实际情况 |
 | --- | --- | --- |
-| Index.ets | `@Entry @Component` | ✅ 正确（入口） |
-| NowPage.ets | 无 `@Entry`，`export { NowPage }` | ✅ 已修正（P5）：纯 Tab 内容页，不再注册路由 |
-| HomePage / AccountPage | 无 `@Entry`，`export struct` | ✅ 正确（纯 Tab 内容） |
-| MorePage / StorageImagePage | `@Entry` | ✅ 正确（路由页） |
+| Index.ets / GuidePage.ets | `@Entry` | ✅ 独立入口（main_pages.json） |
+| NowPage / HomePage / AccountPage | 无 `@Entry` | ✅ Tab 内容页 |
+| AboutPage / DashboardPage / TagManagementPage / StorageImagePage / MorePage | 无 `@Entry`，`export struct` | ✅ NavDestination 子页（router_map.json） |
 
 ### 7.3 各页面职责速查
 
@@ -527,18 +535,23 @@ RecordLife_all_<ts>.zip（zlib 压缩，compressFile(tempDir, zipPath)）
 
 | 文件 | 要点 |
 | --- | --- |
-| AppScope/app.json5 | bundleName `com.rainforcetime.recordlife`、vendor `rainforcetime`、versionCode 20000 / versionName 2.0.0 |
-| entry/src/main/module.json5 | module `entry`、deviceTypes [phone, tablet]；abilities：`EntryAbility`（exported，home 意图）；extensionAbilities：`EntryBackupAbility`（type=backup，metadata `ohos.extension.backup` → `resources/base/profile/backup_config.json` = `{"allowToBackupRestore": true}`） |
-| build-profile.json5 | signingConfigs `default`（HarmonyOS，debug 签名，material 指向 `C:\Users\19526\.ohos\config\...`，`signAlg=SHA256withECDSA`）；`strictMode.caseSensitiveCheck=true` |
+| AppScope/app.json5 | bundleName `com.mumudlin.recordlife`、vendor `rainforcetime`、versionCode 30100 / versionName 3.1.0 |
+| entry/src/main/module.json5 | module `entry`、deviceTypes **[phone]**（3.0.97 起主动移除 tablet）；abilities：`EntryAbility`（exported，home 意图）；extensionAbilities：`EntryBackupAbility`（type=backup）、`EntryFormAbility`（type=form，桌面卡片） |
+| build-profile.json5 | signingConfigs `default`（HarmonyOS，debug 签名，material 指向本机 `.ohos\config\...`，`signAlg=SHA256withECDSA`）；`strictMode.caseSensitiveCheck=true`、`useNormalizedOHMUrl=true`；release 混淆默认关闭 |
+| hvigor/hvigor-config.json5 | `modelVersion 6.0.2`；已开启 `execution.typeCheck: true`（hvigorfile.ts 以 `// @ts-nocheck` 豁免 Node 类型检查） |
+| entry/src/main/ets/config/BuildInfo.ets | 由 `entry/hvigorfile.ts` 的 `WriteBuildInfo` 插件在 `default@PreBuild` 后自动生成，**已 gitignore、不入库** |
+| 云存储 | **已移除**（腾讯云 COS 页面/服务/密钥/上传/原图查看全部删除，INTERNET 权限同步移除）；旧实现归档于 git 分支 `archive/cos` |
+| 状态管理 | 全工程 `@ComponentV2`；全局状态见 `config/GlobalStateV2.ets`（`ThemeStateV2`/`UiStateV2`，ThemeManager 等同步写入）。V2 组件用 `@Local/@Param/@Event/@Monitor` 与 store getter 读主题。`@CustomDialog` 已替换为 `openCustomDialog({ builder })` + V2 内容组件 |
 | code-linter.json5 | 扫描 `**/*.ets`，忽略 ohosTest/test/mock/node_modules/oh_modules/build/.preview；规则 `plugin:@performance/recommended` + `plugin:@typescript-eslint/recommended` + 安全类 `@security/no-unsafe-*`（密码学禁用，全 error 除 no-unsafe-mac 为 warn） |
-| .gitignore | `/node_modules`、`/oh_modules`、`/local.properties`、`/.idea`、`**/build`、`/.hvigor`、`.cxx`、`/.appanalyzer`、`/.preview` 等（已覆盖重构 C4） |
+| .gitignore | `/node_modules`、`/oh_modules`、`/local.properties`、`/.idea`、`**/build`、`/.hvigor`、`/.cache`、`.cxx`、`/.appanalyzer`、`/.preview`、`entry/src/main/ets/config/BuildInfo.ets` 等 |
 | entrybackupability/EntryBackupAbility.ets | 继承 `BackupExtensionAbility`，`onBackup`/`onRestore` 均为**空实现占位**（仅 hilog），实际备份走系统默认机制 |
 
 ### 测试现状
 - `entry/src/ohosTest/ets/test/Ability.test.ets`、`List.test.ets`（仪器测试）与 `entry/src/test/LocalUnit.test.ets`、`List.test.ets`（本地单测）。
 - **业务单测已接入**（P6 轮次 11）：`entry/src/test/` 下 `RecordModel.test.ets`（buildTimelineData 4 用例）、`StorageService.test.ets`（formatStorageSize/calcUsageDays 7 用例）、`ConfigModel.test.ets`（validateConfig/TimeUtils 8 用例），由 `List.test.ets` 注册，共 15 个用例。
 - 被测对象均为纯函数；依赖系统 API 的 `StorageService.getAppStorageSize` 未测（可用 hamock 后续补）。
-- 依赖已配：`@ohos/hypium@1.0.25`、`@ohos/hamock@1.0.0`。
+- ⚠️ 本地单测（host 运行时）中 `util.TextEncoder` 返回空字节，依赖它的 `HmacSha1` 无法在 host 环境用黄金向量验证，需走设备 `ohosTest`；`ThemeConfig.test` 存在 2 个既存失败（大小写断言），待单独修复。
+- 依赖已配：`@ohos/hypium@1.0.25`、`@ohos/hamock@1.0.0`（当前 API 22 可正常使用，升级留待依赖升级专项）。
 
 ---
 

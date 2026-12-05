@@ -5,15 +5,13 @@ import { ConfigManager } from '../config/ConfigManager';
 import { ThemeManager } from '../config/ThemeManager';
 import { ThemeColors } from '../config/ThemeConfig';
 import { GuideRepository } from '../repository/GuideRepository';
+import { UiStateV2 } from '../config/GlobalStateV2';
+import { FontScaleUtils } from '../common/utils/FontScaleUtils';
 
 const DOMAIN = 0x0000;
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
-    // 将 context 存储到 AppStorage，供 ConfigManager 使用
-    // 必须在 initTheme 之前设置，确保 ConfigManager 能获取到 context
-    AppStorage.setOrCreate('uiContext', this.context);
-
     // 桌面卡片快速记录：卡片点击跳转携带 message=addRecord
     this.handleCardQuickRecord(want);
 
@@ -38,6 +36,7 @@ export default class EntryAbility extends UIAbility {
       const msg = want.parameters?.['message'] as string | undefined;
       if (msg === 'addRecord') {
         AppStorage.setOrCreate('cardQuickRecord', true);
+        UiStateV2.getInstance().cardQuickRecord = true;
         hilog.info(DOMAIN, 'testTag', 'Card quick record triggered');
       }
     } catch (err) {
@@ -117,15 +116,22 @@ export default class EntryAbility extends UIAbility {
       hilog.error(DOMAIN, 'testTag', 'Failed to check guide flag. Cause: %{public}s', JSON.stringify(err));
     }
 
+    // 加载页面前完成主题/字体初始化：避免首屏字号与系统栏颜色跳变
+    try {
+      const configManager = await ConfigManager.getInstance(this.context);
+      FontScaleUtils.apply(this.context, configManager.getFontScale(configManager.getFontSize()));
+      await ThemeManager.getInstance(this.context);
+      await this.setWindowSystemBarColor(windowStage);
+    } catch (err) {
+      hilog.error(DOMAIN, 'testTag', 'Failed to apply font scale/system bar. Cause: %{public}s', JSON.stringify(err));
+    }
+
     windowStage.loadContent(page, (err) => {
       if (err.code) {
         hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
         return;
       }
       hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
-      
-      // 设置窗口系统栏颜色，与页面背景色保持一致
-      this.setWindowSystemBarColor(windowStage);
     });
   }
   
@@ -140,14 +146,13 @@ export default class EntryAbility extends UIAbility {
       
       // 根据主题设置系统栏颜色
       const backgroundColor = themeColors?.background || '#F5F5F5'; // 默认浅色模式背景
-      const textColor = themeColors?.textPrimary || '#000000'; // 默认浅色模式文字
       
       // 设置状态栏和导航栏属性
       await mainWindow.setWindowSystemBarProperties({
         statusBarColor: backgroundColor,
-        statusBarContentColor: textColor === '#FFFFFF' ? 'light' : 'dark',
+        statusBarContentColor: themeColors?.isDark ? 'light' : 'dark',
         navigationBarColor: backgroundColor,
-        navigationBarContentColor: textColor === '#FFFFFF' ? 'light' : 'dark'
+        navigationBarContentColor: themeColors?.isDark ? 'light' : 'dark'
       });
       
       hilog.info(DOMAIN, 'testTag', 'Succeeded in setting system bar properties.');
