@@ -59,7 +59,7 @@ export struct HomePage {
   
   // 判断是否为深色模式
   private isDarkMode(): boolean {
-    return this.themeColors.textPrimary === '#FFFFFF'
+    return this.themeColors.isDark
   }
   
   // 获取已过模式颜色（红色系）
@@ -553,6 +553,7 @@ export struct HomePage {
             .width(44)
             .height(44)
             .backgroundColor(this.themeColors.background)
+            .accessibilityText($r('app.string.share'))
             .onClick(() => {
               Logger.info('[HomePage] 分享按钮被点击');
               this.handleShare();

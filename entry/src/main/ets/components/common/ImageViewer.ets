@@ -241,6 +241,7 @@ export struct ImageViewer {
           .borderRadius(20)
           .backgroundColor('rgba(0, 0, 0, 0.35)')
           .justifyContent(FlexAlign.Center)
+          .accessibilityText($r('app.string.close'))
           .onClick(() => {
             this.closeViewer()
           })

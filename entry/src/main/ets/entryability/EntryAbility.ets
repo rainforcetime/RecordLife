@@ -116,12 +116,14 @@ export default class EntryAbility extends UIAbility {
       hilog.error(DOMAIN, 'testTag', 'Failed to check guide flag. Cause: %{public}s', JSON.stringify(err));
     }
 
-    // 应用内字体缩放：在加载页面前设置，避免首屏字号跳变
+    // 加载页面前完成主题/字体初始化：避免首屏字号与系统栏颜色跳变
     try {
       const configManager = await ConfigManager.getInstance(this.context);
       FontScaleUtils.apply(this.context, configManager.getFontScale(configManager.getFontSize()));
+      await ThemeManager.getInstance(this.context);
+      await this.setWindowSystemBarColor(windowStage);
     } catch (err) {
-      hilog.error(DOMAIN, 'testTag', 'Failed to apply font scale. Cause: %{public}s', JSON.stringify(err));
+      hilog.error(DOMAIN, 'testTag', 'Failed to apply font scale/system bar. Cause: %{public}s', JSON.stringify(err));
     }
 
     windowStage.loadContent(page, (err) => {
@@ -130,9 +132,6 @@ export default class EntryAbility extends UIAbility {
         return;
       }
       hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
-      
-      // 设置窗口系统栏颜色，与页面背景色保持一致
-      this.setWindowSystemBarColor(windowStage);
     });
   }
   
@@ -147,14 +146,13 @@ export default class EntryAbility extends UIAbility {
       
       // 根据主题设置系统栏颜色
       const backgroundColor = themeColors?.background || '#F5F5F5'; // 默认浅色模式背景
-      const textColor = themeColors?.textPrimary || '#000000'; // 默认浅色模式文字
       
       // 设置状态栏和导航栏属性
       await mainWindow.setWindowSystemBarProperties({
         statusBarColor: backgroundColor,
-        statusBarContentColor: textColor === '#FFFFFF' ? 'light' : 'dark',
+        statusBarContentColor: themeColors?.isDark ? 'light' : 'dark',
         navigationBarColor: backgroundColor,
-        navigationBarContentColor: textColor === '#FFFFFF' ? 'light' : 'dark'
+        navigationBarContentColor: themeColors?.isDark ? 'light' : 'dark'
       });
       
       hilog.info(DOMAIN, 'testTag', 'Succeeded in setting system bar properties.');

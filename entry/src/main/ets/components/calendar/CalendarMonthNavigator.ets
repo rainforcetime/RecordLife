@@ -62,6 +62,7 @@ export struct CalendarMonthNavigator {
       offsetX: 0,
       offsetY: 1
     })
+    .accessibilityText($r('app.string.a11y_previous_month'))
     .onClick(() => {
       let year = this.currentYear
       let month = this.currentMonth
@@ -112,6 +113,7 @@ export struct CalendarMonthNavigator {
       offsetX: 0,
       offsetY: 1
     })
+    .accessibilityText($r('app.string.a11y_next_month'))
     .onClick(() => {
       let year = this.currentYear
       let month = this.currentMonth
@@ -145,6 +147,7 @@ export struct CalendarMonthNavigator {
     .backgroundColor(ColorUtils.primaryUltraLight(this.themeColors.primary))
     .borderRadius(22)
     .margin({ left: 12 })
+    .accessibilityText($r('app.string.today'))
     .onClick(() => {
       const now = new Date()
       const year = now.getFullYear()

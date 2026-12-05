@@ -239,6 +239,7 @@ export struct StorageImagePage {
         .width(44)
         .height(44)
         .justifyContent(FlexAlign.Center)
+        .accessibilityText($r('app.string.a11y_back'))
         .onClick(() => {
           this.pathStack.pop()
         })
@@ -338,7 +339,7 @@ export struct StorageImagePage {
           .columnsTemplate('1fr 1fr 1fr')
           .rowsGap(12)
           .columnsGap(12)
-          .width('95%')
+          .width('90%')
           .padding({ bottom: 20 })
         }
         .width('100%')

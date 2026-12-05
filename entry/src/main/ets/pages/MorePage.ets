@@ -12,6 +12,7 @@ import { BackupManager } from '../service/BackupManager'
 import { MorePageBackupHandler } from '../common/handlers/MorePageBackupHandler'
 import { MorePageConfigHandler } from '../common/handlers/MorePageConfigHandler'
 import { Logger } from '../common/utils/Logger'
+import { ColorUtils } from '../common/ColorUtils'
 import { ResourceUtils } from '../common/utils/ResourceUtils'
 
 // 导出进度弹窗（UiStateV2 驱动进度与消息）
@@ -70,7 +71,7 @@ struct ExportOptionDialog {
           label: $r('app.string.user_config'),
           summary: $r('app.string.option_config_summary'),
           icon: '⚙️',
-          iconBg: '#F5F5F5',
+          iconBg: ColorUtils.iconBackground('#F5F5F5', this.themeColors.isDark),
           themeColors: this.themeColors
         })
         .onClick(() => {
@@ -87,7 +88,7 @@ struct ExportOptionDialog {
           label: $r('app.string.now_record_backup'),
           summary: $r('app.string.option_backup_summary'),
           icon: '📦',
-          iconBg: '#E3F2FD',
+          iconBg: ColorUtils.iconBackground('#E3F2FD', this.themeColors.isDark),
           themeColors: this.themeColors
         })
         .onClick(() => {
@@ -104,7 +105,7 @@ struct ExportOptionDialog {
           label: $r('app.string.all'),
           summary: $r('app.string.option_all_summary'),
           icon: '🗂️',
-          iconBg: '#E8F5E9',
+          iconBg: ColorUtils.iconBackground('#E8F5E9', this.themeColors.isDark),
           themeColors: this.themeColors
         })
         .onClick(() => {
@@ -160,7 +161,7 @@ struct ImportOptionDialog {
           label: $r('app.string.user_config'),
           summary: $r('app.string.option_config_summary'),
           icon: '⚙️',
-          iconBg: '#F5F5F5',
+          iconBg: ColorUtils.iconBackground('#F5F5F5', this.themeColors.isDark),
           themeColors: this.themeColors
         })
         .onClick(() => {
@@ -177,7 +178,7 @@ struct ImportOptionDialog {
           label: $r('app.string.now_record_backup'),
           summary: $r('app.string.option_backup_summary'),
           icon: '📥',
-          iconBg: '#E3F2FD',
+          iconBg: ColorUtils.iconBackground('#E3F2FD', this.themeColors.isDark),
           themeColors: this.themeColors
         })
         .onClick(() => {
@@ -194,7 +195,7 @@ struct ImportOptionDialog {
           label: $r('app.string.all'),
           summary: $r('app.string.option_all_summary'),
           icon: '🗂️',
-          iconBg: '#E0F7FA',
+          iconBg: ColorUtils.iconBackground('#E0F7FA', this.themeColors.isDark),
           themeColors: this.themeColors
         })
         .onClick(() => {
@@ -382,6 +383,7 @@ export struct MorePage {
         .width(44)
         .height(44)
         .justifyContent(FlexAlign.Center)
+        .accessibilityText($r('app.string.a11y_back'))
         .onClick(() => {
           this.goBack()
         })
@@ -434,7 +436,7 @@ export struct MorePage {
           label: $r('app.string.export'),
           summary: $r('app.string.export_summary'),
           icon: '📤',
-          iconBg: '#E3F2FD',
+          iconBg: ColorUtils.iconBackground('#E3F2FD', this.themeColors.isDark),
           themeColors: this.themeColors,
           onAction: () => {
             this.showExportDialog()
@@ -450,7 +452,7 @@ export struct MorePage {
           label: $r('app.string.import'),
           summary: $r('app.string.import_summary'),
           icon: '📥',
-          iconBg: '#E8F5E9',
+          iconBg: ColorUtils.iconBackground('#E8F5E9', this.themeColors.isDark),
           themeColors: this.themeColors,
           onAction: () => {
             this.showImportDialog()
@@ -468,7 +470,7 @@ export struct MorePage {
           summary: $r('app.string.reset_summary'),
           isDestructive: true,
           icon: '🗑️',
-          iconBg: '#FFEBEE',
+          iconBg: ColorUtils.iconBackground('#FFEBEE', this.themeColors.isDark),
           themeColors: this.themeColors,
           onAction: () => {
             this.onResetApp()

@@ -37,6 +37,7 @@ export struct TagManagementPage {
         .width(44)
         .height(44)
         .justifyContent(FlexAlign.Center)
+        .accessibilityText($r('app.string.a11y_back'))
         .onClick(() => {
           this.pathStack.pop()
         })

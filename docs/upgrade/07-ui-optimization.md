@@ -1,6 +1,6 @@
 # 07 · 界面显示优化 — 问题分析与优化方案
 
-> 状态：**UI-1（P0）/ UI-2（P1）已完成，UI-3 待实施**
+> 状态：**UI-1（P0）/ UI-2（P1）/ UI-3（P2）已完成；UI-20 响应式暂缓**
 > 最近更新：2026-12-05
 > 范围：`entry/src/main/ets/pages` 全部页面 + `components` 全部可见组件
 > 方法：源码审计（颜色/尺寸/字号/安全区/溢出/无障碍静态检查）+ 后续真机截图复核
@@ -250,3 +250,4 @@
 | 2026-12-05 | 建立 UI 审计、问题清单与三批优化方案 | DevEco Code |
 | 2026-12-05 | 完成 UI-1（P0）：ColorContrast、去固定高度、TabBar 深色底、弹窗宽度统一、日历字号提升 | DevEco Code |
 | 2026-12-05 | 完成 UI-2（P1）：44vp 触控、FontScaleUtils 全局字体、SafeAreaUtils、文本溢出、头部响应式、底部留白 | DevEco Code |
+| 2026-12-05 | 完成 UI-3（P2）：深色图标底、无障碍、DesignTokens、撤销条主题化、启动系统栏对齐 | DevEco Code |

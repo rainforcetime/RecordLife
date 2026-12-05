@@ -14,7 +14,7 @@ export struct SettingItemWithAction {
 
   build() {
     Row() {
-      SettingIcon({ icon: this.icon, iconBg: this.iconBg })
+      SettingIcon({ icon: this.icon, iconBg: this.iconBg, isDark: this.themeColors.isDark })
 
       Column() {
         Text(this.label)
@@ -40,6 +40,7 @@ export struct SettingItemWithAction {
         .fontColor([this.themeColors.iconColor])
     }
     .padding({ top: 16, bottom: 16, left: 16, right: 16 })
+    .accessibilityGroup(true)
     .width('100%')
     .onClick(() => {
       this.onAction()

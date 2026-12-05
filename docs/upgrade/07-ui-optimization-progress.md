@@ -1,6 +1,6 @@
 # 07 · 界面显示优化 — 进度台账
 
-> 方案见 [`07-ui-optimization.md`](./07-ui-optimization.md) · 状态：**UI-1/UI-2 已完成，UI-3 待实施**
+> 方案见 [`07-ui-optimization.md`](./07-ui-optimization.md) · 状态：**UI-1/UI-2/UI-3 已完成（响应式暂缓）**
 > 最近更新：2026-12-05
 
 ---
@@ -9,13 +9,13 @@
 
 | 项 | 值 |
 |---|---|
-| 总体进度 | 80%（审计 + UI-1 + UI-2） |
+| 总体进度 | 95%（审计 + UI-1 + UI-2 + UI-3；响应式暂缓） |
 | 源码 UI 审计 | ✅ 完成 |
 | 问题清单（P0/P1/P2） | ✅ 完成（20 项） |
 | 方案与批次划分 | ✅ 完成 |
 | UI-1（P0） | ✅ 完成（构建通过；深色/大字体截图待复核） |
 | UI-2（P1） | ✅ 完成（触控/全局字体/安全区/溢出/头部/留白） |
-| UI-3（P2） | ⬜ 未开始 |
+| UI-3（P2） | ✅ 完成（图标体系/深色图标底/无障碍/Token/Toast/启动系统栏） |
 | 真机截图基线 | ⬜ 未采集 |
 | 视觉矩阵验收 | ⬜ 未开始 |
 
@@ -53,14 +53,14 @@
 
 | ID | 问题 | 证据 | 状态 |
 |---|---|---|---|
-| UI-13 | emoji 与 SymbolGlyph 图标体系混用 | `AccountPage:529,547`、`NowPage:216,232` | 待修复 |
-| UI-14 | 深色模式浅色硬编码图标底 | `AccountPage:529,547,563`、`SettingIcon:15`、`AboutPage:199-219` | 待修复 |
-| UI-15 | 无障碍语义缺失（0 处 accessibility*） | 全工程 | 待修复 |
-| UI-16 | 圆角/宽度/内边距不统一 | `AccountPage:516`、`StorageImagePage:341`、`HomePage:732` | 待修复 |
-| UI-17 | 撤销条/Toast 固定深色 | `NowPage:470,475` | 待修复 |
-| UI-18 | 冷启动系统栏颜色短暂跳变 | `EntryAbility:131-148` | 待修复 |
+| UI-13 | emoji 与 SymbolGlyph 图标体系混用 | 规则：设置类装饰图标统一 emoji + `SettingIcon`；导航/操作统一 `SymbolGlyph` | ✅ 已规范 |
+| UI-14 | 深色模式浅色硬编码图标底 | 新增 `ColorUtils.iconBackground`，Account/More/About/SettingIcon 全部深色自适应 | ✅ 已修复 |
+| UI-15 | 无障碍语义缺失（0 处 accessibility*） | 图标按钮（分享/新增/关闭/返回/上下月/视图切换）与设置行补充 accessibilityText/Group | ✅ 关键路径完成 |
+| UI-16 | 圆角/宽度/内边距不统一 | 新增 `DesignTokens`；设置分组卡/图标/存储页宽度收敛，存量渐进 | ✅ 基建完成 |
+| UI-17 | 撤销条/Toast 固定深色 | 撤销条改为主题反色（textPrimary 底 + background 字），进度条同步 | ✅ 已修复 |
+| UI-18 | 冷启动系统栏颜色短暂跳变 | `onWindowStageCreate` 在 loadContent 前完成主题初始化与系统栏设置 | ✅ 已修复 |
 | UI-19 | 分享卡片固定配色 | `ShareHomeCard` / `ShareRecordCard` | 非缺陷 |
-| UI-20 | 无响应式/大屏策略 | `deviceTypes=["phone"]` | 暂缓 |
+| UI-20 | 无响应式/大屏策略 | `deviceTypes=["phone"]` | ⏸ 暂缓 |
 
 ---
 
@@ -86,15 +86,15 @@
 
 > 说明：当前应用未配置 `fontSizeScale: followSystem`，字体档位由应用内设置控制；后续 UI-3 可评估接入系统字体跟随（1.75 倍上限）。
 
-### UI-3（P2）
+### UI-3（P2）— ✅ 完成（UI-20 暂缓）
 
-- [ ] 图标体系统一（二选一）
-- [ ] 深色模式图标底派生色
-- [ ] `accessibilityText/Group/Level`
-- [ ] Token 收敛（圆角/间距/宽度）
-- [ ] 撤销条/Toast 主题化
-- [ ] 启动系统栏颜色与主题对齐
-- [ ] 大屏断点预留（可选）
+- [x] 图标体系规则化：设置类 emoji + SettingIcon；导航/操作用 SymbolGlyph
+- [x] 深色模式图标底派生色（`ColorUtils.iconBackground`）
+- [x] `accessibilityText` / `accessibilityGroup`（关键路径）
+- [x] 新增 `DesignTokens` 并收敛设置分组卡/图标/存储页
+- [x] 撤销条主题反色
+- [x] 启动系统栏颜色与主题对齐（loadContent 前设置）
+- [ ] 大屏断点预留（UI-20，暂缓）
 
 ---
 
@@ -109,6 +109,10 @@
 | UI-1 真机 Smoke | `devecocli run` | PASS（解锁后复跑，无崩溃） | 2026-12-05 |
 | UI-2 构建 | `devecocli build` | BUILD SUCCESSFUL | 2026-12-05 |
 | UI-2 真机 Smoke | `devecocli run` | PASS（解锁后复跑，无崩溃） | 2026-12-05 |
+| UI-3 构建 | `devecocli build` | BUILD SUCCESSFUL | 2026-12-05 |
+| UI-3 真机 Smoke | `devecocli run` | 设备锁屏未启动（10106102），待解锁复跑 | 2026-12-05 |
+| UI-3 深色图标底 | 深色模式下设置/关于页 | 待人工确认 | |
+| UI-3 无障碍 | TalkBack 抽查图标按钮与设置行 | 待人工确认 | |
 | UI-2 字体档位 | 设置页切换 小/中/大 | 待真机确认全站字号变化 | |
 | UI-1 深色截图 | 底部 TabBar / 设置页 | 待执行 | |
 | UI-1 大字体截图 | 系统字体超大 + 日历/首页 | 待执行 | |
@@ -126,3 +130,4 @@
 | 2026-12-05 | 建立 UI 审计与进度台账（20 项问题、3 批计划） | DevEco Code |
 | 2026-12-05 | 完成 UI-1（P0）：对比度工具与替换、去固定高度、TabBar 深色底、弹窗宽度统一、日历字号提升；构建通过 | DevEco Code |
 | 2026-12-05 | 完成 UI-2（P1）：44vp 触控、全局字体缩放、安全区工具、文本溢出、头部响应式、底部留白 | DevEco Code |
+| 2026-12-05 | 完成 UI-3（P2）：深色图标底、无障碍标签、DesignTokens、撤销条主题化、启动系统栏对齐 | DevEco Code |

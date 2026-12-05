@@ -14,7 +14,7 @@ export struct SettingItemWithSelector {
 
   build() {
     Row() {
-      SettingIcon({ icon: this.icon, iconBg: this.iconBg })
+      SettingIcon({ icon: this.icon, iconBg: this.iconBg, isDark: this.themeColors.isDark })
 
       Text(this.label)
         .fontSize(16)
@@ -42,6 +42,7 @@ export struct SettingItemWithSelector {
       })
     }
     .padding({ top: 16, bottom: 16, left: 16, right: 16 })
+    .accessibilityGroup(true)
     .width('100%')
   }
 

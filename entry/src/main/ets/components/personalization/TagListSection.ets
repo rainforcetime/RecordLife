@@ -310,6 +310,7 @@ export struct TagListSection {
         SymbolGlyph($r('sys.symbol.chevron_left'))
           .fontSize(20)
           .fontColor([this.themeColors.iconColor])
+          .accessibilityText($r('app.string.a11y_back'))
           .onClick(() => {
             this.cancelEdit()
           })

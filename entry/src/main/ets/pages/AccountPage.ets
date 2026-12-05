@@ -20,6 +20,7 @@ import { AccountUtils } from '../common/utils/AccountUtils'
 import { AppInfo } from '../config/UserConfig'
 import { RefreshManager } from '../common/managers/RefreshManager'
 import { Logger } from '../common/utils/Logger'
+import { ColorUtils } from '../common/ColorUtils'
 
 // 主题配色预设（主题配色功能：主色 → 名称资源 key）
 interface ThemeColorPreset {
@@ -526,7 +527,7 @@ export struct AccountPage {
           currentValue: this.currentTheme,
           options: this.getThemeOptions(),
           icon: '🌙',
-          iconBg: '#E3E8F7',
+          iconBg: ColorUtils.iconBackground('#E3E8F7', this.themeColors.isDark),
           themeColors: this.themeColors,
           onSelect: (value: string) => {
             this.onThemeChange(value)
@@ -544,7 +545,7 @@ export struct AccountPage {
           currentValue: this.currentFontSize,
           options: this.getFontSizeOptions(),
           icon: '🔠',
-          iconBg: '#E3F2FD',
+          iconBg: ColorUtils.iconBackground('#E3F2FD', this.themeColors.isDark),
           themeColors: this.themeColors,
           onSelect: (value: string) => {
             this.onFontSizeChange(value)
@@ -560,7 +561,7 @@ export struct AccountPage {
           label: $r('app.string.dashboard_title'),
           summary: $r('app.string.dashboard_summary'),
           icon: '📊',
-          iconBg: '#E3F2FD',
+          iconBg: ColorUtils.iconBackground('#E3F2FD', this.themeColors.isDark),
           themeColors: this.themeColors
         })
         .onClick(() => {
@@ -577,7 +578,7 @@ export struct AccountPage {
           label: $r('app.string.storage_space'),
           info: this.statisticsInfo.storageSize,
           icon: '💾',
-          iconBg: '#E8F5E9',
+          iconBg: ColorUtils.iconBackground('#E8F5E9', this.themeColors.isDark),
           themeColors: this.themeColors
         })
         .onClick(() => {
@@ -595,7 +596,7 @@ export struct AccountPage {
       SettingsGroupCard({ themeColors: this.themeColors }) {
         // 主题配色（内联实现：SettingItem 的 summary 为普通参数不随 @State 刷新，改由本页状态直接驱动）
         Row() {
-          SettingIcon({ icon: '🎨', iconBg: '#F3E5F5' })
+          SettingIcon({ icon: '🎨', iconBg: ColorUtils.iconBackground('#F3E5F5', this.themeColors.isDark), isDark: this.themeColors.isDark })
 
           Column() {
             Text($r('app.string.theme_color'))
@@ -673,7 +674,7 @@ export struct AccountPage {
           label: $r('app.string.personalization_management'),
           summary: $r('app.string.personalization_summary'),
           icon: '🧩',
-          iconBg: '#FCE4EC',
+          iconBg: ColorUtils.iconBackground('#FCE4EC', this.themeColors.isDark),
           themeColors: this.themeColors
         })
         .onClick(() => {
@@ -689,7 +690,7 @@ export struct AccountPage {
           label: $r('app.string.more'),
           summary: $r('app.string.import_export_config'),
           icon: '⚙️',
-          iconBg: '#F5F5F5',
+          iconBg: ColorUtils.iconBackground('#F5F5F5', this.themeColors.isDark),
           themeColors: this.themeColors
         })
         .onClick(() => {
@@ -706,7 +707,7 @@ export struct AccountPage {
           label: $r('app.string.privacy_mode'),
           summary: $r('app.string.privacy_mode_summary'),
           icon: '🔒',
-          iconBg: '#FFF3E0',
+          iconBg: ColorUtils.iconBackground('#FFF3E0', this.themeColors.isDark),
           themeColors: this.themeColors,
           isOn: this.privacyMode,
           onChange: (isOn: boolean) => {
@@ -724,7 +725,7 @@ export struct AccountPage {
           label: $r('app.string.about_app'),
           info: $r('app.string.version_value', this.appInfo.appVersion),
           icon: 'ℹ️',
-          iconBg: '#E0F7FA',
+          iconBg: ColorUtils.iconBackground('#E0F7FA', this.themeColors.isDark),
           themeColors: this.themeColors
         })
         .onClick(() => {

@@ -53,7 +53,7 @@ export struct CalendarDayItem {
 
   // 判断是否为深色模式
   private isDarkMode(): boolean {
-    return this.themeColors.textPrimary === '#FFFFFF'
+    return this.themeColors.isDark
   }
 
   // 获取选中背景色（适配深色模式）

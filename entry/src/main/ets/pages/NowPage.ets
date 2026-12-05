@@ -226,6 +226,7 @@ struct NowPage {
               .alignItems(HorizontalAlign.Center)
               .backgroundColor(this.viewMode === 'timeline' ? ColorUtils.primaryExtraLight(this.themeColors.primary) : 'transparent')
               .borderRadius(8)
+              .accessibilityText($r('app.string.a11y_timeline_view'))
               .onClick(() => {
                 this.viewMode = 'timeline'
               })
@@ -243,6 +244,7 @@ struct NowPage {
               .backgroundColor(this.viewMode === 'calendar' ? ColorUtils.primaryExtraLight(this.themeColors.primary) : 'transparent')
               .borderRadius(8)
               .margin({ left: 8 })
+              .accessibilityText($r('app.string.a11y_calendar_view'))
               .onClick(() => {
                 this.viewMode = 'calendar'
               })
@@ -436,6 +438,7 @@ struct NowPage {
         offsetY: 6
       })
       .margin({ right: 20, bottom: 24 })
+      .accessibilityText($r('app.string.add_record'))
       .onClick(() => {
         Logger.info('[NowPage] 点击加号按钮，showAddRecordDialog 设置为 true')
         this.showAddRecordDialog = true
@@ -455,12 +458,12 @@ struct NowPage {
             Row() {
               Text($r('app.string.record_deleted', this.undoCount))
                 .fontSize(14)
-                .fontColor('#FFFFFF')
+                .fontColor(this.themeColors.background)
                 .layoutWeight(1)
 
               Text($r('app.string.undo_delete'))
                 .fontSize(14)
-                .fontColor(this.themeColors.primary)
+                .fontColor(ColorContrast.readableText(this.themeColors.primary, this.themeColors.textPrimary))
                 .fontWeight(FontWeight.Bold)
                 .onClick(() => {
                   this.onUndoDelete()
@@ -474,12 +477,12 @@ struct NowPage {
               .width('100%')
               .height(3)
               .color(this.themeColors.primary)
-              .backgroundColor('#40FFFFFF')
+              .backgroundColor(ColorUtils.withAlpha(this.themeColors.background, 64))
               .margin({ bottom: 8 })
           }
           .width('92%')
           .padding({ top: 2 })
-          .backgroundColor('#E6202020')
+          .backgroundColor(ColorUtils.withAlpha(this.themeColors.textPrimary, 230))
           .borderRadius(12)
           .alignItems(HorizontalAlign.Center)
         }

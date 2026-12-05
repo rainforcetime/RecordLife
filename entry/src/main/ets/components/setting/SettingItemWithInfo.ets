@@ -12,7 +12,7 @@ export struct SettingItemWithInfo {
 
   build() {
     Row() {
-      SettingIcon({ icon: this.icon, iconBg: this.iconBg })
+      SettingIcon({ icon: this.icon, iconBg: this.iconBg, isDark: this.themeColors.isDark })
 
       Text(this.label)
         .fontSize(16)
@@ -25,6 +25,7 @@ export struct SettingItemWithInfo {
         .fontColor(this.themeColors.textSecondary)
     }
     .padding(15)
+    .accessibilityGroup(true)
     .width('100%')
   }
 }

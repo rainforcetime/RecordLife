@@ -197,9 +197,9 @@ export class ThemeManager {
       if (mainWindow) {
         await mainWindow.setWindowSystemBarProperties({
           statusBarColor: colors.background,
-          statusBarContentColor: colors.textPrimary === '#FFFFFF' ? 'light' : 'dark',
+          statusBarContentColor: colors.isDark ? 'light' : 'dark',
           navigationBarColor: colors.background,
-          navigationBarContentColor: colors.textPrimary === '#FFFFFF' ? 'light' : 'dark'
+          navigationBarContentColor: colors.isDark ? 'light' : 'dark'
         })
         Logger.info('ThemeManager: 系统栏颜色已更新')
       }

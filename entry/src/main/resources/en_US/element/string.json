@@ -1803,6 +1803,26 @@
     {
       "name": "license_body",
       "value": "This project is licensed under the MIT License.\n\nMIT License\n\nCopyright (c) 2026 rainforcetime\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT."
+    },
+    {
+      "name": "a11y_back",
+      "value": "Back"
+    },
+    {
+      "name": "a11y_previous_month",
+      "value": "Previous month"
+    },
+    {
+      "name": "a11y_next_month",
+      "value": "Next month"
+    },
+    {
+      "name": "a11y_timeline_view",
+      "value": "Timeline view"
+    },
+    {
+      "name": "a11y_calendar_view",
+      "value": "Calendar view"
     }
   ]
 }

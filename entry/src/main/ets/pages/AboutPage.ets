@@ -1,6 +1,7 @@
 // 关于应用页（AboutAppDialog 升级为完整页面，按业内标准：头部/版本/统计/链接/版权）
 import { common } from '@kit.AbilityKit'
 import { Logger } from '../common/utils/Logger'
+import { ColorUtils } from '../common/ColorUtils'
 import { ThemeColors } from '../config/ThemeConfig'
 import { ThemeStateV2 } from '../config/GlobalStateV2'
 import { AppInfoManager } from '../config/AppInfoConfig'
@@ -103,6 +104,7 @@ export struct AboutPage {
         .width(44)
         .height(44)
         .justifyContent(FlexAlign.Center)
+        .accessibilityText($r('app.string.a11y_back'))
         .onClick(() => {
           this.pathStack.pop()
         })
@@ -196,27 +198,27 @@ export struct AboutPage {
 
           // ③ 链接列表卡
           Column() {
-            this.LinkRow('📄', '#E3F2FD', $r('app.string.about_update_log'), () => {
+            this.LinkRow('📄', ColorUtils.iconBackground('#E3F2FD', this.themeColors.isDark), $r('app.string.about_update_log'), () => {
               this.openLink(this.RELEASES_URL)
             })
             Divider().color(this.themeColors.divider).margin({ left: 56 })
 
-            this.LinkRow('💻', '#E8F5E9', $r('app.string.about_source'), () => {
+            this.LinkRow('💻', ColorUtils.iconBackground('#E8F5E9', this.themeColors.isDark), $r('app.string.about_source'), () => {
               this.openLink(this.REPO_URL)
             })
             Divider().color(this.themeColors.divider).margin({ left: 56 })
 
-            this.LinkRow('💬', '#FFF3E0', $r('app.string.about_feedback'), () => {
+            this.LinkRow('💬', ColorUtils.iconBackground('#FFF3E0', this.themeColors.isDark), $r('app.string.about_feedback'), () => {
               this.openLink(this.ISSUES_URL)
             })
             Divider().color(this.themeColors.divider).margin({ left: 56 })
 
-            this.LinkRow('🔒', '#EDE7F6', $r('app.string.about_privacy'), () => {
+            this.LinkRow('🔒', ColorUtils.iconBackground('#EDE7F6', this.themeColors.isDark), $r('app.string.about_privacy'), () => {
               this.openInfoSheet('privacy')
             })
             Divider().color(this.themeColors.divider).margin({ left: 56 })
 
-            this.LinkRow('📜', '#FCE4EC', $r('app.string.about_license'), () => {
+            this.LinkRow('📜', ColorUtils.iconBackground('#FCE4EC', this.themeColors.isDark), $r('app.string.about_license'), () => {
               this.openInfoSheet('license')
             })
           }

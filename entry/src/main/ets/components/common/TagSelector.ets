@@ -42,7 +42,7 @@ export struct TagSelector {
 
   // 判断是否深色模式
   private isDarkMode(): boolean {
-    return this.themeColors.textPrimary === '#FFFFFF'
+    return this.themeColors.isDark
   }
 
   build() {
@@ -184,7 +184,7 @@ export struct TagDisplay {
 
   // 判断是否深色模式
   private isDarkMode(): boolean {
-    return this.themeColors.textPrimary === '#FFFFFF'
+    return this.themeColors.isDark
   }
 
   // 将十六进制颜色转换为 rgba 格式
