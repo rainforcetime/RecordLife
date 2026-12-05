@@ -9,6 +9,8 @@ import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
 struct MainPage {
   @State currentIndex: number = 0
   @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  // 全局导航栈：Navigation 根容器 + 供导航栏内页面（如 AccountPage）push 子页
+  @Provide('appPathStack') pathStack: NavPathStack = new NavPathStack()
 
   // 自定义TabBar图标组件
   @Builder
@@ -53,10 +55,11 @@ struct MainPage {
   }
 
   build() {
-    Tabs({
-      barPosition: BarPosition.End,
-      index: this.currentIndex
-    }) {
+    Navigation(this.pathStack) {
+      Tabs({
+        barPosition: BarPosition.End,
+        index: this.currentIndex
+      }) {
       TabContent() {
         HomePage()
       }.tabBar(this.TabBarBuilder($r('app.string.tab_home'), $r('sys.symbol.house'), 0))
@@ -68,10 +71,14 @@ struct MainPage {
       TabContent() {
         AccountPage()
       }.tabBar(this.TabBarBuilder($r('app.string.tab_account'), $r('sys.symbol.person'), 2))
+      }
+      .onChange((index: number) => {
+        this.currentIndex = index
+        this.syncHomeVisible()
+      })
     }
-    .onChange((index: number) => {
-      this.currentIndex = index
-      this.syncHomeVisible()
-    })
+    .mode(NavigationMode.Stack)
+    .hideTitleBar(true)
+    .hideToolBar(true)
   }
 }

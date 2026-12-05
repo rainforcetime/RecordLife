@@ -1,0 +1,34 @@
+{
+  "routerMap": [
+    {
+      "name": "AboutPage",
+      "pageSourceFile": "src/main/ets/pages/AboutPage.ets",
+      "buildFunction": "AboutPageBuilder"
+    },
+    {
+      "name": "DashboardPage",
+      "pageSourceFile": "src/main/ets/pages/DashboardPage.ets",
+      "buildFunction": "DashboardPageBuilder"
+    },
+    {
+      "name": "TagManagementPage",
+      "pageSourceFile": "src/main/ets/pages/TagManagementPage.ets",
+      "buildFunction": "TagManagementPageBuilder"
+    },
+    {
+      "name": "CloudStoragePage",
+      "pageSourceFile": "src/main/ets/pages/CloudStoragePage.ets",
+      "buildFunction": "CloudStoragePageBuilder"
+    },
+    {
+      "name": "StorageImagePage",
+      "pageSourceFile": "src/main/ets/pages/StorageImagePage.ets",
+      "buildFunction": "StorageImagePageBuilder"
+    },
+    {
+      "name": "MorePage",
+      "pageSourceFile": "src/main/ets/pages/MorePage.ets",
+      "buildFunction": "MorePageBuilder"
+    }
+  ]
+}

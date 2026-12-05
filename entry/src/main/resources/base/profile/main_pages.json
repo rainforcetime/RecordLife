@@ -1,12 +1,6 @@
 {
   "src": [
     "pages/Index",
-    "pages/MorePage",
-    "pages/StorageImagePage",
-    "pages/GuidePage",
-    "pages/DashboardPage",
-    "pages/TagManagementPage",
-    "pages/CloudStoragePage",
-    "pages/AboutPage"
+    "pages/GuidePage"
   ]
 }

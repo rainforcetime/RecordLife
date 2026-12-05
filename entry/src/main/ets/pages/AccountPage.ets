@@ -40,6 +40,7 @@ const THEME_COLOR_PRESETS: ThemeColorPreset[] = [
 export struct AccountPage {
   // 主题颜色配置（响应式）
   @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Consume('appPathStack') appPathStack: NavPathStack
   
   // 用户信息状态
   @State userInfo: UserInfo = {
@@ -389,9 +390,7 @@ export struct AccountPage {
   private onAboutApp() {
     Logger.info('关于应用')
     try {
-      this.getUIContext().getRouter().pushUrl({
-        url: 'pages/AboutPage'
-      })
+      this.appPathStack.pushPathByName('AboutPage', null)
     } catch (error) {
       Logger.error('打开关于页失败: ' + JSON.stringify(error))
     }
@@ -401,9 +400,7 @@ export struct AccountPage {
   private onPersonalizationClick() {
     Logger.info('个性化管理')
     try {
-      this.getUIContext().getRouter().pushUrl({
-        url: 'pages/TagManagementPage'
-      })
+      this.appPathStack.pushPathByName('TagManagementPage', null)
     } catch (error) {
       Logger.error('页面跳转失败: ' + JSON.stringify(error))
     }
@@ -413,9 +410,7 @@ export struct AccountPage {
   private onMoreSettings() {
     Logger.info('更多设置')
     try {
-      this.getUIContext().getRouter().pushUrl({
-        url: 'pages/MorePage'
-      })
+      this.appPathStack.pushPathByName('MorePage', null)
     } catch (error) {
       Logger.error('页面跳转失败: ' + JSON.stringify(error))
     }
@@ -425,9 +420,7 @@ export struct AccountPage {
   private onDashboardClick() {
     Logger.info('数据看板')
     try {
-      this.getUIContext().getRouter().pushUrl({
-        url: 'pages/DashboardPage'
-      })
+      this.appPathStack.pushPathByName('DashboardPage', null)
     } catch (error) {
       Logger.error('页面跳转失败: ' + JSON.stringify(error))
     }
@@ -437,9 +430,7 @@ export struct AccountPage {
   private onStorageClick() {
     Logger.info('存储空间')
     try {
-      this.getUIContext().getRouter().pushUrl({
-        url: 'pages/StorageImagePage'
-      })
+      this.appPathStack.pushPathByName('StorageImagePage', null)
     } catch (error) {
       Logger.error('页面跳转失败: ' + JSON.stringify(error))
     }

@@ -301,24 +301,26 @@ RecordLife_all_<ts>.zip（zlib 压缩，compressFile(tempDir, zipPath)）
 
 ## 7. 页面层
 
-### 7.1 路由与 Tab 关系
+### 7.1 路由与 Tab 关系（Navigation + 系统路由表）
 
-- `main_pages.json` 注册 3 页：`pages/Index`、`pages/MorePage`、`pages/StorageImagePage`（resources/base/profile/main_pages.json；`NowPage` 已移除——P5 修正，Tab 内容页不需注册路由）。
-- `Index`（@Entry，struct `MainPage`）是唯一桌面入口，含 3 个 TabContent：
-  - Tab0 `HomePage()`（图标 `sys.symbol.house`）
+- `main_pages.json` 只注册 2 个独立入口：`pages/Index`、`pages/GuidePage`。
+- `router_map.json`（`resources/base/profile/router_map.json`，`module.json5` 的 `routerMap` 引用）注册 6 个 `NavDestination` 子页：AboutPage / DashboardPage / TagManagementPage / CloudStoragePage / StorageImagePage / MorePage，各自导出 `@Builder XxxBuilder()`。
+- `Index`（@Entry，struct `MainPage`）是唯一主入口：`Navigation(this.pathStack)` 包裹 3 个 TabContent：
+  - Tab0 `HomePage()`（`sys.symbol.house`）
   - Tab1 `NowPage()`（`sys.symbol.clock`）
   - Tab2 `AccountPage()`（`sys.symbol.person`）
-  - `@State currentIndex` 控制，`@Builder TabBarBuilder` 自定义底部栏，激活色 `themeColors.primary`（Index.ets:10-50）。
-- **路由跳转**（无参数、无 replaceUrl）：`AccountPage` → `pushUrl('pages/MorePage')`（:284）、`pushUrl('pages/StorageImagePage')`（:296）；`MorePage` → `getRouter().back()`（:328）。
+  - `.mode(NavigationMode.Stack).hideTitleBar(true).hideToolBar(true)`；`pathStack` 以 `@Provide('appPathStack')` 暴露给导航栏内容页。
+- **跳转**：`AccountPage` 用 `@Consume('appPathStack')` 拿栈，`pushPathByName('XxxPage', null)`；`MorePage` 等子页在 `NavDestination.onReady` 取 `context.pathStack`，返回用 `pathStack.pop()`。
+- **子页结构**：`@Component export struct Xxx` + `build()` 根节点 `NavDestination()`（`.hideTitleBar(true)`，页内自带返回栏）+ 文件末尾 `@Builder export function XxxBuilder() { Xxx() }`。
+- `GuidePage` 仍为独立 `@Entry`，完成后 `router.replaceUrl('pages/Index')`。
 
-### 7.2 ⚠️ `@Entry` 标注问题（重构 A4）
+### 7.2 `@Entry` 标注约定
 
 | 文件 | 标注 | 实际情况 |
 | --- | --- | --- |
-| Index.ets | `@Entry @Component` | ✅ 正确（入口） |
-| NowPage.ets | 无 `@Entry`，`export { NowPage }` | ✅ 已修正（P5）：纯 Tab 内容页，不再注册路由 |
-| HomePage / AccountPage | 无 `@Entry`，`export struct` | ✅ 正确（纯 Tab 内容） |
-| MorePage / StorageImagePage | `@Entry` | ✅ 正确（路由页） |
+| Index.ets / GuidePage.ets | `@Entry` | ✅ 独立入口（main_pages.json） |
+| NowPage / HomePage / AccountPage | 无 `@Entry` | ✅ Tab 内容页 |
+| AboutPage / DashboardPage / TagManagementPage / CloudStoragePage / StorageImagePage / MorePage | 无 `@Entry`，`export struct` | ✅ NavDestination 子页（router_map.json） |
 
 ### 7.3 各页面职责速查
 

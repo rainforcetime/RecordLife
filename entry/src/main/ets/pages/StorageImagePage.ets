@@ -21,9 +21,9 @@ interface ImageInfo {
   cloudKey: string       // 云端原图 key（图片存储优化 M3；无则空串）
 }
 
-@Entry
 @Component
-struct StorageImagePage {
+export struct StorageImagePage {
+  pathStack: NavPathStack = new NavPathStack()
   // 主题颜色配置（响应式）
   @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
   
@@ -246,7 +246,8 @@ struct StorageImagePage {
   }
   
   build() {
-    Column() {
+    NavDestination() {
+      Column() {
       // 页面标题区域
       Row() {
         // 返回按钮（44×44 点击区，与其他子页一致）
@@ -259,7 +260,7 @@ struct StorageImagePage {
         .height(44)
         .justifyContent(FlexAlign.Center)
         .onClick(() => {
-          this.getUIContext().getRouter().back()
+          this.pathStack.pop()
         })
 
         SymbolGlyph($r('sys.symbol.folder_fill'))
@@ -385,6 +386,11 @@ struct StorageImagePage {
     .bindContentCover($$this.showImageViewer, this.ImageViewerBuilder(), {
       modalTransition: ModalTransition.NONE
     })
+    }
+    .hideTitleBar(true)
+    .onReady((context: NavDestinationContext) => {
+      this.pathStack = context.pathStack
+    })
   }
   
   // 图片卡片组件（点击查看大图）
@@ -467,4 +473,9 @@ struct StorageImagePage {
       }
     })
   }
+}
+
+@Builder
+export function StorageImagePageBuilder() {
+  StorageImagePage()
 }

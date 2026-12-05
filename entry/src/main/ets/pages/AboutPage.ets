@@ -8,9 +8,9 @@ import { RecordRepository } from '../repository/RecordRepository'
 import { StorageService } from '../service/StorageService'
 import { BusinessError } from '@kit.BasicServicesKit'
 
-@Entry
 @Component
-struct AboutPage {
+export struct AboutPage {
+  pathStack: NavPathStack = new NavPathStack()
   @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
 
   // 应用信息（AppInfoManager 提供）
@@ -89,7 +89,8 @@ struct AboutPage {
   }
 
   build() {
-    Column() {
+    NavDestination() {
+      Column() {
       // 标题栏：返回 + 标题
       Row() {
         Column() {
@@ -101,7 +102,7 @@ struct AboutPage {
         .height(44)
         .justifyContent(FlexAlign.Center)
         .onClick(() => {
-          this.getUIContext().getRouter().back()
+          this.pathStack.pop()
         })
 
         Text($r('app.string.about_app'))
@@ -248,6 +249,11 @@ struct AboutPage {
     .width('100%')
     .height('100%')
     .backgroundColor(this.themeColors.background)
+    }
+    .hideTitleBar(true)
+    .onReady((context: NavDestinationContext) => {
+      this.pathStack = context.pathStack
+    })
   }
 
   // 链接行
@@ -315,4 +321,9 @@ struct AboutPage {
     .height('100%')
     .backgroundColor(this.themeColors.cardBackground)
   }
+}
+
+@Builder
+export function AboutPageBuilder() {
+  AboutPage()
 }

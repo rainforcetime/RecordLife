@@ -1,5 +1,4 @@
 // 数据看板页：pages/DashboardPage.ets（更新计划五期：数据看板 / 生命进度）
-import { router } from '@kit.ArkUI'
 import { ResourceUtils } from '../common/utils/ResourceUtils'
 import { common } from '@kit.AbilityKit'
 import { ThemeColors, ThemeConfig } from '../config/ThemeConfig'
@@ -9,9 +8,9 @@ import { StatisticsUtils, LifeStatistics, LifeProgress, LifeBreakdown, LifeMiles
 import { TimeUtils } from '../common/utils/TimeUtils'
 import { Logger } from '../common/utils/Logger'
 
-@Entry
 @Component
-struct DashboardPage {
+export struct DashboardPage {
+  pathStack: NavPathStack = new NavPathStack()
   @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
 
   // 统计结果
@@ -56,7 +55,8 @@ struct DashboardPage {
   }
 
   build() {
-    Column() {
+    NavDestination() {
+      Column() {
       // 标题栏
       Row() {
         // 返回按钮（44×44 点击区 + 图标 24，与其他子页一致）
@@ -69,7 +69,7 @@ struct DashboardPage {
         .height(44)
         .justifyContent(FlexAlign.Center)
         .onClick(() => {
-          this.getUIContext().getRouter().back()
+          this.pathStack.pop()
         })
 
         Text($r('app.string.dashboard_title'))
@@ -254,6 +254,11 @@ struct DashboardPage {
     .width('100%')
     .height('100%')
     .backgroundColor(this.themeColors.background)
+    }
+    .hideTitleBar(true)
+    .onReady((context: NavDestinationContext) => {
+      this.pathStack = context.pathStack
+    })
   }
 
   // 数字格式化（ArkTS 兼容：不用 toLocaleString）
@@ -327,4 +332,9 @@ struct DashboardPage {
     .backgroundColor(this.themeColors.cardBackground)
     .borderRadius(14)
   }
+}
+
+@Builder
+export function DashboardPageBuilder() {
+  DashboardPage()
 }

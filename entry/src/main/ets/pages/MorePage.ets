@@ -217,9 +217,9 @@ struct ImportOptionDialog {
   }
 }
 
-@Entry
 @Component
-struct MorePage {
+export struct MorePage {
+  pathStack: NavPathStack = new NavPathStack()
   // 主题颜色配置（响应式）
   @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
   
@@ -301,7 +301,8 @@ struct MorePage {
   }
   
   build() {
-    Column() {
+    NavDestination() {
+      Column() {
       // 页面标题
       Row() {
         // 返回按钮
@@ -347,6 +348,11 @@ struct MorePage {
     .width('100%')
     .height('100%')
     .backgroundColor(this.themeColors.background)
+    }
+    .hideTitleBar(true)
+    .onReady((context: NavDestinationContext) => {
+      this.pathStack = context.pathStack
+    })
   }
   
   // 功能列表组件（分组 + 图标容器，更多页 UI 统一，与其他页面一致）
@@ -445,9 +451,7 @@ struct MorePage {
   // 打开云存储设置页面（图片存储优化：弹窗改为独立可滚动页面）
   private showCloudDialog() {
     try {
-      this.getUIContext().getRouter().pushUrl({
-        url: 'pages/CloudStoragePage'
-      })
+      this.pathStack.pushPathByName('CloudStoragePage', null)
     } catch (error) {
       Logger.error('页面跳转失败: ' + JSON.stringify(error))
     }
@@ -468,7 +472,7 @@ struct MorePage {
 
   // 返回处理
   private goBack() {
-    this.getUIContext().getRouter().back()
+    this.pathStack.pop()
   }
   
   // 导出配置处理
@@ -593,4 +597,9 @@ struct MorePage {
       this.getUIContext()
     )
   }
+}
+
+@Builder
+export function MorePageBuilder() {
+  MorePage()
 }

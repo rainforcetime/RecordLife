@@ -4,10 +4,10 @@ import { TagListSection } from '../components/personalization/TagListSection'
 import { MoodManageSection } from '../components/personalization/MoodManageSection'
 import { TemplateManageSection } from '../components/personalization/TemplateManageSection'
 
-@Entry
 @Component
-struct TagManagementPage {
+export struct TagManagementPage {
   @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  pathStack: NavPathStack = new NavPathStack()
 
   // 管理分页（0=标签 1=心情 2=模板）
   @State private currentTab: number = 0
@@ -22,7 +22,8 @@ struct TagManagementPage {
   }
 
   build() {
-    Column() {
+    NavDestination() {
+      Column() {
       // 标题栏
       Row() {
         // 返回按钮（44×44 点击区 + 图标 24，与其他子页一致）
@@ -35,7 +36,7 @@ struct TagManagementPage {
         .height(44)
         .justifyContent(FlexAlign.Center)
         .onClick(() => {
-          this.getUIContext().getRouter().back()
+          this.pathStack.pop()
         })
 
         Text($r('app.string.personalization_management'))
@@ -110,6 +111,11 @@ struct TagManagementPage {
     .width('100%')
     .height('100%')
     .backgroundColor(this.themeColors.background)
+    }
+    .hideTitleBar(true)
+    .onReady((context: NavDestinationContext) => {
+      this.pathStack = context.pathStack
+    })
   }
 
   @Builder
@@ -128,4 +134,9 @@ struct TagManagementPage {
         this.swiperController.changeIndex(tabIndex)  // 点击分段同步 Swiper
       })
   }
+}
+
+@Builder
+export function TagManagementPageBuilder() {
+  TagManagementPage()
 }

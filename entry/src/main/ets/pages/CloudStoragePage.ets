@@ -8,11 +8,11 @@ import { NowViewModel } from '../viewmodel/NowViewModel'
 import { ConfigManager } from '../config/ConfigManager'
 import { Logger } from '../common/utils/Logger'
 
-@Entry
 @Component
-struct CloudStoragePage {
+export struct CloudStoragePage {
   // 主题颜色配置（响应式）
   @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  pathStack: NavPathStack = new NavPathStack()
 
   private context: common.UIAbilityContext | null = null
   private configManager: ConfigManager | null = null
@@ -171,11 +171,12 @@ struct CloudStoragePage {
 
   // 返回
   private goBack() {
-    this.getUIContext().getRouter().back()
+    this.pathStack.pop()
   }
 
   build() {
-    Column() {
+    NavDestination() {
+      Column() {
       // 页面标题
       Row() {
         // 返回按钮（44×44 点击区，避免太小难点）
@@ -355,6 +356,11 @@ struct CloudStoragePage {
     .width('100%')
     .height('100%')
     .backgroundColor(this.themeColors.background)
+    }
+    .hideTitleBar(true)
+    .onReady((context: NavDestinationContext) => {
+      this.pathStack = context.pathStack
+    })
   }
 
   // 开关行
@@ -422,4 +428,9 @@ struct CloudStoragePage {
     .width('100%')
     .margin({ top: 10 })
   }
+}
+
+@Builder
+export function CloudStoragePageBuilder() {
+  CloudStoragePage()
 }
