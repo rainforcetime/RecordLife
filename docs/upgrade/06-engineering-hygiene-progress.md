@@ -90,7 +90,7 @@
 | 构建后 BuildInfo 自动生成 | 2 行正常、导出有效 | 2026-12-05 |
 | `git status` 无 BuildInfo diff | 已 untrack + ignore | 2026-12-05 |
 | `.cache` 不再入库 | 已 ignore | 2026-12-05 |
-| `hvigorw test`（本地单测） | 可运行；`ThemeConfig`/`ColorUtils` 断言已修复（统一大写 hex）；`HmacSha1` 因 host `util.TextEncoder` 返回空字节不可测（已回退该测试）；剩余 4 个 `StatisticsModel` 既存失败（测试日期未补零 + 里程碑顺序断言） | 2026-12-05 |
+| `hvigorw test`（本地单测） | **全部通过**（无 `Error in`）；`ThemeConfig`/`ColorUtils` 统一大写 hex；`StatisticsModel` 测试日期补零、超出目标年龄的里程碑过滤；`HmacSha1` 需设备 `ohosTest`（host TextEncoder 限制） | 2026-12-05 |
 | 设备 ohosTest（6 用例） | 6 Pass / 0 Fail（HmacSha1、Asset Store、1000/5000 压测；RDB 需 `getAppContext().createModuleContext('entry')`） | 2026-12-05 |
 
 ---
@@ -99,7 +99,7 @@
 
 | 风险 | 说明 | 建议 |
 |---|---|---|
-| 剩余单测失败 | `StatisticsModel.test.ets` 4 例：测试日期 `2025-01-2` 未补零导致 Invalid Date；`days_30000` 与 `target` 顺序断言不匹配 | 单列测试修复专项 |
+| host 测试限制 | `HmacSha1` 依赖 `util.TextEncoder`，host 返回空字节，需设备 `ohosTest` 覆盖 | 已由设备用例覆盖 |
 | host 测试限制 | 本地单测运行时 `util.TextEncoder` 返回空字节，`HmacSha1` 需设备 `ohosTest` 覆盖 | 后续补设备侧用例 |
 | 依赖升级 | hypium/hamock 有更新版本 | 依赖升级专项统一处理并重建锁文件 |
 
@@ -113,3 +113,4 @@
 | 2026-12-05 | 完成 BuildInfo 生成化、copyCodeResource 清理、typeCheck 开启、HmacSha1 单测、设备策略文档化 | DevEco Code |
 | 2026-12-05 | 消除 fill/stroke 的 API 26 构建告警（改 Column 背景+边框） | DevEco Code |
 | 2026-12-05 | 修复 ThemeConfig/ColorUtils 单测断言（hex 统一大写） | DevEco Code |
+| 2026-12-05 | 修复 StatisticsModel 单测（日期补零、里程碑超出目标年龄过滤），本地单测全绿 | DevEco Code |

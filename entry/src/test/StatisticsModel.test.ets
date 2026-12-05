@@ -5,7 +5,8 @@ import { LifeRecord } from '../main/ets/model/RecordModel';
 import { TimeUtils } from '../main/ets/common/utils/TimeUtils';
 
 function record(day: number, content: string = '内容'): LifeRecord {
-  return { id: 'r' + day, timestamp: TimeUtils.parseDate('2025-01-' + day).getTime(), content: content };
+  const dayStr = day < 10 ? '0' + day : day.toString();
+  return { id: 'r' + day, timestamp: TimeUtils.parseDate('2025-01-' + dayStr).getTime(), content: content };
 }
 
 export default function statisticsTest() {
@@ -88,14 +89,23 @@ export default function statisticsTest() {
     it('已达成与未来里程碑正确', 0, () => {
       const birth = TimeUtils.parseDate('1990-06-15');
       const ms = StatisticsUtils.getLifeMilestones(birth, 80, TimeUtils.parseDate('2025-06-15'));
-      expect(ms.length).assertEqual(11);
+      // 80 岁目标 29200 天，30000 天里程碑超出目标年龄，不再展示
+      expect(ms.length).assertEqual(10);
       // 升序：第 1000 天最早，目标年龄最后
       expect(ms[0].type).assertEqual('days_1000');
       expect(ms[0].reached).assertTrue();
       expect(ms[0].date).assertEqual('1993-03-11');
+      expect(ms[9].type).assertEqual('target');
+      expect(ms[9].reached).assertFalse();
+      expect(ms[9].daysLeft).assertEqual(80 * 365 - 12785);
+    });
+
+    it('目标 90 岁包含 30000 天里程碑', 0, () => {
+      const birth = TimeUtils.parseDate('1990-06-15');
+      const ms = StatisticsUtils.getLifeMilestones(birth, 90, TimeUtils.parseDate('2025-06-15'));
+      expect(ms.length).assertEqual(11);
+      expect(ms[9].type).assertEqual('days_30000');
       expect(ms[10].type).assertEqual('target');
-      expect(ms[10].reached).assertFalse();
-      expect(ms[10].daysLeft).assertEqual(80 * 365 - 12785);
     });
 
     it('出生当天全部未达成', 0, () => {
