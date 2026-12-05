@@ -132,6 +132,7 @@ export struct CalendarView {
           selectedMonth: this.selectedMonth,
           selectedDay: this.selectedDay,
           selectedRecords: this.selectedRecords,
+          themeColors: this.themeColors,
           onRecordsClick: this.onRecordsClick,
           onRecordClick: this.onRecordClick
         })

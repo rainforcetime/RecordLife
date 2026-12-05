@@ -9,11 +9,11 @@
 
 | 项 | 值 |
 |---|---|
-| 总体进度 | 25% |
+| 总体进度 | 40% |
 | 试点组件 | ✅ `SettingIcon` / `SettingItem` |
 | B1 设置类组件 | ✅ 全部迁移（5 个组件） |
+| B2 通用/日历组件 | 🟡 进行中（3/8 文件：AnimatedNumber/ImageViewer/CalendarSelectedRecords） |
 | 主题传递模式 | ✅ `@Param themeColors` + `@Event` 回调 |
-| 后续批次 | 🟡 B2 待推进 |
 | 真机 UI 回归 | 🟡 待人工验证 |
 
 ---
@@ -24,7 +24,7 @@
 |---|---|---|---|
 | 试点 | `SettingIcon`、`SettingItem` | ✅ 编译通过 | 见 §3 |
 | B1 | `components/setting/*` 其余 | ✅ 编译通过 | `SettingItemWithAction/Info/Selector/Switch`、`SettingsGroupCard` |
-| B2 | `components/common/*`、`components/calendar/*` | 未开始 | |
+| B2 | `components/common/*`、`components/calendar/*` | 🟡 进行中 | 已完成 AnimatedNumber、ImageViewer、CalendarSelectedRecords；剩余 SearchBar/TagSelector/CalendarDayItem/CalendarMonthNavigator/CalendarView |
 | B3 | `components/record/*`、`components/home/*` | 未开始 | |
 | B4 | `pages/HomePage.ets` | 未开始 | |
 | B5 | `pages/NowPage.ets` | 未开始 | |
@@ -43,6 +43,10 @@
 | `pages/MorePage.ets` | 6 处 `SettingItem(...)` + 其余设置组件调用处增加 `themeColors` |
 | `SettingItemWithAction/Info/Selector/Switch` | `@Component→@ComponentV2`；字段 `@Param`；回调 `@Event`；`@StorageLink→@Param themeColors` |
 | `SettingsGroupCard` | `@ComponentV2` + `@BuilderParam content` + `@Param themeColors` |
+| `AnimatedNumber` / `AnimatedTimeValue` | `@ComponentV2`；`@Prop→@Param`；`@State→@Local`；`@Watch→@Monitor('number')` |
+| `ImageViewer` | `@ComponentV2`；`@Prop→@Param`；`@State→@Local`；`onClose→@Event` |
+| `CalendarSelectedRecords` | `@ComponentV2`；`@Prop→@Param`；回调 `@Event`（getter 在 V2 合法） |
+| `RecordCard` / `StorageImagePage` | 调用 ImageViewer 时补传 `themeColors`；CalendarView 调用 CalendarSelectedRecords 补传 |
 
 **关键约定（后续批次沿用）**
 
@@ -58,7 +62,7 @@
 | 场景 | 方法 | 结果 | 日期 |
 |---|---|---|---|
 | 构建 | `devecocli build` | BUILD SUCCESSFUL | 2026-12-05 |
-| 静态检查 | `arkts_check`（试点 4 文件 + B1 7 文件） | 无错误 | 2026-12-05 |
+| 静态检查 | `arkts_check`（试点 4 文件 + B1 7 文件 + B2a 5 文件） | 无错误 | 2026-12-05 |
 | 设置项图标/文字显示 | 真机人工 | 待执行 | |
 | 主题切换后设置项更新 | 真机人工 | 待执行 | |
 

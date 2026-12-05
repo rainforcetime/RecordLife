@@ -468,6 +468,7 @@ export struct StorageImagePage {
       imageUris: this.viewerUris,
       imageCloudKeys: this.viewerCloudKeys,
       currentIndex: this.viewerIndex,
+      themeColors: this.themeColors,
       onClose: () => {
         this.showImageViewer = false
       }

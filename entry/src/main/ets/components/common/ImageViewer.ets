@@ -9,42 +9,42 @@ import { CosService } from '../../service/CosService'
 import { ConfigManager } from '../../config/ConfigManager'
 import { Logger } from '../../common/utils/Logger'
 
-@Component
+@ComponentV2
 export struct ImageViewer {
-  @StorageLink('themeColors') themeColors: ThemeColors = ThemeConfig.getColors(false)
+  @Param themeColors: ThemeColors = ThemeConfig.getColors(false)
   
   // 图片列表
-  @Prop imageUris: string[] = []
+  @Param imageUris: string[] = []
   
   // 云端原图 key 列表（可选，与 imageUris 一一对应；图片存储优化 M3）
-  @Prop imageCloudKeys: string[] = []
+  @Param imageCloudKeys: string[] = []
   
   // 当前显示的图片索引
-  @Prop currentIndex: number = 0
+  @Param currentIndex: number = 0
 
   // 当前显示索引（Swiper 滑动同步）
-  @State private displayIndex: number = 0
+  @Local private displayIndex: number = 0
 
   // 原图态（图片存储优化 M3：查看原图后当前页替换为原图显示）
-  @State private showingOriginal: boolean = false
-  @State private originalUri: string = ''
-  @State private downloadingOriginal: boolean = false
+  @Local private showingOriginal: boolean = false
+  @Local private originalUri: string = ''
+  @Local private downloadingOriginal: boolean = false
   private cosConfig: CosConfig | null = null
 
   // 缩放状态（捏合/双击，1~5 倍）
-  @State private scaleValue: number = 1
-  @State private baseScale: number = 1
-  @State private isZoomed: boolean = false
+  @Local private scaleValue: number = 1
+  @Local private baseScale: number = 1
+  @Local private isZoomed: boolean = false
 
   // 平移状态（放大后单指拖动查看）
-  @State private offsetX: number = 0
-  @State private offsetY: number = 0
-  @State private panActive: boolean = false
-  @State private panStartX: number = 0
-  @State private panStartY: number = 0
+  @Local private offsetX: number = 0
+  @Local private offsetY: number = 0
+  @Local private panActive: boolean = false
+  @Local private panStartX: number = 0
+  @Local private panStartY: number = 0
   
   // 关闭回调
-  onClose?: () => void
+  @Event onClose: () => void = () => {}
 
   aboutToAppear() {
     this.displayIndex = this.currentIndex

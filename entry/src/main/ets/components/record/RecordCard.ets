@@ -303,6 +303,7 @@ export struct RecordCard {
       imageUris: this.viewerImageUris,
       imageCloudKeys: this.viewerImageCloudKeys,
       currentIndex: this.viewerCurrentIndex,
+      themeColors: this.themeColors,
       onClose: () => {
         this.showImageViewer = false
       }
