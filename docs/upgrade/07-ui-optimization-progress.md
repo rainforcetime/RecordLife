@@ -108,7 +108,7 @@
 | UI-1 构建 | `devecocli build` | BUILD SUCCESSFUL（含大字体/对比度改动） | 2026-12-05 |
 | UI-1 真机 Smoke | `devecocli run` | PASS（解锁后复跑，无崩溃） | 2026-12-05 |
 | UI-2 构建 | `devecocli build` | BUILD SUCCESSFUL | 2026-12-05 |
-| UI-2 真机 Smoke | `devecocli run` | 首次因设备锁屏未启动（10106102），待解锁复跑 | 2026-12-05 |
+| UI-2 真机 Smoke | `devecocli run` | PASS（解锁后复跑，无崩溃） | 2026-12-05 |
 | UI-2 字体档位 | 设置页切换 小/中/大 | 待真机确认全站字号变化 | |
 | UI-1 深色截图 | 底部 TabBar / 设置页 | 待执行 | |
 | UI-1 大字体截图 | 系统字体超大 + 日历/首页 | 待执行 | |
