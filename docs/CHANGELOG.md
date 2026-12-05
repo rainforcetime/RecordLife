@@ -10,7 +10,7 @@
 
 ### 🛠 技术演进
 - **数据存储**：Preferences → RelationalStore（`recordlife.db`，records/comments 表 + 索引），自动迁移、失败回退；1000/5000 条压测通过。
-- **状态管理**：全站迁移 V2（`@Local/@Param/@Event/@Monitor`），新增 `GlobalStateV2`；`@CustomDialog` 改为 `openCustomDialog`。
+- **状态管理**：全站迁移 V2（`@Local/@Param/@Event/@Monitor`），新增 `GlobalStateV2`；桌面卡片因 form 限制保留 V1；`@CustomDialog` 改为 `openCustomDialog`。
 - **路由**：router → Navigation + 系统路由表；全局 `AppStorage` context 改为显式注入。
 - **IO**：全工程同步 `fileIo *Sync` 改异步，主线程不再阻塞。
 - **工程卫生**：BuildInfo 生成化、`typeCheck` 开启、API 26 与可抛异常 API 告警清理（干净构建仅剩 1 条已知误报）、本地单测全绿。

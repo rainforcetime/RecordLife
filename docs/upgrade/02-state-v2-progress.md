@@ -15,7 +15,7 @@
 | B4-B7 页面 | ✅ 全部迁移（Home/Now/Account/二级页/Index/Guide） |
 | V2 全局主题/UI store | ✅ `GlobalStateV2`（ThemeManager/ConfigManager/Index/EntryAbility 同步写入） |
 | 弹窗迁移 | ✅ 3 个分享/编辑弹窗 + MorePage 3 个弹窗改 `openCustomDialog` + V2 内容 |
-| 桌面卡片 | ✅ `QuickRecordCard` 迁 `@ComponentV2` |
+| 桌面卡片 | ✅ 保持 `@Component`（form 不支持 V2，CI 已验证） |
 | 真机 UI 回归 | 🟡 待人工验证（smoke 已 PASS） |
 
 ---
@@ -81,9 +81,9 @@
 |---|---|
 | `EditProfileDialog`、`ShareHomeDialog`、`ShareRecordDialog` | 改为 `@ComponentV2` 内容，由所属页面/组件用 `openCustomDialog({ builder })` 打开，`closeCustomDialog(id)` 关闭 |
 | MorePage 内 `ExportProgressDialog`/`ExportOptionDialog`/`ImportOptionDialog` | 同上；进度改由 `UiStateV2.exportProgress/exportProgressMsg` 驱动 |
-| `widget/pages/QuickRecordCard` | 迁 `@ComponentV2`（无状态，纯展示 + postCardAction） |
+| `widget/pages/QuickRecordCard` | 保持 V1 `@Component`（form 应用不支持 ComponentV2，纯展示 + postCardAction） |
 
-> 结论：全工程已无 `@CustomDialog` 与 `@Component`（V1）组件；`@CustomDialog` 的替代方案为 `openCustomDialog`。
+> 结论：全工程已无 `@CustomDialog`；除桌面卡片 `QuickRecordCard`（form 限制必须 V1）外，其余组件/页面均为 V2。`@CustomDialog` 的替代方案为 `openCustomDialog`。
 
 ## 6. 风险/遗留
 
@@ -101,3 +101,4 @@
 |---|---|---|
 | 2026-12-05 | 建立方案与进度台账 | DevEco Code |
 | 2026-12-05 | 完成 V2 试点（SettingIcon/SettingItem）并构建通过 | DevEco Code |
+| 2026-12-05 | 桌面卡片回退 V1（CI 报 form 不支持 ComponentV2），同步文档 | DevEco Code |
