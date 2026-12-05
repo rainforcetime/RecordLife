@@ -69,6 +69,7 @@ Record Life 的**底层技术栈并不落后**：已全面使用 `@kit.*` 模块
 | 04 | **安全与供应链**（云密钥、签名、CI 镜像） | P1 中高 | CloudStoragePage、CosService、build-profile、CI | 1~2 人日 | 无 | [04-security-ci.md](./04-security-ci.md) | [04-security-ci-progress.md](./04-security-ci-progress.md) |
 | 05 | **主线程 IO 与性能**（同步 fileIo → 异步 / TaskPool） | P2 中 | ImageFileService、BackupManager、CosService、StorageService | 2~3 人日 | 01 之后更顺 | [05-io-performance.md](./05-io-performance.md) | [05-io-performance-progress.md](./05-io-performance-progress.md) |
 | 06 | **工程卫生与构建现代化** | P2 中低 | build-profile、锁文件、BuildInfo、测试栈、Lint、window API | 1 人日 | 无 | [06-engineering-hygiene.md](./06-engineering-hygiene.md) | [06-engineering-hygiene-progress.md](./06-engineering-hygiene-progress.md) |
+| 07 | **界面显示优化**（对比度/裁切/触控/安全区/一致性/无障碍） | P0 高 | pages + components 全部可见界面 | 4~6 人日（三批） | 功能主题基本收口 | [07-ui-optimization.md](./07-ui-optimization.md) | [07-ui-optimization-progress.md](./07-ui-optimization-progress.md) |
 
 > 工作量为人日粗估，含自测，不含 UI 走查与云测复跑。
 
@@ -82,7 +83,8 @@ Record Life 的**底层技术栈并不落后**：已全面使用 `@kit.*` 模块
 | M1 低风险清理 | 主题 06、04 | 构建通过，无功能回归，CI 不依赖第三方镜像 |
 | M2 性能与安全 | 主题 05、03 | 交互无同步 IO 长任务；路由/上下文符合 API 22 |
 | M3 数据与状态 | 主题 01、02 | 数据迁移成功且可回滚；新页面全部 V2 |
-| M4 收尾 | 全量回归 + CHANGELOG | 发版 3.1.0 |
+| M4 界面收口 | 主题 07 三批 UI 优化 + 视觉矩阵回归 | 深浅色/多主题色/大字体无裁切、触控达标 |
+| M5 收尾 | 全量回归 + CHANGELOG | 发版 3.1.0 |
 
 **建议发版策略**：每个主题合并后按 `3.0.x` 递增发补丁/次版本；M3 完成后升 `3.1.0` 并在 CHANGELOG 记录「技术演进」。
 
@@ -97,6 +99,7 @@ Record Life 的**底层技术栈并不落后**：已全面使用 `@kit.*` 模块
 - 04 安全与供应链：[方案](./04-security-ci.md) · [进度](./04-security-ci-progress.md)
 - 05 主线程 IO 与性能：[方案](./05-io-performance.md) · [进度](./05-io-performance-progress.md)
 - 06 工程卫生与构建：[方案](./06-engineering-hygiene.md) · [进度](./06-engineering-hygiene-progress.md)
+- 07 界面显示优化：[方案](./07-ui-optimization.md) · [进度](./07-ui-optimization-progress.md)
 
 ---
 
@@ -117,3 +120,4 @@ Record Life 的**底层技术栈并不落后**：已全面使用 `@kit.*` 模块
 | 2026-12-05 | 主题 02 状态 V2 完成；主题 03 路由 + 全局 context 清理完成，UI 回归通过 | DevEco Code |
 | 2026-12-05 | 主题 04 HmacSha1/Asset Store 设备验证通过；主题 01 1000/5000 条压测完成；主题 06 API26 告警清理 | DevEco Code |
 | 2026-12-05 | develop 移除腾讯云 COS/云存储功能，旧实现归档 `archive/cos` | DevEco Code |
+| 2026-12-05 | 建立主题 07 界面显示优化：完成源码 UI 审计（20 项问题）与三批方案 | DevEco Code |
