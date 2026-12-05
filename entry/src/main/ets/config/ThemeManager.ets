@@ -19,7 +19,7 @@ export class ThemeManager {
   
   private constructor() {}
   
-  // 获取单例实例（支持显式注入 context，A5；未传时回退 AppStorage）
+  // 获取单例实例（显式注入 context，A5）
   static async getInstance(context?: common.UIAbilityContext): Promise<ThemeManager> {
     if (!ThemeManager.instance) {
       ThemeManager.instance = new ThemeManager()
@@ -185,10 +185,10 @@ export class ThemeManager {
   // 更新窗口系统栏颜色（状态栏和导航栏）
   private async updateWindowSystemBarColor(colors: ThemeColors): Promise<void> {
     try {
-      // 从 AppStorage 获取窗口实例
-      const uiContext = AppStorage.get('uiContext') as common.UIAbilityContext | undefined
+      // 通过 ConfigManager 获取已注入的窗口 context
+      const uiContext = this.configManager?.getContext()
       if (!uiContext) {
-        Logger.warn('ThemeManager: uiContext 未初始化，无法更新系统栏颜色')
+        Logger.warn('ThemeManager: context 未初始化，无法更新系统栏颜色')
         return
       }
       

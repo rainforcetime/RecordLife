@@ -38,7 +38,7 @@ export class NowViewModel {
   
   private constructor() {}
   
-  // 获取单例实例（支持显式注入 context，A5；未传时回退 AppStorage）
+  // 获取单例实例（显式注入 context，A5）
   static async getInstance(context?: common.UIAbilityContext): Promise<NowViewModel> {
     if (!NowViewModel.instance) {
       NowViewModel.instance = new NowViewModel()
@@ -49,33 +49,19 @@ export class NowViewModel {
     return NowViewModel.instance
   }
   
-  // 初始化（context 显式注入优先，否则回退 AppStorage）
+  // 初始化（必须显式注入 context）
   private async init(context?: common.UIAbilityContext): Promise<void> {
     Logger.info('[NowViewModel] init 开始')
+    
+    if (!context) {
+      Logger.error('[NowViewModel] context 未注入，初始化终止')
+      return
+    }
     
     // 最多重试3次，每次间隔100ms
     for (let retry = 0; retry < 3; retry++) {
       try {
-        // 获取上下文（注入优先，A5）
-        let uiContext = context
-        if (!uiContext) {
-          uiContext = AppStorage.get('uiContext') as common.UIAbilityContext
-        }
-        if (!uiContext) {
-          uiContext = AppStorage.get('context') as common.UIAbilityContext
-        }
-        
-        if (!uiContext) {
-          Logger.warn(`[NowViewModel] uiContext 不存在，重试 ${retry + 1}/3`)
-          if (retry < 2) {
-            await new Promise<void>(resolve => setTimeout(resolve, 100))
-            continue
-          }
-          Logger.error('[NowViewModel] uiContext 获取失败，初始化终止')
-          return
-        }
-        
-        this.context = uiContext
+        this.context = context
         
         // 加载记录
         await this.loadRecords()

@@ -22,7 +22,7 @@ export class ConfigManager {
 
   private constructor() {}
 
-  // 获取单例实例（支持显式注入 context，A5 构造器注入；未传时回退 AppStorage）
+  // 获取单例实例（显式注入 context，A5 构造器注入）
   static async getInstance(context?: common.UIAbilityContext): Promise<ConfigManager> {
     if (!ConfigManager.instance) {
       ConfigManager.instance = new ConfigManager();
@@ -35,16 +35,17 @@ export class ConfigManager {
     return ConfigManager.instance;
   }
 
-  // 初始化配置管理器（context 显式注入优先，否则回退 AppStorage）
+  // 暴露 context，供 service 层复用（替代旧的 AppStorage 全局 context）
+  getContext(): common.UIAbilityContext | null {
+    return this.context;
+  }
+
+  // 初始化配置管理器（必须显式注入 context）
   private async init(context?: common.UIAbilityContext): Promise<void> {
     Logger.info('ConfigManager.init 开始')
     
     try {
-      // 优先使用显式注入的 context（A5），否则从 AppStorage 获取
-      let uiContext = context;
-      if (!uiContext) {
-        uiContext = AppStorage.get('uiContext') as common.UIAbilityContext;
-      }
+      const uiContext = context;
       Logger.info('ConfigManager.init: uiContext - ' + (uiContext ? '存在' : '不存在'))
       
       if (!uiContext) {

@@ -27,7 +27,7 @@ export class BackupManager {
   
   private constructor() {}
   
-  // 获取单例实例（支持显式注入 context，A5；未传时回退 AppStorage）
+  // 获取单例实例（显式注入 context，A5）
   static async getInstance(context?: common.UIAbilityContext): Promise<BackupManager> {
     if (!BackupManager.instance) {
       BackupManager.instance = new BackupManager()
@@ -38,21 +38,13 @@ export class BackupManager {
     return BackupManager.instance
   }
   
-  // 初始化（context 显式注入优先，否则回退 AppStorage）
+  // 初始化（必须显式注入 context）
   private async init(context?: common.UIAbilityContext): Promise<void> {
     Logger.info('[BackupManager] init 开始')
     
-    // 获取上下文（注入优先，A5）
-    let uiContext = context
+    const uiContext = context
     if (!uiContext) {
-      uiContext = AppStorage.get('uiContext') as common.UIAbilityContext
-    }
-    if (!uiContext) {
-      uiContext = AppStorage.get('context') as common.UIAbilityContext
-    }
-    
-    if (!uiContext) {
-      Logger.error('[BackupManager] uiContext 获取失败')
+      Logger.error('[BackupManager] context 未注入，初始化终止')
       return
     }
     

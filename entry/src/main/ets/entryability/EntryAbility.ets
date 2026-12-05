@@ -11,10 +11,6 @@ const DOMAIN = 0x0000;
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
-    // 将 context 存储到 AppStorage，供 ConfigManager 使用
-    // 必须在 initTheme 之前设置，确保 ConfigManager 能获取到 context
-    AppStorage.setOrCreate('uiContext', this.context);
-
     // 桌面卡片快速记录：卡片点击跳转携带 message=addRecord
     this.handleCardQuickRecord(want);
 

@@ -123,7 +123,7 @@ git commit -m "<中文概述>"  # 提交存档
 - 06 工程卫生：进行中（已完成 BuildInfo 生成化、typeCheck、构建选项清理；锁文件/Lint/测试栈/系统栏为评估暂缓）
 - 04 安全：进行中（COS 密钥已改 Asset Store + 备份脱敏；签名/CI 暂缓）
 - 01 数据存储：进行中（记录已迁 RelationalStore，含自动迁移与回退；查询优化/压测待补）
-- 03 路由：进行中（router → Navigation + 系统路由表已完成，待人工 UI 回归；全局 context 清理未做）
+- 03 路由：完成（router → Navigation + 系统路由表；全局 context 已改为显式注入，UI 回归通过）
 - 05 IO：进行中（全工程同步 fileIo 已改异步；TaskPool/分批限流未做）
 - 02 状态 V2：完成（全工程组件/页面/弹窗/卡片均 V2；`@CustomDialog` 已改 `openCustomDialog`；全局状态见 `config/GlobalStateV2.ets`）
 
