@@ -274,8 +274,13 @@ export struct HomePage {
   }
 
   private closeShareDialog() {
-    if (this.shareDialogId >= 0) {
-      this.getUIContext().getPromptAction().closeCustomDialog(this.shareDialogId)
+    try {
+      if (this.shareDialogId >= 0) {
+        this.getUIContext().getPromptAction().closeCustomDialog(this.shareDialogId)
+      }
+    } catch (error) {
+      Logger.error('[HomePage] 关闭分享弹窗失败: ' + JSON.stringify(error))
+    } finally {
       this.shareDialogId = -1
     }
   }

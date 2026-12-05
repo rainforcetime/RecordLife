@@ -87,6 +87,7 @@
 |---|---|---|
 | `arkts_check`（临时 HmacSha1/List 测试文件） | 无错误 | 2026-12-05 |
 | `devecocli build`（typeCheck=true） | BUILD SUCCESSFUL | 2026-12-05 |
+| 编译警告清理 | 干净构建仅剩 1 条已知误报（`ImageViewer` SaveButton 流程的 `WRITE_IMAGEVIDEO` 静态提示）；对话框可抛异常调用、RDB 事务/结果集/迁移均已加保护 | 2026-12-05 |
 | 构建后 BuildInfo 自动生成 | 2 行正常、导出有效 | 2026-12-05 |
 | `git status` 无 BuildInfo diff | 已 untrack + ignore | 2026-12-05 |
 | `.cache` 不再入库 | 已 ignore | 2026-12-05 |
@@ -114,3 +115,4 @@
 | 2026-12-05 | 消除 fill/stroke 的 API 26 构建告警（改 Column 背景+边框） | DevEco Code |
 | 2026-12-05 | 修复 ThemeConfig/ColorUtils 单测断言（hex 统一大写） | DevEco Code |
 | 2026-12-05 | 修复 StatisticsModel 单测（日期补零、里程碑超出目标年龄过滤），本地单测全绿 | DevEco Code |
+| 2026-12-05 | 清理编译警告：对话框 open/close、RDB 事务/结果集/迁移异常保护；@Entry 去 export | DevEco Code |

@@ -7,7 +7,7 @@ import { ThemeStateV2, UiStateV2 } from '../config/GlobalStateV2'
 
 @Entry
 @ComponentV2
-export struct MainPage {
+struct MainPage {
   @Local currentIndex: number = 0
   @Local themeState: ThemeStateV2 = ThemeStateV2.getInstance()
   private get themeColors(): ThemeColors { return this.themeState.colors }

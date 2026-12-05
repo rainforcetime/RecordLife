@@ -76,8 +76,13 @@ export struct RecordCard {
   }
 
   private closeShareDialog() {
-    if (this.shareDialogId >= 0) {
-      this.getUIContext().getPromptAction().closeCustomDialog(this.shareDialogId)
+    try {
+      if (this.shareDialogId >= 0) {
+        this.getUIContext().getPromptAction().closeCustomDialog(this.shareDialogId)
+      }
+    } catch (error) {
+      Logger.error('[RecordCard] 关闭分享弹窗失败: ' + JSON.stringify(error))
+    } finally {
       this.shareDialogId = -1
     }
   }

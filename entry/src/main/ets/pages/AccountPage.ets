@@ -343,8 +343,13 @@ export struct AccountPage {
   }
 
   private closeEditProfileDialog() {
-    if (this.editProfileDialogId >= 0) {
-      this.getUIContext().getPromptAction().closeCustomDialog(this.editProfileDialogId)
+    try {
+      if (this.editProfileDialogId >= 0) {
+        this.getUIContext().getPromptAction().closeCustomDialog(this.editProfileDialogId)
+      }
+    } catch (error) {
+      Logger.error('[AccountPage] 关闭编辑资料弹窗失败: ' + JSON.stringify(error))
+    } finally {
       this.editProfileDialogId = -1
     }
   }

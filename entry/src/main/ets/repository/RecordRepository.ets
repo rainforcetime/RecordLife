@@ -98,7 +98,11 @@ export class RecordRepository {
           await tx.commit();
           cleared = true;
         } catch (error) {
-          await tx.rollback();
+          try {
+            await tx.rollback();
+          } catch (rollbackError) {
+            Logger.error('[RecordRepository] 清空记录回滚失败: ' + JSON.stringify(rollbackError));
+          }
           Logger.error('[RecordRepository] 清空记录事务失败: ' + JSON.stringify(error));
         }
       } catch (error) {
@@ -164,23 +168,29 @@ export class RecordRepository {
   }
 
   private static async openStore(context: common.Context): Promise<relationalStore.RdbStore> {
-    const config: relationalStore.StoreConfig = {
-      name: DB_NAME,
-      securityLevel: relationalStore.SecurityLevel.S1
-    };
-    const store = await relationalStore.getRdbStore(context, config);
-    await store.executeSql(SQL_CREATE_RECORDS);
-    await store.executeSql(SQL_CREATE_COMMENTS);
-    await store.executeSql(SQL_INDEX_RECORDS_TS);
-    await store.executeSql(SQL_INDEX_RECORDS_UPDATED);
-    await store.executeSql(SQL_INDEX_COMMENTS_RECORD);
-    store.version = 1;
-    await RecordRepository.migrateFromPreferences(context, store);
-    return store;
+    try {
+      const config: relationalStore.StoreConfig = {
+        name: DB_NAME,
+        securityLevel: relationalStore.SecurityLevel.S1
+      };
+      const store = await relationalStore.getRdbStore(context, config);
+      await store.executeSql(SQL_CREATE_RECORDS);
+      await store.executeSql(SQL_CREATE_COMMENTS);
+      await store.executeSql(SQL_INDEX_RECORDS_TS);
+      await store.executeSql(SQL_INDEX_RECORDS_UPDATED);
+      await store.executeSql(SQL_INDEX_COMMENTS_RECORD);
+      store.version = 1;
+      await RecordRepository.migrateFromPreferences(context, store);
+      return store;
+    } catch (error) {
+      Logger.error('[RecordRepository] 打开数据库失败: ' + JSON.stringify(error));
+      throw new Error('RecordRepository.openStore failed');
+    }
   }
 
   // 首次使用：把旧 Preferences 中的记录一次性迁入 DB（幂等）
   private static async migrateFromPreferences(context: common.Context, store: relationalStore.RdbStore): Promise<void> {
+    try {
     const prefs = await preferences.getPreferences(context, RecordRepository.STORE_NAME);
     const migrated = await prefs.get(RecordRepository.MIGRATED_KEY, false) as boolean;
     if (migrated) {
@@ -221,52 +231,88 @@ export class RecordRepository {
       await prefs.flush();
       Logger.info('[RecordRepository] Preferences → RDB 迁移完成，数量: ' + legacyRecords.length);
     }
+    } catch (error) {
+      Logger.error('[RecordRepository] Preferences 迁移失败: ' + JSON.stringify(error));
+    }
   }
 
   private static async countRecords(store: relationalStore.RdbStore): Promise<number> {
-    const rs = await store.querySql('SELECT COUNT(*) AS cnt FROM records');
-    let count = 0;
+    let rs: relationalStore.ResultSet | null = null;
     try {
+      rs = await store.querySql('SELECT COUNT(*) AS cnt FROM records');
       if (rs.goToNextRow()) {
-        count = rs.getLong(rs.getColumnIndex('cnt'));
+        return rs.getLong(rs.getColumnIndex('cnt'));
       }
+      return 0;
+    } catch (error) {
+      Logger.error('[RecordRepository] 统计记录数失败: ' + JSON.stringify(error));
+      throw new Error('RecordRepository.countRecords failed');
     } finally {
-      rs.close();
+      if (rs) {
+        try {
+          rs.close();
+        } catch (closeError) {
+          Logger.error('[RecordRepository] 关闭计数结果集失败: ' + JSON.stringify(closeError));
+        }
+      }
     }
-    return count;
   }
 
   private static async readAll(store: relationalStore.RdbStore): Promise<LifeRecord[]> {
     const records: LifeRecord[] = [];
-    const rs = await store.querySql('SELECT * FROM records ORDER BY timestamp DESC');
+    let rs: relationalStore.ResultSet | null = null;
     try {
+      rs = await store.querySql('SELECT * FROM records ORDER BY timestamp DESC');
       while (rs.goToNextRow()) {
         records.push(RecordRepository.fromRow(rs));
       }
+    } catch (error) {
+      Logger.error('[RecordRepository] 读取记录失败: ' + JSON.stringify(error));
+      throw new Error('RecordRepository.readAll records failed');
     } finally {
-      rs.close();
+      if (rs) {
+        try {
+          rs.close();
+        } catch (closeError) {
+          Logger.error('[RecordRepository] 关闭记录结果集失败: ' + JSON.stringify(closeError));
+        }
+      }
     }
 
     // 一次性取出全部评论，按 record_id 分组后内存拼装（避免 N+1）
     const commentsByRecord = new Map<string, CommentItem[]>();
-    const crs = await store.querySql('SELECT * FROM comments ORDER BY timestamp ASC');
+    let crs: relationalStore.ResultSet | null = null;
     try {
+      crs = await store.querySql('SELECT * FROM comments ORDER BY timestamp ASC');
       while (crs.goToNextRow()) {
-        const item: CommentItem = {
-          id: crs.getString(crs.getColumnIndex('id')),
-          content: crs.getString(crs.getColumnIndex('content')),
-          timestamp: crs.getLong(crs.getColumnIndex('timestamp'))
-        };
-        const recordId = crs.getString(crs.getColumnIndex('record_id'));
-        const list = commentsByRecord.get(recordId);
-        if (list) {
-          list.push(item);
-        } else {
-          commentsByRecord.set(recordId, [item]);
+        try {
+          const item: CommentItem = {
+            id: crs.getString(crs.getColumnIndex('id')),
+            content: crs.getString(crs.getColumnIndex('content')),
+            timestamp: crs.getLong(crs.getColumnIndex('timestamp'))
+          };
+          const recordId = crs.getString(crs.getColumnIndex('record_id'));
+          const list = commentsByRecord.get(recordId);
+          if (list) {
+            list.push(item);
+          } else {
+            commentsByRecord.set(recordId, [item]);
+          }
+        } catch (rowError) {
+          Logger.error('[RecordRepository] 读取评论行失败: ' + JSON.stringify(rowError));
         }
       }
+    } catch (error) {
+      Logger.error('[RecordRepository] 读取评论失败: ' + JSON.stringify(error));
+      throw new Error('RecordRepository.readAll comments failed');
     } finally {
-      crs.close();
+      if (crs) {
+        try {
+          crs.close();
+        } catch (closeError) {
+          Logger.error('[RecordRepository] 关闭评论结果集失败: ' + JSON.stringify(closeError));
+        }
+      }
     }
 
     for (const record of records) {
@@ -279,19 +325,24 @@ export class RecordRepository {
   }
 
   private static fromRow(rs: relationalStore.ResultSet): LifeRecord {
-    const updatedIdx = rs.getColumnIndex('updated_at');
-    const moodIdx = rs.getColumnIndex('mood');
-    const record: LifeRecord = {
-      id: rs.getString(rs.getColumnIndex('id')),
-      timestamp: rs.getLong(rs.getColumnIndex('timestamp')),
-      content: rs.getString(rs.getColumnIndex('content')),
-      updatedAt: rs.isColumnNull(updatedIdx) ? undefined : rs.getLong(updatedIdx),
-      mood: rs.isColumnNull(moodIdx) ? undefined : rs.getString(moodIdx),
-      isPinned: rs.getLong(rs.getColumnIndex('is_pinned')) === 1,
-      tags: RecordRepository.parseArray(rs.getString(rs.getColumnIndex('tags_json'))),
-      imagePaths: RecordRepository.parseArray(rs.getString(rs.getColumnIndex('image_paths_json')))
-    };
-    return record;
+    try {
+      const updatedIdx = rs.getColumnIndex('updated_at');
+      const moodIdx = rs.getColumnIndex('mood');
+      const record: LifeRecord = {
+        id: rs.getString(rs.getColumnIndex('id')),
+        timestamp: rs.getLong(rs.getColumnIndex('timestamp')),
+        content: rs.getString(rs.getColumnIndex('content')),
+        updatedAt: rs.isColumnNull(updatedIdx) ? undefined : rs.getLong(updatedIdx),
+        mood: rs.isColumnNull(moodIdx) ? undefined : rs.getString(moodIdx),
+        isPinned: rs.getLong(rs.getColumnIndex('is_pinned')) === 1,
+        tags: RecordRepository.parseArray(rs.getString(rs.getColumnIndex('tags_json'))),
+        imagePaths: RecordRepository.parseArray(rs.getString(rs.getColumnIndex('image_paths_json')))
+      };
+      return record;
+    } catch (error) {
+      Logger.error('[RecordRepository] 读取行失败: ' + JSON.stringify(error));
+      throw new Error('RecordRepository.fromRow failed');
+    }
   }
 
   private static parseArray(json: string): string[] | undefined {
@@ -329,8 +380,9 @@ export class RecordRepository {
 
   // 事务内全量替换（首版实现，语义等价于原 Preferences 全量写入，但无单值大小上限）
   private static async replaceAll(store: relationalStore.RdbStore, records: LifeRecord[]): Promise<boolean> {
-    const tx = await store.createTransaction();
+    let tx: relationalStore.Transaction | null = null;
     try {
+      tx = await store.createTransaction();
       await tx.delete(new relationalStore.RdbPredicates(TABLE_COMMENTS));
       await tx.delete(new relationalStore.RdbPredicates(TABLE_RECORDS));
       for (const record of records) {
@@ -347,7 +399,13 @@ export class RecordRepository {
       await tx.commit();
       return true;
     } catch (error) {
-      await tx.rollback();
+      if (tx) {
+        try {
+          await tx.rollback();
+        } catch (rollbackError) {
+          Logger.error('[RecordRepository] RDB 回滚失败: ' + JSON.stringify(rollbackError));
+        }
+      }
       Logger.error('[RecordRepository] RDB 事务写入失败: ' + JSON.stringify(error));
       return false;
     }

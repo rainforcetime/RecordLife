@@ -249,61 +249,94 @@ export struct MorePage {
   @Local exportProgressDialogId: number = -1
 
   private openExportDialog() {
-    this.getUIContext().getPromptAction().openCustomDialog({
-      builder: () => {
-        this.ExportOptionDialogBuilder()
-      },
-      autoCancel: true,
-      alignment: DialogAlignment.Center,
-      width: '90%'
-    }).then((id: number) => {
-      this.exportDialogId = id
-    })
+    try {
+      this.getUIContext().getPromptAction().openCustomDialog({
+        builder: () => {
+          this.ExportOptionDialogBuilder()
+        },
+        autoCancel: true,
+        alignment: DialogAlignment.Center,
+        width: '90%'
+      }).then((id: number) => {
+        this.exportDialogId = id
+      }).catch(() => {
+        this.exportDialogId = -1
+      })
+    } catch (error) {
+      Logger.error('openExportDialog failed: ' + JSON.stringify(error))
+    }
   }
 
   private closeExportDialog() {
-    if (this.exportDialogId >= 0) {
-      this.getUIContext().getPromptAction().closeCustomDialog(this.exportDialogId)
+    try {
+      if (this.exportDialogId >= 0) {
+        this.getUIContext().getPromptAction().closeCustomDialog(this.exportDialogId)
+      }
+    } catch (error) {
+      Logger.error('closeExportDialog failed: ' + JSON.stringify(error))
+    } finally {
       this.exportDialogId = -1
     }
   }
 
   private openImportDialog() {
-    this.getUIContext().getPromptAction().openCustomDialog({
-      builder: () => {
-        this.ImportOptionDialogBuilder()
-      },
-      autoCancel: true,
-      alignment: DialogAlignment.Center,
-      width: '90%'
-    }).then((id: number) => {
-      this.importDialogId = id
-    })
+    try {
+      this.getUIContext().getPromptAction().openCustomDialog({
+        builder: () => {
+          this.ImportOptionDialogBuilder()
+        },
+        autoCancel: true,
+        alignment: DialogAlignment.Center,
+        width: '90%'
+      }).then((id: number) => {
+        this.importDialogId = id
+      }).catch(() => {
+        this.importDialogId = -1
+      })
+    } catch (error) {
+      Logger.error('openImportDialog failed: ' + JSON.stringify(error))
+    }
   }
 
   private closeImportDialog() {
-    if (this.importDialogId >= 0) {
-      this.getUIContext().getPromptAction().closeCustomDialog(this.importDialogId)
+    try {
+      if (this.importDialogId >= 0) {
+        this.getUIContext().getPromptAction().closeCustomDialog(this.importDialogId)
+      }
+    } catch (error) {
+      Logger.error('closeImportDialog failed: ' + JSON.stringify(error))
+    } finally {
       this.importDialogId = -1
     }
   }
 
   private openExportProgressDialog() {
-    this.getUIContext().getPromptAction().openCustomDialog({
-      builder: () => {
-        this.ExportProgressDialogBuilder()
-      },
-      autoCancel: false,
-      alignment: DialogAlignment.Center,
-      width: '72%'
-    }).then((id: number) => {
-      this.exportProgressDialogId = id
-    })
+    try {
+      this.getUIContext().getPromptAction().openCustomDialog({
+        builder: () => {
+          this.ExportProgressDialogBuilder()
+        },
+        autoCancel: false,
+        alignment: DialogAlignment.Center,
+        width: '72%'
+      }).then((id: number) => {
+        this.exportProgressDialogId = id
+      }).catch(() => {
+        this.exportProgressDialogId = -1
+      })
+    } catch (error) {
+      Logger.error('openExportProgressDialog failed: ' + JSON.stringify(error))
+    }
   }
 
   private closeExportProgressDialog() {
-    if (this.exportProgressDialogId >= 0) {
-      this.getUIContext().getPromptAction().closeCustomDialog(this.exportProgressDialogId)
+    try {
+      if (this.exportProgressDialogId >= 0) {
+        this.getUIContext().getPromptAction().closeCustomDialog(this.exportProgressDialogId)
+      }
+    } catch (error) {
+      Logger.error('closeExportProgressDialog failed: ' + JSON.stringify(error))
+    } finally {
       this.exportProgressDialogId = -1
     }
   }
